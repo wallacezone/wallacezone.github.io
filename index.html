@@ -4,132 +4,209 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fff7e8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121410" media="(prefers-color-scheme: dark)">
   <title>Alessandro Barbieri</title>
   <meta name="description" content="Alessandro Barbieri: raccolta personale di guide, strumenti e piccoli giochi.">
   <link rel="icon" href="data:,">
-  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
-  <a class="skip-link" href="#genitori">Vai all'indice</a>
+<body id="inizio">
+  <a class="skip-link" href="#indice">Vai all'indice</a>
 
-  <main class="page">
-    <ul class="bento">
-      <li class="tile hello">
-        <img class="hello__photo" src="https://i.imgur.com/jEjiFnm.jpg" alt="Alessandro Barbieri" width="640" height="640" referrerpolicy="no-referrer">
-        <div>
-          <h1 class="hello__name"><span>Alessandro</span> <span>Barbieri</span></h1>
-          <p class="hello__role">Medico Chirurgo Specialista in Ortopedia e Traumatologia</p>
+  <div class="page">
+    <header class="topbar">
+      <a class="topbar__brand" href="./">Alessandro Barbieri</a>
+      <nav class="topbar__nav" aria-label="Gruppi">
+        <ul>
+          <li><a href="#genitori">Genitori e lavoro</a></li>
+          <li><a href="#investire">Investire</a></li>
+          <li><a href="#salute">Salute e tavola</a></li>
+          <li><a href="#giochi">Giochi e curiosità</a></li>
+        </ul>
+      </nav>
+      <a class="button" href="#indice">Indice</a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="nome">
+        <h1 class="hero__name" id="nome"><span>Alessandro</span> <span>Barbieri</span></h1>
+        <img class="hero__photo" src="https://i.imgur.com/jEjiFnm.jpg" alt="Alessandro Barbieri" width="640" height="640" referrerpolicy="no-referrer">
+        <div class="hero__intro">
+          <p class="hero__role">Medico Chirurgo Specialista in Ortopedia e Traumatologia</p>
+          <a class="button" href="#indice">Esplora le pagine</a>
         </div>
-      </li>
-
-      <li class="tile group-nav">
-        <nav aria-labelledby="gruppi-titolo">
-          <h2 class="group-nav__title" id="gruppi-titolo">Gruppi</h2>
-          <ul class="group-nav__list">
-            <li class="tone-1"><a class="group-nav__link" href="#genitori"><span>Genitori e lavoro</span><span>1</span></a></li>
-            <li class="tone-2"><a class="group-nav__link" href="#investire"><span>Investire</span><span>3</span></a></li>
-            <li class="tone-3"><a class="group-nav__link" href="#salute"><span>Salute e tavola</span><span>2</span></a></li>
-            <li class="tone-4"><a class="group-nav__link" href="#giochi"><span>Giochi e curiosità</span><span>3</span></a></li>
-          </ul>
-        </nav>
-      </li>
-
-      <li class="group tone-1">
-        <section class="group" aria-labelledby="genitori-titolo">
-        <div class="tile group-label" id="genitori">
-          <span class="group-label__number" aria-hidden="true">01</span>
-          <h2 class="group-label__title" id="genitori-titolo">Genitori e lavoro</h2>
-          <span class="group-label__count">1 pagina</span>
+        <div class="hero__latest latest">
+          <span class="latest__label">Ultima aggiunta</span>
+          <a class="latest__link" href="big_short.html">La grande scommessa, spiegata davvero</a>
         </div>
-        <ul class="group__list">
-          <li class="tile entry">
-            <h3 class="entry__title"><a class="entry__link" href="guida_diritti_medico_genitore.html">Diritti del medico genitore nel SSN</a></h3>
-            <p class="entry__desc">Congedi, permessi, CCNL Area Sanità, ENPAM e bonus per il dirigente medico che diventa genitore, con fonti datate e una timeline personale.</p>
-            <p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Claude AI</span><span class="arrow" aria-hidden="true">→</span></p>
+      </section>
+
+      <section class="section intro" aria-label="Presentazione">
+        <div class="intro__text">
+          <p class="eyebrow">Che cos'è</p>
+          <p class="intro__statement">Una raccolta personale di guide, strumenti e piccoli giochi. <span>Medicina, soldi, famiglia e qualche passatempo, divisi per argomento.</span></p>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt class="stat__label">Pagine</dt><dd class="stat__value">9</dd></div>
+          <div class="stat"><dt class="stat__label">Gruppi</dt><dd class="stat__value">4</dd></div>
+        </dl>
+      </section>
+
+      <section class="section" id="indice" aria-labelledby="indice-titolo">
+        <div class="section-head section-head--center">
+          <div class="section-head__text">
+            <p class="eyebrow">Indice</p>
+            <h2 class="section-head__title" id="indice-titolo">Le pagine per argomento</h2>
+          </div>
+        </div>
+        <ol class="index">
+          <li class="index__row tone-1">
+            <a class="index__link" href="#genitori">
+              <span class="index__num" aria-hidden="true">01</span>
+              <span class="index__name">Genitori e lavoro</span>
+              <span class="index__desc">Diritti, congedi e tutele del medico che diventa genitore.</span>
+              <span class="index__count">1 pagina</span>
+            </a>
+          </li>
+          <li class="index__row tone-2">
+            <a class="index__link" href="#investire">
+              <span class="index__num" aria-hidden="true">02</span>
+              <span class="index__name">Investire</span>
+              <span class="index__desc">ETF, fondi comuni e la crisi del 2008, spiegati con i dati.</span>
+              <span class="index__count">3 pagine</span>
+            </a>
+          </li>
+          <li class="index__row tone-3">
+            <a class="index__link" href="#salute">
+              <span class="index__num" aria-hidden="true">03</span>
+              <span class="index__name">Salute e tavola</span>
+              <span class="index__desc">La fisioterapia in ortopedia e la frutta e verdura di stagione.</span>
+              <span class="index__count">2 pagine</span>
+            </a>
+          </li>
+          <li class="index__row tone-4">
+            <a class="index__link" href="#giochi">
+              <span class="index__num" aria-hidden="true">04</span>
+              <span class="index__name">Giochi e curiosità</span>
+              <span class="index__desc">Una curiosità al giorno, la mappa del Giappone e il tabellone dei Mondiali.</span>
+              <span class="index__count">3 pagine</span>
+            </a>
+          </li>
+        </ol>
+      </section>
+
+      <section class="group tone-1" id="genitori" aria-labelledby="genitori-titolo">
+        <div class="section-head">
+          <div class="section-head__text">
+            <p class="eyebrow">01</p>
+            <h2 class="section-head__title" id="genitori-titolo">Genitori e lavoro</h2>
+          </div>
+          <p class="section-head__aside">1 pagina · Diritti, congedi e tutele del medico che diventa genitore.</p>
+        </div>
+        <ul class="cards">
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Claude AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="guida_diritti_medico_genitore.html">Diritti del medico genitore nel SSN</a></h3>
+            <p class="card__desc">Congedi, permessi, CCNL Area Sanità, ENPAM e bonus per il dirigente medico che diventa genitore, con fonti datate e una timeline personale.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
           </li>
         </ul>
-        </section>
-      </li>
+      </section>
 
-      <li class="group tone-2">
-        <section class="group" aria-labelledby="investire-titolo">
-        <div class="tile group-label" id="investire">
-          <span class="group-label__number" aria-hidden="true">02</span>
-          <h2 class="group-label__title" id="investire-titolo">Investire</h2>
-          <span class="group-label__count">3 pagine</span>
+      <section class="group tone-2" id="investire" aria-labelledby="investire-titolo">
+        <div class="section-head">
+          <div class="section-head__text">
+            <p class="eyebrow">02</p>
+            <h2 class="section-head__title" id="investire-titolo">Investire</h2>
+          </div>
+          <p class="section-head__aside">3 pagine · ETF, fondi comuni e la crisi del 2008, spiegati con i dati.</p>
         </div>
-        <ul class="group__list">
-          <li class="tile entry">
-            <h3 class="entry__title"><a class="entry__link" href="equally_weighted.html">Allocazione Geografica Strategica per un Portafoglio Globale di ETF Azionari</a></h3>
-            <p class="entry__desc">Quanto pesano gli Stati Uniti in un ETF globale, cosa mostra la storia dei mercati e tre portafogli modello a confronto.</p>
-            <p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span><span class="arrow" aria-hidden="true">→</span></p>
+        <ul class="cards">
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="equally_weighted.html">Allocazione Geografica Strategica per un Portafoglio Globale di ETF Azionari</a></h3>
+            <p class="card__desc">Quanto pesano gli Stati Uniti in un ETF globale, cosa mostra la storia dei mercati e tre portafogli modello a confronto.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
           </li>
-          <li class="tile entry">
-            <h3 class="entry__title"><a class="entry__link" href="etf_vs_fondi.html">Gestione Passiva (ETF) vs. Gestione Attiva (Fondi Comuni)</a></h3>
-            <p class="entry__desc">Costi, dati SPIVA e persistenza dei gestori: chi rende di più sul lungo periodo.</p>
-            <p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span><span class="arrow" aria-hidden="true">→</span></p>
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="etf_vs_fondi.html">Gestione Passiva (ETF) vs. Gestione Attiva (Fondi Comuni)</a></h3>
+            <p class="card__desc">Costi, dati SPIVA e persistenza dei gestori: chi rende di più sul lungo periodo.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
           </li>
-          <li class="tile entry"><h3 class="entry__title"><a class="entry__link" href="big_short.html">La grande scommessa, spiegata davvero</a></h3><p class="entry__desc">La crisi dei mutui subprime del 2008 raccontata attraverso il film, dal singolo debitore fino al CDO sintetico e alla crisi dell'euro.</p><p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Claude AI</span><span class="arrow" aria-hidden="true">→</span></p></li>
-        </ul>
-        </section>
-      </li>
-
-      <li class="group tone-3">
-        <section class="group" aria-labelledby="salute-titolo">
-        <div class="tile group-label" id="salute">
-          <span class="group-label__number" aria-hidden="true">03</span>
-          <h2 class="group-label__title" id="salute-titolo">Salute e tavola</h2>
-          <span class="group-label__count">2 pagine</span>
-        </div>
-        <ul class="group__list">
-          <li class="tile entry">
-            <h3 class="entry__title"><a class="entry__link" href="fkt.html">L&#x27;Efficacia e i Meccanismi della Fisioterapia nella Gestione Conservativa Ortopedica</a></h3>
-            <p class="entry__desc">Come agisce la fisioterapia, in quali casi regge il confronto con la chirurgia e quanto conta il paziente.</p>
-            <p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span><span class="arrow" aria-hidden="true">→</span></p>
-          </li>
-          <li class="tile entry">
-            <h3 class="entry__title"><a class="entry__link" href="stagionalita.html">Stagionalità Frutta e Verdura in Italia e in Veneto</a></h3>
-            <p class="entry__desc">Frutta, verdura ed erbe aromatiche del mese in corso, con un consiglio per la spesa.</p>
-            <p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span><span class="arrow" aria-hidden="true">→</span></p>
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Claude AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="big_short.html">La grande scommessa, spiegata davvero</a></h3>
+            <p class="card__desc">La crisi dei mutui subprime del 2008 raccontata attraverso il film, dal singolo debitore fino al CDO sintetico e alla crisi dell&#x27;euro.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
           </li>
         </ul>
-        </section>
-      </li>
+      </section>
 
-      <li class="group tone-4">
-        <section class="group" aria-labelledby="giochi-titolo">
-        <div class="tile group-label" id="giochi">
-          <span class="group-label__number" aria-hidden="true">04</span>
-          <h2 class="group-label__title" id="giochi-titolo">Giochi e curiosità</h2>
-          <span class="group-label__count">3 pagine</span>
+      <section class="group tone-3" id="salute" aria-labelledby="salute-titolo">
+        <div class="section-head">
+          <div class="section-head__text">
+            <p class="eyebrow">03</p>
+            <h2 class="section-head__title" id="salute-titolo">Salute e tavola</h2>
+          </div>
+          <p class="section-head__aside">2 pagine · La fisioterapia in ortopedia e la frutta e verdura di stagione.</p>
         </div>
-        <ul class="group__list">
-          <li class="tile entry">
-            <h3 class="entry__title"><a class="entry__link" href="fan_fact.html">Fan Fact of the Day</a></h3>
-            <p class="entry__desc">Una curiosità al giorno, scelta in base alla data tra 366.</p>
-            <p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span><span class="arrow" aria-hidden="true">→</span></p>
+        <ul class="cards">
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="fkt.html">L&#x27;Efficacia e i Meccanismi della Fisioterapia nella Gestione Conservativa Ortopedica</a></h3>
+            <p class="card__desc">Come agisce la fisioterapia, in quali casi regge il confronto con la chirurgia e quanto conta il paziente.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
           </li>
-          <li class="tile entry">
-            <h3 class="entry__title"><a class="entry__link" href="japan-tracker.html">Japan Tracker</a></h3>
-            <p class="entry__desc">Le 47 prefetture del Giappone su una mappa: segni quelle visitate e da visitare e condividi il risultato con un link.</p>
-            <p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Perplexity AI</span><span class="arrow" aria-hidden="true">→</span></p>
-          </li>
-          <li class="tile entry">
-            <h3 class="entry__title"><a class="entry__link" href="bracket_challenge.html">Bracket Challenge</a></h3>
-            <p class="entry__desc">Il tabellone dei Mondiali 2026, dai 12 gironi alle 31 partite a eliminazione, da compilare e condividere con un link o un codice.</p>
-            <p class="entry__foot"><span class="badge"><span class="visually-hidden">Generata con </span>Perplexity AI</span><span class="arrow" aria-hidden="true">→</span></p>
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="stagionalita.html">Stagionalità Frutta e Verdura in Italia e in Veneto</a></h3>
+            <p class="card__desc">Frutta, verdura ed erbe aromatiche del mese in corso, con un consiglio per la spesa.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
           </li>
         </ul>
-        </section>
-      </li>
+      </section>
 
-      <li class="tile note">
-        <p>Il badge accanto a una voce indica lo strumento di intelligenza artificiale usato per generarla.</p>
-      </li>
-    </ul>
-  </main>
+      <section class="group tone-4" id="giochi" aria-labelledby="giochi-titolo">
+        <div class="section-head">
+          <div class="section-head__text">
+            <p class="eyebrow">04</p>
+            <h2 class="section-head__title" id="giochi-titolo">Giochi e curiosità</h2>
+          </div>
+          <p class="section-head__aside">3 pagine · Una curiosità al giorno, la mappa del Giappone e il tabellone dei Mondiali.</p>
+        </div>
+        <ul class="cards">
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Gemini AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="fan_fact.html">Fan Fact of the Day</a></h3>
+            <p class="card__desc">Una curiosità al giorno, scelta in base alla data tra 366.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
+          </li>
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Perplexity AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="japan-tracker.html">Japan Tracker</a></h3>
+            <p class="card__desc">Le 47 prefetture del Giappone su una mappa: segni quelle visitate e da visitare e condividi il risultato con un link.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
+          </li>
+          <li class="card">
+            <p class="card__top"><span class="badge"><span class="visually-hidden">Generata con </span>Perplexity AI</span></p>
+            <h3 class="card__title"><a class="card__link" href="bracket_challenge.html">Bracket Challenge</a></h3>
+            <p class="card__desc">Il tabellone dei Mondiali 2026, dai 12 gironi alle 31 partite a eliminazione, da compilare e condividere con un link o un codice.</p>
+            <p class="card__foot"><span class="arrow" aria-hidden="true">↗</span></p>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__row">
+        <p class="footer__note">Il badge su una scheda indica lo strumento di intelligenza artificiale usato per generare la pagina.</p>
+        <p class="footer__links"><a href="#indice">Indice</a> <a href="#inizio">Torna su ↑</a></p>
+      </div>
+      <p class="footer__mark" aria-hidden="true">Barbieri</p>
+    </footer>
+  </div>
 </body>
 </html>

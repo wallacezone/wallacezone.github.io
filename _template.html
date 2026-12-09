@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <!--
   MODELLO DI PAGINA — copia questo file con un nome nuovo (es. mia-pagina.html)
-  e sostituisci SOLO i testi tra [parentesi quadre] e il numero in "tone-N".
-  tone-N = il tono del gruppo in index.html (1 Genitori e lavoro, 2 Investire,
-  3 Salute e tavola, 4 Giochi e curiosità).
+  e sostituisci SOLO i testi tra [parentesi quadre].
   Non aggiungere <style> né classi nuove: usa i componenti di assets/style.css
   (elenco e regole in CLAUDE.md). Questo file inizia con "_", quindi
   GitHub Pages (Jekyll) non lo pubblica.
@@ -21,16 +19,21 @@
 <body>
   <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
-  <div class="page bento">
-    <header class="tile page-header tone-[N]">
+  <div class="page">
+    <header class="topbar">
+      <a class="topbar__brand" href="./">Alessandro Barbieri</a>
+      <a class="button" href="./#indice">Indice</a>
+    </header>
+
+    <div class="page-header">
       <a class="page-header__back" href="./">← Tutte le pagine</a>
-      <p class="page-header__group">[Nome del gruppo, come in index.html]</p>
+      <p class="eyebrow">[Nome del gruppo, come in index.html]</p>
       <h1 class="page-header__title">[Titolo della pagina]</h1>
       <p class="page-header__lede">[Una o due frasi che dicono cosa trova il lettore.]</p>
       <p><span class="badge"><span class="visually-hidden">Generata con </span>[Strumento AI]</span></p>
-    </header>
+    </div>
 
-    <main id="contenuto" class="tile prose">
+    <main id="contenuto" class="prose">
       <h2>[Primo titolo di sezione]</h2>
       <p>[Testo. La larghezza di lettura è già limitata da .prose.]</p>
       <ul>
@@ -38,8 +41,12 @@
       </ul>
     </main>
 
-    <footer class="tile note">
-      <p><a href="./">Torna all'indice</a></p>
+    <footer class="footer">
+      <div class="footer__row">
+        <p class="footer__note">[Nota facoltativa, per esempio le fonti o la data di aggiornamento.]</p>
+        <p class="footer__links"><a href="./">Torna all'indice</a></p>
+      </div>
+      <p class="footer__mark" aria-hidden="true">Barbieri</p>
     </footer>
   </div>
 </body>
