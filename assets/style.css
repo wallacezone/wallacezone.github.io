@@ -493,12 +493,10 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
   white-space: nowrap;
 }
 
-/* Piè di pagina scuro con il nome tagliato -------------------------------- */
+/* Piè di pagina scuro ------------------------------------------------------  */
 .footer {
-  container-type: inline-size;
-  overflow: hidden;
   margin-block: var(--space-xl) var(--gutter);
-  padding: var(--space-m) var(--space-m) 0;
+  padding: var(--space-m);
   border-radius: var(--radius-l);
   background:
     radial-gradient(90% 80% at 85% 0%, rgb(242 181 68 / 0.16), transparent 60%),
@@ -511,22 +509,11 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
   justify-content: space-between;
   align-items: center;
   gap: var(--space-s) var(--space-m);
-  padding-block-end: var(--space-s);
-  border-block-end: 1px solid rgb(244 244 239 / 0.18);
 }
 .footer__note { max-inline-size: 30rem; font-size: var(--step--1); color: var(--color-on-deep-muted); }
 .footer__links { display: flex; flex-wrap: wrap; gap: var(--space-s); font-size: var(--step--1); }
 .footer__links a { text-decoration: none; }
 .footer__links a:hover { text-decoration: underline; }
-.footer__mark {
-  margin-block: var(--space-s) -0.22em;
-  font-size: 24cqi;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  text-align: center;
-  user-select: none;
-}
 
 /* Pagine interne ----------------------------------------------------------- */
 .page-header {

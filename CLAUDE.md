@@ -88,7 +88,7 @@ Resta su colori naturali (terra, foglie, grano), niente viola o lavanda.
 | `.card` (`__top`, `__title`, `__link`, `__desc`, `__foot`) | `li` | Scheda di una pagina: tutta cliccabile, la freccia diventa ambra al passaggio del mouse |
 | `.arrow` | dentro `.card__foot` | Freccia ↗ in un quadrato, decorativa (`aria-hidden`) |
 | `.badge` | dentro `.card__top` o nell'intestazione | Strumento AI: "Claude AI", "Gemini AI", "Perplexity AI" |
-| `.footer` (`__row`, `__note`, `__links`, `__mark`) | `footer` | Pannello scuro con nota, link e il cognome gigante tagliato in basso (`aria-hidden`) |
+| `.footer` (`__row`, `__note`, `__links`) | `footer` | Pannello scuro con nota e link |
 | `.page-header` (`__back`, `__title`, `__lede`) | pagine interne | Pannello d'apertura "cielo → prato" con titolo in oliva |
 | `.prose` | `main` delle pagine interne | Testo lungo a larghezza di lettura |
 | `.visually-hidden` | `span` | Testo solo per screen reader |
