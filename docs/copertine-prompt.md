@@ -18,7 +18,6 @@ Soggetto: [SOGGETTO]
 |---|---|---|
 | `big_short.html` | 3:4 | Una villetta americana di periferia con il cartello di vendita piantato nel prato, vista al crepuscolo; sullo sfondo, sfocati, i grattacieli di un distretto finanziario. |
 | `guida_diritti_medico_genitore.html` | 16:9 | Le mani di un medico in camice, con lo stetoscopio al collo, che tengono delicatamente la manina di un neonato; corridoio d'ospedale sfocato sullo sfondo. |
-| `bracket_challenge.html` | 4:3 | Un pallone da calcio appoggiato sulla linea bianca di metà campo di uno stadio vuoto, illuminato dai riflettori, con l'erba bagnata in primo piano. |
 | `equally_weighted.html` | 16:9 | Un mappamondo d'epoca su una scrivania di legno scuro, ruotato verso le Americhe, con un taccuino aperto e una penna accanto; luce da una finestra laterale. |
 | `etf_vs_fondi.html` | 1:1 | Due bussole identiche affiancate su un tavolo: una ferma e ordinata, l'altra con l'ago che oscilla; sfondo scuro e uniforme. |
 | `vantaggi-fkt.html` | 4:5 | Le mani di un fisioterapista che sostengono e guidano il ginocchio piegato di un paziente sdraiato su un lettino; si vedono solo mani e gamba. |
