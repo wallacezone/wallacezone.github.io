@@ -1,5 +1,5 @@
 // Test della timeline di guida_diritti_medico_genitore.html.
-// Eseguire con: node --test tests/
+// Eseguire con: node --test tests/timeline.test.mjs
 // Il test legge il JSON delle regole e il motore direttamente dalla pagina,
 // così verifica lo stesso codice che gira nel browser.
 // Ogni risultato atteso è calcolato a mano dalla norma indicata nel commento.

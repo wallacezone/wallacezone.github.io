@@ -11,7 +11,7 @@ Sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta
 
 - Usa solo HTML e CSS statici: niente framework, npm o build, e JS solo se indispensabile. Il sito deve funzionare su GitHub Pages così com'è.
 - GitHub Pages passa il sito a Jekyll. Le pagine **non** hanno front matter (`---`) e devono restare così, altrimenti Jekyll le elabora con Liquid. `_config.yml` serve solo a escludere i file di lavoro dalla pubblicazione. I file che iniziano con `_` (es. `_template.html`) non vengono pubblicati.
-- Tutto lo stile sta in [`assets/style.css`](assets/style.css). Non aggiungere `<style>`, attributi `style=""` o classi nuove alle pagine. Se un componente manca, aggiungilo al CSS e documentalo qui.
+- Tutto lo stile sta in due fogli: [`assets/style.css`](assets/style.css) per la home e le pagine nate da `_template.html`, [`assets/articolo.css`](assets/articolo.css) per le guide lunghe (vedi "Guide lunghe"). Non aggiungere `<style>`, attributi `style=""` o classi nuove alle pagine. Se un componente manca, aggiungilo al CSS giusto e documentalo qui.
 - Non toccare foto, nome, sottotitolo e titoli delle pagine esistenti.
 - I due font (Figtree e Archivo Narrow) sono self-hosted in `assets/fonts/` (licenze in [`assets/fonts/LICENZE.md`](assets/fonts/LICENZE.md)). Niente CDN di font e nessuna dipendenza esterna nuova.
 - Il sito ha solo il tema chiaro: niente blocchi `prefers-color-scheme: dark`, e `<meta name="color-scheme" content="light">` nelle pagine.
@@ -72,6 +72,36 @@ Contrasti del testo (calcolati):
 | `.visually-hidden` | `span`, `h2` | Testo solo per screen reader |
 | `.skip-link` | primo `a` del `body` | "Vai alle pagine / al contenuto", visibile solo con Tab |
 
+## Guide lunghe (stile "Quotidiano")
+
+`big_short.html` e `guida_diritti_medico_genitore.html` usano [`assets/articolo.css`](assets/articolo.css): carta salmone, testo serif, solo font di sistema, indice laterale fisso sopra 1100 px. Le due pagine hanno la stessa struttura:
+
+```html
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<div class="layout">
+  <header class="masthead">  <!-- a.back, p.kicker (facoltativo), h1, p.byline, aside.disclaimer -->
+  <nav class="toc" id="indice"><div class="toc__inner"><p class="toc__title">Indice</p><ol class="toc__list">…</ol></div></nav>
+  <main id="contenuto" class="article">  <!-- p.lede, section con h2, in fondo .disclaimer--end -->
+</div>
+<a class="to-index" href="#indice">↑ Indice</a>
+```
+
+| Classe | Cosa fa |
+|---|---|
+| `.masthead`, `.back`, `.kicker`, `.byline` | Testata con il doppio filetto: link alle pagine, categoria in bordeaux, titolo, data |
+| `.disclaimer` (`--end`) | Avvertenza all'inizio e alla fine |
+| `.toc` (`__inner`, `__title`, `__list`, `__num`) | Indice: in alto su mobile, laterale e fisso sopra 1100 px |
+| `.lede`, `.scene`, `.label`, `.box`, `.recap`, `.check` | Testo d'apertura, scene del film, riquadri "In due righe" e domande (big_short) |
+| `.badge` (`--esempio`, `--dato`) | Etichette "Esempio" e "Dato reale" (big_short) |
+| `.table-wrap` + `table.cols-N` | Tabelle scorrevoli; senza classe hanno larghezza minima 34rem e didascalia maiuscola |
+| `.card`, `.who`, `.flag`, `.refs`, `.uncertain`, `.area-status` | Schede delle regole, chi ne ha diritto, "da verificare", fonti, letture incerte (guida) |
+| `form`, `fieldset`, `.fields`, `label`, `.hint`, `.option`, `button` | Calcolatore della timeline (guida) |
+| `.result`, `.status--attivo/futuro/scaduto`, `.rights`, `.bar` + `.seg-100/80/30/0`, `.legend`, `.timeline` | Risultato del calcolo: stati, diritti, barre del congedo parentale, scadenze (guida) |
+
+La guida sui diritti genera regole, tabelle, FAQ e risultati con lo script `#interfaccia`, che usa queste classi: se ne rinomini una, cambiala anche lì. I dati (`#dati`) e il motore (`#motore`) sono verificati da `node --test tests/timeline.test.mjs`.
+
+Contrasti in `articolo.css`: sono scritti nei commenti accanto a ogni colore (tutti ≥ 4.5:1 per il testo).
+
 ## Aggiungere una pagina
 
 1. Copia `_template.html` con un nome nuovo, minuscolo, con trattini o underscore (es. `mia-pagina.html`), alla radice del repository.
@@ -116,4 +146,5 @@ Categorie attuali: `#genitori` Genitori e lavoro · `#investire` Investire · `#
 - Ogni `src` di `assets/covers/` esiste, e ogni filtro (`index.html#id`) mostra solo i suoi articoli.
 - Ogni `href` locale di `index.html` punta a un file esistente, e ogni `#ancora` a un `id` esistente.
 - HTML valido: `npx html-validate index.html`.
+- Se tocchi la guida sui diritti: `node --test tests/timeline.test.mjs` passa.
 - Su GitHub Pages i cambiamenti compaiono dopo il push su `main` (circa 1 minuto).

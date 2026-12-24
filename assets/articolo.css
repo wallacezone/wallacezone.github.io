@@ -1,0 +1,482 @@
+/* ==========================================================================
+   wallacezone — stile "Quotidiano" per le guide lunghe
+   Carta salmone, testo serif, indice laterale fisso, filetti da giornale.
+   Solo font di sistema. Usato da big_short.html e guida_diritti_medico_genitore.html.
+   Contrasti (WCAG): vedi i commenti accanto ai colori. Regole d'uso: CLAUDE.md.
+   ========================================================================== */
+:root {
+  --paper: #fdf0e4;       /* carta salmone, fondo pagina */
+  --paper-deep: #f5dcc6;  /* fondo riquadro "In due righe" */
+  --card: #fffaf5;        /* fondo riquadro domanda */
+  --ink: #1d1a17;         /* testo: 15.5:1 su paper, 13.1:1 su paper-deep, 16.7:1 su card */
+  --ink-soft: #57493f;    /* firma, scene, link indietro: 7.7:1 su paper */
+  --accent: #8c1c2c;      /* bordeaux: risposta, numeri indice: 8.1:1 su paper, 8.7:1 su card */
+  --rule: #d6bba4;        /* filetti (non testo, 1.6:1) */
+  --badge-esempio: #0b5566; /* testo bianco 8.4:1 */
+  --badge-dato: #8c1c2c;    /* testo bianco 9.1:1 */
+  --on-badge: #ffffff;
+  --font-text: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --measure: 38em;
+  --toc-width: 17rem;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  line-height: 1.65;
+  font-kerning: normal;
+  overflow-wrap: break-word;
+}
+
+.skip-link {
+  position: absolute; left: 1rem; top: -3rem; z-index: 10;
+  background: var(--ink); color: var(--paper); padding: .5rem 1rem;
+  font-family: var(--font-sans); text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+.skip-link:hover, .to-index:hover { color: var(--paper); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* --- Impaginazione ------------------------------------------------------ */
+.layout {
+  max-width: calc(var(--measure) + 2rem);
+  margin: 0 auto;
+  padding: 0 1rem 5rem;
+}
+@media (min-width: 1100px) {
+  .layout {
+    max-width: calc(var(--toc-width) + var(--measure) + 6rem);
+    display: grid;
+    grid-template-columns: var(--toc-width) minmax(0, var(--measure));
+    grid-template-areas: "toc head" "toc main";
+    column-gap: 4rem;
+    padding: 0 2rem 6rem;
+  }
+  .masthead { grid-area: head; }
+  .toc { grid-area: toc; }
+  .article { grid-area: main; }
+}
+
+/* --- Testata ------------------------------------------------------------ */
+.masthead {
+  padding: 1.25rem 0 1.5rem;
+  border-bottom: 3px double var(--ink);
+  margin-bottom: 1.75rem;
+}
+.back {
+  font-family: var(--font-sans); font-size: .875rem; color: var(--ink-soft);
+  text-decoration: none;
+}
+.back:hover { text-decoration: underline; }
+h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 1.5rem 0 .75rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.byline {
+  margin: 0;
+  font-family: var(--font-sans); font-size: .9375rem; color: var(--ink-soft);
+  letter-spacing: .01em;
+}
+
+/* --- Avvertenze (inizio e fine) ---------------------------------------- */
+.disclaimer {
+  margin: 1.25rem 0 0;
+  padding: .85rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--ink);
+  font-family: var(--font-sans);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.disclaimer p { margin: 0; }
+.disclaimer p + p { margin-top: .6em; }
+.disclaimer strong { font-weight: 700; }
+.disclaimer--end { margin-top: 3rem; border-top: 3px double var(--ink); }
+
+/* --- Indice ------------------------------------------------------------- */
+.toc {
+  font-family: var(--font-sans);
+  font-size: .9375rem;
+  line-height: 1.35;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+}
+.toc__title {
+  margin: 0 0 .5rem;
+  font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+}
+.toc__list { list-style: none; margin: 0; padding: 0; }
+.toc__list li { border-top: 1px solid var(--rule); }
+.toc__list a {
+  display: block; padding: .5rem 0;
+  color: var(--ink); text-decoration: none;
+}
+.toc__list a:hover { color: var(--accent); text-decoration: underline; }
+.toc__num {
+  display: block;
+  font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent);
+}
+@media (min-width: 640px) and (max-width: 1099px) {
+  .toc__list { columns: 2; column-gap: 2rem; }
+  .toc__list li { break-inside: avoid; }
+}
+@media (min-width: 1100px) {
+  .toc { border: 0; padding: 0; margin: 0; }
+  .toc__inner {
+    position: sticky; top: 0;
+    max-height: 100vh; overflow-y: auto;
+    padding: 1.5rem .5rem 1.5rem 0;
+    font-size: .875rem;
+  }
+  .toc__list a { padding: .4rem 0; }
+}
+
+/* --- Testo -------------------------------------------------------------- */
+.article > section { margin-bottom: 2.5rem; }
+.lede {
+  font-size: 1.125em; line-height: 1.6;
+  margin-top: 0;
+}
+h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
+  line-height: 1.2;
+  margin: 2.75rem 0 1rem;
+  padding-top: .75rem;
+  border-top: 2px solid var(--ink);
+  text-wrap: balance;
+  scroll-margin-top: 1rem;
+}
+p, ul, ol { margin: 0 0 1.1em; }
+ul, ol { padding-left: 1.4em; }
+li { margin-bottom: .45em; }
+li > p { margin-bottom: .6em; }
+strong { font-weight: 700; }
+a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: .15em; }
+a:hover { color: var(--accent); }
+
+.scene {
+  color: var(--ink-soft);
+  border-left: 3px solid var(--rule);
+  padding-left: 1rem;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: .8125em; letter-spacing: .08em; text-transform: uppercase;
+}
+.scene > .label { color: var(--ink); }
+
+/* --- Badge -------------------------------------------------------------- */
+.badge {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: .6875em; font-weight: 700; letter-spacing: .06em;
+  line-height: 1.5; text-transform: uppercase; white-space: nowrap;
+  color: var(--on-badge);
+  padding: .1em .55em;
+  border-radius: 3px;
+  vertical-align: .12em;
+}
+.badge--esempio { background: var(--badge-esempio); }
+.badge--dato { background: var(--badge-dato); }
+.badge__br { display: none; }
+
+/* --- Riquadri ----------------------------------------------------------- */
+.box {
+  margin: 1.75rem 0;
+  padding: 1rem 1.25rem;
+}
+.box > :last-child, .box p:last-child { margin-bottom: 0; }
+.recap {
+  background: var(--paper-deep);
+  border-left: 4px solid var(--accent);
+}
+.check {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--ink);
+}
+.check > p:first-child { font-weight: 600; margin-bottom: .75rem; }
+details { margin-top: .5rem; }
+summary {
+  cursor: pointer;
+  font-family: var(--font-sans); font-size: .9375rem; font-weight: 700;
+  color: var(--accent);
+  padding: .35rem 0;
+  list-style-position: outside;
+  margin-left: 1rem;
+}
+summary:hover { text-decoration: underline; }
+details[open] > summary { margin-bottom: .6rem; }
+details > :not(summary) { margin-top: 0; }
+
+/* --- Tabelle ------------------------------------------------------------ */
+.table-wrap {
+  margin: 1.5rem 0 1.75rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: .875rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+table.cols-4 { min-width: 34rem; }
+table.cols-5 { min-width: 38rem; }
+table.cols-6 { min-width: 44rem; }
+th, td {
+  text-align: left; vertical-align: top;
+  padding: .6rem .75rem .6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+th:first-child, td:first-child { padding-left: .25rem; }
+th {
+  font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  border-bottom: 1px solid var(--ink);
+}
+tbody tr:last-child td { border-bottom: 0; }
+
+/* --- Link "torna all'indice" (solo senza indice laterale) --------------- */
+.to-index {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  background: var(--ink); color: var(--paper);
+  font-family: var(--font-sans); font-size: .8125rem; font-weight: 700;
+  padding: .55rem .9rem; border-radius: 999px;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .18);
+}
+@media (min-width: 1100px) { .to-index { display: none; } }
+
+@media print {
+  .toc, .to-index, .skip-link, .back { display: none; }
+  body { background: #fff; }
+  details > :not(summary) { display: block; }
+}
+
+/* ==========================================================================
+   Guide con calcolo (guida_diritti_medico_genitore.html)
+   Stessi colori e filetti del resto; contrasti accanto ai colori.
+   ========================================================================== */
+:root {
+  --state-on: #0b5566;    /* "attivo oggi", fascia 100%: testo bianco 8.4:1 */
+  --state-later: #8a5a00; /* "in futuro": testo bianco 5.9:1 */
+  --state-off: #57493f;   /* "scaduto": testo bianco 8.6:1 */
+  --seg-30: #a8662a;      /* fascia 30%: 4.1:1 su paper (grafico, con legenda e testo) */
+}
+
+/* Le sezioni generate dallo script stanno dentro un div */
+.article > div > section { margin-bottom: 2.5rem; }
+
+.kicker {
+  margin: 1.5rem 0 0;
+  font-family: var(--font-sans);
+  font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.kicker + h1 { margin-top: .4rem; }
+
+h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem; line-height: 1.25;
+  margin: 1.75rem 0 .6rem;
+  text-wrap: balance;
+}
+h4 {
+  margin: 0 0 .5rem;
+  font-family: var(--font-sans);
+  font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .85em;
+  background: var(--paper-deep);
+  padding: .05em .3em;
+  border-radius: 3px;
+}
+.hint {
+  display: block;
+  font-family: var(--font-sans); font-size: .8125rem; font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* --- Schede delle regole ------------------------------------------------ */
+.area-status { font-family: var(--font-sans); font-size: .875rem; color: var(--ink-soft); }
+.cards { display: grid; gap: 1.25rem; margin: 1.5rem 0; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--ink);
+  padding: 1rem 1.25rem 1.1rem;
+}
+.card > h3 { margin-top: 0; }
+.card dl { margin: .5rem 0 0; }
+.card dt {
+  margin-top: .7rem;
+  font-family: var(--font-sans);
+  font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.card dd { margin: .1rem 0 0; }
+.refs { margin: .9rem 0 0; font-family: var(--font-sans); font-size: .8125rem; color: var(--ink-soft); }
+.refs a { color: var(--ink); }
+.result .card { margin-bottom: 1rem; }
+.result .card p { margin-bottom: .5rem; }
+
+/* Etichette: a chi spetta, da verificare, stato */
+.who, .flag, .status {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: .6875rem; font-weight: 700; letter-spacing: .06em;
+  line-height: 1.5; text-transform: uppercase; white-space: nowrap;
+  padding: .1em .55em;
+  border-radius: 3px;
+  vertical-align: .12em;
+}
+.who { color: var(--accent); border: 1px solid var(--accent); }
+.flag { margin-left: .5rem; color: var(--on-badge); background: var(--accent); }
+.status { color: var(--on-badge); }
+.status--attivo { background: var(--state-on); }
+.status--futuro { background: var(--state-later); }
+.status--scaduto { background: var(--state-off); }
+
+/* Lettura incerta e avvisi: come il riquadro "In due righe" */
+.uncertain {
+  margin: 1rem 0 0;
+  padding: .75rem 1rem;
+  background: var(--paper-deep);
+  border-left: 4px solid var(--accent);
+}
+.uncertain p { margin: 0; }
+.uncertain p + p { margin-top: .5em; }
+
+/* Didascalia delle tabelle */
+caption {
+  caption-side: top;
+  text-align: left;
+  padding: .6rem .25rem;
+  font-family: var(--font-sans);
+  font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
+table:not([class]) { min-width: 34rem; }
+table:not([class]) tbody th {          /* intestazione di riga: come una cella, in grassetto */
+  font-size: inherit; letter-spacing: 0; text-transform: none;
+  border-bottom-color: var(--rule);
+}
+
+/* --- Calcolatore -------------------------------------------------------- */
+form { display: grid; gap: 1.25rem; margin: 1.5rem 0; }
+fieldset {
+  display: grid; gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: .75rem 1.25rem 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--ink);
+}
+legend {
+  padding: 0 .4rem;
+  margin-left: -.4rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem; font-weight: 700;
+}
+.fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+label {
+  display: block;
+  font-family: var(--font-sans); font-size: .875rem; font-weight: 700; line-height: 1.35;
+}
+input, select {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: .35rem;
+  padding: .45rem .6rem;
+  font-family: var(--font-sans); font-size: 1rem;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px solid var(--ink-soft);   /* 8.6:1 sul bianco */
+  border-radius: 3px;
+}
+.option { display: flex; gap: .6rem; align-items: flex-start; }
+.option input { flex: none; width: 1.25rem; min-height: 1.25rem; margin: .05rem 0 0; accent-color: var(--accent); }
+button {
+  min-height: 2.75rem;
+  padding: .65rem 1.6rem;
+  font-family: var(--font-sans); font-size: .9375rem; font-weight: 700;
+  color: var(--paper);
+  background: var(--ink);              /* 15.5:1; al passaggio 8.1:1 */
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+button:hover { background: var(--accent); }
+
+/* --- Risultato ---------------------------------------------------------- */
+.result:empty { display: none; }
+.result { margin-top: 2rem; }
+.result > h3:first-child {
+  margin-top: 0;
+  padding-top: .75rem;
+  border-top: 2px solid var(--ink);
+  font-size: 1.35rem;
+}
+.rights { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.rights li { margin: 0; padding: .75rem 0; border-top: 1px solid var(--rule); }
+.rights li:last-child { border-bottom: 1px solid var(--rule); }
+.rights li p { margin: .3rem 0 0; }
+
+.bar { display: flex; height: 1.25rem; margin-top: .5rem; border: 1px solid var(--ink); background: var(--card); }
+.bar span { display: block; height: 100%; }
+.seg-100 { background: var(--state-on); }
+.seg-80 { background: var(--accent); }
+.seg-30 { background: var(--seg-30); }
+.seg-0 { background: repeating-linear-gradient(45deg, var(--ink-soft) 0 2px, transparent 2px 7px); }
+.legend {
+  display: flex; flex-wrap: wrap; gap: .4rem 1.25rem;
+  list-style: none; margin: .75rem 0; padding: 0;
+  font-family: var(--font-sans); font-size: .8125rem;
+}
+.legend li { margin: 0; }
+.legend i { display: inline-block; width: .9rem; height: .9rem; margin-right: .35rem; border: 1px solid var(--ink); vertical-align: -.1rem; }
+
+.timeline { list-style: none; margin: 0 0 1.5rem .4rem; padding: 0 0 0 1.25rem; border-left: 2px solid var(--ink); }
+.timeline li { position: relative; margin: 0 0 .75rem; }
+.timeline li::before {
+  content: ""; position: absolute;
+  left: calc(-1.25rem - 6px); top: .55em;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent);
+}
+.timeline time { font-family: var(--font-sans); font-size: .875rem; font-weight: 700; }
+
+/* --- Domande frequenti -------------------------------------------------- */
+.faq details { margin: 0; padding: .4rem 0; border-top: 1px solid var(--rule); }
+.faq details:last-child { border-bottom: 1px solid var(--rule); }
+.faq details > p { margin: .25rem 0 .6rem 1rem; }
+
+@media print { form { display: none; } }

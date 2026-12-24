@@ -3,146 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fdf0e4">
   <title>Diritti del medico genitore nel SSN</title>
   <meta name="description" content="Guida verificata ai diritti del dirigente medico del SSN che diventa genitore: congedi, permessi, CCNL Area Sanità, con fonti datate e una timeline personale.">
   <link rel="icon" href="data:,">
-  <style>
-    @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
-    @font-face { font-family: "Figtree"; src: url("assets/fonts/figtree-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
-    :root {
-      color-scheme: light dark;
-      --paper: #fff7e8; --surface: #ffffff; --ink: #141414; --muted: #4a4540; --line: #141414; --shadow: #141414;
-      --tone: #ff7a52; --on-tone: #141414; --tint: #ffe3d8;
-      --ok: #1f7a4d; --ok-tint: #d6f6e7; --warn: #8a5a00; --warn-tint: #fff2bd; --off: #5c5650; --off-tint: #eee7da;
-      --t100: #1f7a4d; --t80: #2f4bff; --t30: #ff7a52; --t0: #8f877d;
-      --focus: #141414;
-      --font-display: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
-      --font-text: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.88rem);
-      --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
-      --step-1: clamp(1.2rem, 1.1rem + 0.4vw, 1.45rem);
-      --step-2: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
-      --step-3: clamp(2.2rem, 1.4rem + 3.2vw, 4.4rem);
-      --space-2xs: 0.5rem; --space-xs: clamp(0.75rem, 0.5rem + 0.8vw, 1.25rem); --space-s: clamp(1rem, 0.85rem + 0.8vw, 1.6rem); --space-m: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-      --border: 2.5px solid var(--line); --radius: 22px; --radius-s: 12px; --measure: 42em;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #15130f; --surface: #221f1a; --ink: #f5eedf; --muted: #cfc6b5; --line: #f5eedf; --shadow: #57503f;
-        --tint: #3b221a; --ok: #7fe0ad; --ok-tint: #173a2a; --warn: #ffd23f; --warn-tint: #3a3014; --off: #cfc6b5; --off-tint: #2c2822;
-        --t100: #35d08e; --t80: #8fa0ff; --t30: #ff9a7a; --t0: #a89f92; --focus: #ffd23f;
-      }
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 1rem; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-text); font-size: var(--step-0); line-height: 1.55; }
-    h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.12; margin: 0; }
-    p, ul, ol, dl, table, details, fieldset { margin: 0; }
-    a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-    .skip-link { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; border-radius: 999px; z-index: 10; }
-    .skip-link:focus { top: 1rem; }
-    .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .page { max-width: 76rem; margin: 0 auto; padding: var(--space-s) 16px var(--space-m); display: grid; gap: var(--space-s); }
-    .tile { background: var(--surface); border: var(--border); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--shadow); padding: var(--space-s); min-width: 0; }
-    .hero { background: var(--tone); color: var(--on-tone); }
-    @media (prefers-color-scheme: dark) { .hero { --shadow: var(--tone); color: #141414; border-color: #141414; } }
-    .hero__back { font-weight: 700; }
-    .hero__kicker { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--step--1); margin-top: var(--space-xs); }
-    .hero h1 { font-size: var(--step-3); font-weight: 800; letter-spacing: -0.02em; margin-top: 0.3rem; }
-    .hero__lede { max-width: var(--measure); font-size: var(--step-1); line-height: 1.35; margin-top: var(--space-xs); }
-    .hero__meta { margin-top: var(--space-xs); display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .pill { display: inline-block; border: 2px solid currentColor; border-radius: 999px; padding: 0.1rem 0.7rem; font-size: var(--step--1); font-weight: 700; background: transparent; }
-    .warning { background: var(--warn-tint); }
-    .layout { display: grid; gap: var(--space-s); grid-template-columns: minmax(0, 1fr); }
-    @media (min-width: 64rem) { .layout { grid-template-columns: 16rem minmax(0, 1fr); align-items: start; } .toc { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; } }
-    .toc h2 { font-size: var(--step-1); }
-    .toc ol { padding-left: 1.2em; margin-top: 0.5rem; display: grid; gap: 0.3rem; }
-    .toc a { text-decoration: none; } .toc a:hover { text-decoration: underline; }
-    .content { display: grid; gap: var(--space-s); min-width: 0; }
-    .section > h2 { font-size: var(--step-2); }
-    .section > * + * { margin-top: var(--space-xs); }
-    .section p, .section li { max-width: var(--measure); }
-    .section ul, .section ol { padding-left: 1.25em; }
-    .area-status { font-size: var(--step--1); font-weight: 700; }
-    .cards { display: grid; gap: var(--space-xs); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
-    .card { border: 2px solid var(--line); border-radius: var(--radius-s); padding: var(--space-xs); background: var(--surface); }
-    .card h3 { font-size: var(--step-1); }
-    .card dl { display: grid; gap: 0.35rem; margin-top: 0.6rem; }
-    .card dt { font-weight: 700; font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .card dd { margin: 0 0 0.3rem; }
-    .who { display: inline-block; margin-top: 0.35rem; font-size: var(--step--1); font-weight: 700; padding: 0.05rem 0.6rem; border-radius: 999px; background: var(--tint); border: 1.5px solid var(--line); }
-    .flag { display: inline-block; font-size: var(--step--1); font-weight: 700; padding: 0.05rem 0.6rem; border-radius: 999px; background: var(--warn-tint); color: var(--ink); border: 1.5px solid var(--line); margin-left: 0.3rem; }
-    .uncertain { margin-top: 0.5rem; padding: 0.6rem 0.8rem; border-left: 5px solid var(--warn); background: var(--warn-tint); border-radius: 6px; }
-    .refs { font-size: var(--step--1); }
-    .table-wrap { overflow-x: auto; border: 2px solid var(--line); border-radius: var(--radius-s); }
-    table { border-collapse: collapse; width: 100%; min-width: 36rem; font-size: 0.95em; }
-    caption { text-align: left; font-weight: 700; padding: 0.6rem 0.8rem; }
-    th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.8rem; border-top: 1.5px solid var(--line); }
-    thead th { background: var(--tint); }
-    form { display: grid; gap: var(--space-xs); }
-    fieldset { border: 2px solid var(--line); border-radius: var(--radius-s); padding: var(--space-xs); display: grid; gap: 0.8rem; min-width: 0; }
-    legend { font-family: var(--font-display); font-weight: 700; padding: 0 0.4rem; }
-    .fields { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
-    label { font-weight: 700; display: block; }
-    .hint { font-size: var(--step--1); color: var(--muted); font-weight: 400; display: block; }
-    input, select { font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 0.45rem 0.6rem; width: 100%; min-height: 2.75rem; }
-    .check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 700; }
-    .check input { width: 1.4rem; min-height: 1.4rem; margin-top: 0.15rem; flex: none; }
-    button { font: inherit; font-weight: 700; color: var(--on-tone); background: var(--tone); border: var(--border); border-radius: 999px; padding: 0.6rem 1.4rem; box-shadow: 3px 3px 0 var(--shadow); cursor: pointer; min-height: 2.75rem; }
-    button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
-    .result { display: grid; gap: var(--space-xs); }
-    .result h3 { font-size: var(--step-1); }
-    .status { display: inline-block; font-size: var(--step--1); font-weight: 700; padding: 0.05rem 0.55rem; border-radius: 999px; border: 1.5px solid var(--line); }
-    .status--attivo { background: var(--ok-tint); } .status--futuro { background: var(--warn-tint); } .status--scaduto { background: var(--off-tint); }
-    .rights { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
-    .rights li { border: 2px solid var(--line); border-radius: var(--radius-s); padding: 0.7rem 0.9rem; }
-    .rights li p { max-width: none; }
-    .bar { display: flex; height: 1.6rem; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 0.4rem; }
-    .bar span { display: block; height: 100%; }
-    .seg-100 { background: var(--t100); } .seg-80 { background: var(--t80); } .seg-30 { background: var(--t30); } .seg-0 { background: repeating-linear-gradient(45deg, var(--t0) 0 6px, transparent 6px 12px); }
-    .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: var(--step--1); margin-top: 0.4rem; list-style: none; padding: 0; }
-    .legend i { display: inline-block; width: 0.9rem; height: 0.9rem; border: 1.5px solid var(--line); border-radius: 3px; vertical-align: -0.1rem; margin-right: 0.3rem; }
-    .timeline { list-style: none; padding: 0; border-left: 3px solid var(--line); margin-left: 0.5rem; display: grid; gap: 0.7rem; }
-    .timeline li { position: relative; padding-left: 1.1rem; }
-    .timeline li::before { content: ""; position: absolute; left: -0.6rem; top: 0.4rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--tone); border: 2px solid var(--line); }
-    .timeline time { font-weight: 700; font-family: var(--font-display); }
-    .faq details { border: 2px solid var(--line); border-radius: var(--radius-s); padding: 0.6rem 0.9rem; }
-    .faq details + details { margin-top: 0.6rem; }
-    .faq summary { font-weight: 700; cursor: pointer; }
-    .faq details > p { margin-top: 0.5rem; }
-    .sources li { margin-top: 0.4rem; }
-    footer.tile p + p { margin-top: 0.6rem; }
-    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
-    @media print { .toc, form, .skip-link { display: none; } .tile { box-shadow: none; } }
-  </style>
+  <link rel="stylesheet" href="assets/articolo.css">
 </head>
 <body>
   <a class="skip-link" href="#contenuto">Vai al contenuto</a>
-  <div class="page">
-    <header class="tile hero">
-      <a class="hero__back" href="./">← Tutte le pagine</a>
-      <p class="hero__kicker">Genitori e lavoro</p>
+  <div class="layout">
+    <header class="masthead">
+      <a class="back" href="./">← Tutte le pagine</a>
+      <p class="kicker">Genitori e lavoro</p>
       <h1>Diritti del medico genitore nel SSN</h1>
-      <p class="hero__lede">Cosa può chiedere un dirigente medico dipendente del Servizio sanitario nazionale che diventa madre o padre: quando, con quale retribuzione e a chi. Ogni regola rimanda al testo di legge o di contratto ed è datata.</p>
-      <p class="hero__meta"><span class="pill" id="pill-aggiornamento">Aggiornata al …</span> <span class="pill" id="pill-aree">Aree verificate: …</span></p>
+      <p class="byline"><span id="pill-aggiornamento">Aggiornata al …</span> · <span id="pill-aree">Aree verificate: …</span></p>
+      <aside class="disclaimer" aria-label="Avvertenza">
+        <p><strong>Pagina informativa.</strong> Non sostituisce l'ufficio del personale della tua Azienda, il sindacato o una consulenza. Le regole sono verificate sulle fonti indicate alla data scritta accanto a ciascuna; le norme cambiano spesso (ogni legge di bilancio tocca questi istituti). Dove la lettura delle fonti non è univoca la pagina lo dice e mostra l'alternativa.</p>
+      </aside>
     </header>
-
-    <aside class="tile warning" aria-label="Avvertenza">
-      <p><strong>Pagina informativa.</strong> Non sostituisce l'ufficio del personale della tua Azienda, il sindacato o una consulenza. Le regole sono verificate sulle fonti indicate alla data scritta accanto a ciascuna; le norme cambiano spesso (ogni legge di bilancio tocca questi istituti). Dove la lettura delle fonti non è univoca la pagina lo dice e mostra l'alternativa.</p>
-    </aside>
-
-    <div class="layout">
-      <nav class="tile toc" aria-labelledby="indice-titolo">
-        <h2 id="indice-titolo">Indice</h2>
-        <ol id="toc-list">
-          <li><a href="#timeline">La tua timeline</a></li>
-        </ol>
-      </nav>
-
-      <main id="contenuto" class="content">
-        <section class="tile section" id="timeline" aria-labelledby="timeline-titolo">
+    <nav aria-labelledby="indice-titolo" class="toc" id="indice"><div class="toc__inner"><p class="toc__title" id="indice-titolo">Indice</p><ol class="toc__list" id="toc-list"><li><a href="#timeline">La tua timeline</a></li></ol></div></nav>
+    <main id="contenuto" class="article">
+        <p class="lede">Cosa può chiedere un dirigente medico dipendente del Servizio sanitario nazionale che diventa madre o padre: quando, con quale retribuzione e a chi. Ogni regola rimanda al testo di legge o di contratto ed è datata.</p>
+        <section class="section" id="timeline" aria-labelledby="timeline-titolo">
           <h2 id="timeline-titolo">La tua timeline</h2>
           <p>Inserisci le date: la pagina calcola quali diritti sono attivi oggi, quanti giorni restano e a quale percentuale, con il regime giusto per le tue date. I calcoli usano le stesse regole che leggi più sotto. Un mese di congedo vale 30 giorni.</p>
           <form id="form-timeline" novalidate>
@@ -179,8 +62,8 @@
                   </select>
                 </div>
               </div>
-              <label class="check"><input type="checkbox" id="f-plurimo" name="partoPlurimo"> Parto plurimo (gemelli o più)</label>
-              <label class="check"><input type="checkbox" id="f-disabilita" name="disabilitaGrave"> Figlio con disabilità grave (L. 104/1992, art. 3 c. 3)</label>
+              <label class="option"><input type="checkbox" id="f-plurimo" name="partoPlurimo"> Parto plurimo (gemelli o più)</label>
+              <label class="option"><input type="checkbox" id="f-disabilita" name="disabilitaGrave"> Figlio con disabilità grave (L. 104/1992, art. 3 c. 3)</label>
             </fieldset>
             <fieldset>
               <legend>I genitori</legend>
@@ -261,33 +144,32 @@
           <div id="risultato" class="result" aria-live="polite"></div>
         </section>
         <div id="aree"></div>
-        <section class="tile section" id="tabelle" aria-labelledby="tabelle-titolo">
+        <section class="section" id="tabelle" aria-labelledby="tabelle-titolo">
           <h2 id="tabelle-titolo">Tabelle riassuntive</h2>
           <div id="tabelle-contenuto"></div>
         </section>
-        <section class="tile section faq" id="faq" aria-labelledby="faq-titolo">
+        <section class="section faq" id="faq" aria-labelledby="faq-titolo">
           <h2 id="faq-titolo">Domande frequenti</h2>
           <div id="faq-contenuto"></div>
         </section>
-        <section class="tile section" id="incerti" aria-labelledby="incerti-titolo">
+        <section class="section" id="incerti" aria-labelledby="incerti-titolo">
           <h2 id="incerti-titolo">Punti da verificare</h2>
           <p>Regole per cui le fonti ammettono due letture, o per cui non ho trovato una fonte primaria che chiuda la questione. Per ciascuna trovi la lettura usata nei calcoli e l'effetto dell'alternativa. Portale all'ufficio del personale o al sindacato.</p>
           <ol id="incerti-contenuto"></ol>
         </section>
-        <section class="tile section sources" id="fonti" aria-labelledby="fonti-titolo">
+        <section class="section sources" id="fonti" aria-labelledby="fonti-titolo">
           <h2 id="fonti-titolo">Fonti</h2>
           <p>Da dove ho letto davvero ogni testo e quando. La matrice completa regola → fonte è nel file <code>docs/fonti_diritti_genitore.md</code> del repository.</p>
           <ul id="fonti-contenuto"></ul>
         </section>
-      </main>
-    </div>
-
-    <footer class="tile">
-      <p><strong id="footer-aggiornamento">Ultimo aggiornamento: …</strong></p>
-      <p>Questa pagina è informativa e non sostituisce l'ufficio del personale della tua Azienda sanitaria, il sindacato o una consulenza professionale. Verifica sempre le regole sulla tua situazione prima di presentare una domanda.</p>
-      <p><a href="./">Torna all'indice</a></p>
-    </footer>
+        <footer class="disclaimer disclaimer--end">
+          <p><strong id="footer-aggiornamento">Ultimo aggiornamento: …</strong></p>
+          <p>Questa pagina è informativa e non sostituisce l'ufficio del personale della tua Azienda sanitaria, il sindacato o una consulenza professionale. Verifica sempre le regole sulla tua situazione prima di presentare una domanda.</p>
+          <p><a href="./">Torna all'indice</a></p>
+        </footer>
+    </main>
   </div>
+  <a class="to-index" href="#indice">↑ Indice</a>
 
 <script type="application/json" id="dati">
 {
@@ -1013,7 +895,7 @@
     var nome = dati.meta.nomiAree[n];
     var completa = dati.meta.areeComplete.indexOf(+n) >= 0;
     toc.appendChild(el('li', null, [el('a', { href: '#area-' + n, text: nome })]));
-    var sez = el('section', { class: 'tile section', id: 'area-' + n, 'aria-labelledby': 'area-' + n + '-titolo' });
+    var sez = el('section', { class: 'section', id: 'area-' + n, 'aria-labelledby': 'area-' + n + '-titolo' });
     sez.appendChild(el('h2', { id: 'area-' + n + '-titolo', text: n + '. ' + nome }));
     var regole = dati.regole.filter(function (r) { return String(r.area) === n; });
     if (!completa) {
