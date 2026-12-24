@@ -1,6 +1,6 @@
 # wallacezone.github.io
 
-**Wallace Zone**, il sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta di guide, strumenti e piccoli giochi. Tutto il sito ha lo stile **Quotidiano**, quello di un giornale finanziario:
+**Wallace Zone** è un sito personale pubblicato con GitHub Pages: una raccolta di guide, strumenti e piccoli giochi. Tutto il sito ha lo stile **Quotidiano**, quello di un giornale finanziario:
 - carta salmone, testo serif (Charter/Georgia), etichette in sans di sistema;
 - testata con il nome "Wallace Zone" in grande e il doppio filetto;
 - la home è una prima pagina: l'articolo più recente in apertura, gli altri su colonne divise da filetti, con copertina in bianco e nero;
