@@ -1,19 +1,19 @@
 # wallacezone.github.io
 
-Sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta di guide, strumenti e piccoli giochi. Lo stile si chiama **Cornice** e riprende il layout di un blog a griglia:
-- cornice nera intorno a un foglio bianco; la barra in alto e il piè di pagina stanno sulla cornice;
-- la home è una griglia "a mattoni" di articoli con copertina in bianco e nero, dal più recente;
-- titoli maiuscoli condensati (Archivo Narrow), testo in Figtree, tutto centrato;
-- etichette maiuscole spaziate, categoria sottolineata, bottoni con il bordo;
-- solo tema chiaro, nessun colore d'accento.
+**Wallace Zone**, il sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta di guide, strumenti e piccoli giochi. Tutto il sito ha lo stile **Quotidiano**, quello di un giornale finanziario:
+- carta salmone, testo serif (Charter/Georgia), etichette in sans di sistema;
+- testata con il nome "Wallace Zone" in grande e il doppio filetto;
+- la home è una prima pagina: l'articolo più recente in apertura, gli altri su colonne divise da filetti, con copertina in bianco e nero;
+- categorie in bordeaux maiuscolo, filetti neri sopra ogni articolo;
+- solo font di sistema, solo tema chiaro.
 
 ## Regole fisse
 
 - Usa solo HTML e CSS statici: niente framework, npm o build, e JS solo se indispensabile. Il sito deve funzionare su GitHub Pages così com'è.
 - GitHub Pages passa il sito a Jekyll. Le pagine **non** hanno front matter (`---`) e devono restare così, altrimenti Jekyll le elabora con Liquid. `_config.yml` serve solo a escludere i file di lavoro dalla pubblicazione. I file che iniziano con `_` (es. `_template.html`) non vengono pubblicati.
 - Tutto lo stile sta in due fogli: [`assets/style.css`](assets/style.css) per la home e le pagine nate da `_template.html`, [`assets/articolo.css`](assets/articolo.css) per le guide lunghe (vedi "Guide lunghe"). Non aggiungere `<style>`, attributi `style=""` o classi nuove alle pagine. Se un componente manca, aggiungilo al CSS giusto e documentalo qui.
-- Non toccare foto, nome, sottotitolo e titoli delle pagine esistenti.
-- I due font (Figtree e Archivo Narrow) sono self-hosted in `assets/fonts/` (licenze in [`assets/fonts/LICENZE.md`](assets/fonts/LICENZE.md)). Niente CDN di font e nessuna dipendenza esterna nuova.
+- Non toccare foto, nome, sottotitolo e titoli delle pagine esistenti. Il nome in alto nella home e nel modello è "Wallace Zone".
+- Solo font di sistema (le pile sono nei token `--font-*`): niente font web, niente CDN e nessuna dipendenza esterna nuova.
 - Il sito ha solo il tema chiaro: niente blocchi `prefers-color-scheme: dark`, e `<meta name="color-scheme" content="light">` nelle pagine.
 - Accessibilità WCAG 2.2 AA:
   - `lang="it"` e `alt` sulle immagini;
@@ -24,57 +24,50 @@ Sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta
   - ogni movimento si spegne con `prefers-reduced-motion`.
 - Le pagine storiche (Tailwind via CDN) non usano ancora il foglio di stile. Si possono migrare una alla volta: si toglie Tailwind e si rifà il markup partendo da `_template.html`.
 
-## Token (`:root` in assets/style.css)
+## Token (`:root` in assets/style.css, gli stessi di assets/articolo.css)
 
-| Gruppo | Token | Uso |
-|---|---|---|
-| Colori | `--color-frame`, `--color-on-frame`, `--color-on-frame-muted` | Cornice nera, barra in alto e piè di pagina, e il loro testo |
-| | `--color-frame-line` | Filetto sopra l'ultima riga del piè di pagina (decorativo) |
-| | `--color-paper` | Foglio bianco |
-| | `--color-ink` | Testo, bordi dei bottoni |
-| | `--color-muted` | Testo secondario (estratti, strumento AI, descrizioni) |
-| | `--color-line` | Filetti e fondo delle copertine mentre si caricano (decorativi) |
-| | `--color-focus` | Contorno del focus da tastiera |
-| Toni | `--tone-1` … `--tone-4` | Restano neutri; le classi `.tone-N` servono al filtro per categoria |
-| Font | `--font`, `--font-display` | Figtree (testo, menu, etichette) e Archivo Narrow (titoli), pesi 400–700 |
-| | `--tracking` | Spaziatura delle etichette maiuscole (0.12em) |
-| Scala | `--step--2` … `--step-3` | 12 (meta, menu, bottoni), 14 (estratti), 16 (testo), 18 (titoli degli articoli), 22→32, 35→56 px (titoli grandi) |
-| Spazi | `--space-3xs` … `--space-l` | Da 4 px a ~72 px |
-| Misure | `--frame` | Spessore della cornice: 5% della larghezza, almeno 20 px |
-| | `--page-max`, `--measure`, `--column-gap` | Larghezza massima, larghezza di lettura (34em), spazio tra le colonne della griglia |
+| Token | Uso |
+|---|---|
+| `--paper` | Carta salmone, fondo di tutte le pagine |
+| `--paper-deep`, `--card` | Fondo dei riquadri e del menu aperto |
+| `--ink` | Testo, filetti neri, bottoni |
+| `--ink-soft` | Testo secondario: data, badge, note, link "indietro" |
+| `--accent` | Bordeaux: categorie, voce attiva del menu, "Leggi →", focus |
+| `--rule` | Filetti chiari tra le colonne e nei menu (decorativi) |
+| `--font-text`, `--font-display`, `--font-sans` | Testo (Charter), titoli (Georgia), etichette e meta (sans di sistema) |
+| `--measure` | Larghezza di lettura delle pagine dal modello (40rem) |
 
 Contrasti del testo (calcolati):
 
 | Coppia | Rapporto |
 |---|---|
-| `--color-ink` (#222) su paper | 15.9 |
-| `--color-muted` (#5e5e5e) su paper | 6.5 |
-| `--color-on-frame` (#fff) sulla cornice (#030303) | 20.6 |
-| `--color-on-frame-muted` (#b3b3b3) sulla cornice | 9.8 |
-| paper su ink (bottone al passaggio del mouse) | 15.9 |
+| `--ink` (#1d1a17) su paper | 15.5 |
+| `--ink-soft` (#57493f) su paper | 7.7 |
+| `--accent` (#8c1c2c) su paper | 8.1 |
+| paper su ink (bottone) / su accent (al passaggio del mouse) | 15.5 / 8.1 |
 
 ## Componenti
 
 | Classe | Dove | Cosa fa |
 |---|---|---|
-| `.page` | `div` che contiene tutto | Centra e lascia la cornice ai lati |
-| `.topbar` (`__brand`, `__nav`, `__menu`, `__burger`) | `header` sulla cornice | Nome a sinistra (`h1` nella home, `a` nelle altre pagine), menu al centro. Sotto 72rem il menu diventa `details.topbar__menu` con l'hamburger, senza JS |
-| `.sheet` | `main` della home | Foglio bianco dentro la cornice |
-| `.filter` (`__label`, `__title`, `__desc`) | `div` con l'`id` della categoria, prima di `.stream` | Titolo della categoria: compare solo quando l'indirizzo finisce con `#id`, e allora la griglia mostra solo gli articoli di quel tono |
-| `.stream` | `ol#indice` | Griglia a mattoni (colonne CSS): 1, 2 (40rem), 3 (64rem), 4 (80rem) colonne |
-| `.post` (`__media`, `__title`, `__link`, `__meta`, `__cat`, `__desc`, `__foot`, `__more`) + `.tone-N` | `li` | Articolo: copertina in grigio (a colori al passaggio del mouse), titolo, categoria · data · strumento AI, estratto, "Leggi". Tutto l'articolo è cliccabile; la categoria resta un link a sé |
+| `.page` | `div` che contiene tutto | Centra la pagina (max 78rem) |
+| `.topbar` (`__brand`, `__nav`, `__menu`, `__burger`) | `header` | Testata: nome al centro (`h1` nella home, `a` nel modello), sotto il menu delle categorie tra un filetto e il doppio filetto. Sotto 52rem il menu diventa `details.topbar__menu` con l'hamburger, senza JS. |
+| `.sheet` | `main` della home | Contenitore della prima pagina |
+| `.filter` (`__label`, `__title`, `__desc`) | `div` con l'`id` della categoria, prima di `.stream` | Titolo della categoria: compare solo quando l'indirizzo finisce con `#id`, e allora restano solo gli articoli di quel tono |
+| `.stream` | `ol#indice` | Colonne di giornale con filetto: 1, 2 (40rem), 3 (64rem). Il primo articolo è l'apertura, su tutta la larghezza (foto a sinistra sopra 52rem) |
+| `.post` (`__media`, `__title`, `__link`, `__meta`, `__cat`, `__desc`, `__foot`, `__more`) + `.tone-N` | `li` | Articolo: copertina in bianco e nero (a colori al passaggio del mouse), riga categoria · data · strumento AI sopra il titolo, estratto, "Leggi →". Tutto l'articolo è cliccabile; la categoria resta un link a sé. `.tone-N` serve solo al filtro |
 | `.badge` | dentro `.post__meta` o `.page-header` | Strumento AI: "Claude AI", "Gemini AI", "Perplexity AI" |
-| `.button` (`--light`) | `a` | Bottone col bordo; `--light` sulla cornice nera |
-| `.about` (`__photo`, `__title`, `__role`, `__text`, `__note`) + `.site-info` | `footer#chi-sono` della home | Fascia "Chi sono" sulla cornice: foto, titolo, sottotitolo, presentazione, "Torna su", nota sui badge e riga finale |
-| `.page-header` (`__back`, `__title`, `__lede`) + `.eyebrow` | pagine interne | Intestazione centrata sul foglio |
-| `.prose` | `main` delle pagine interne | Testo lungo a larghezza di lettura |
-| `.footer` (`__row`, `__note`, `__links`) | `footer` delle pagine interne | Nota e link sulla cornice |
+| `.button` | `a` | Bottone pieno arrotondato (`--light` resta per compatibilità, uguale) |
+| `.about` (`__photo`, `__title`, `__role`, `__text`, `__note`) + `.site-info` | `footer#chi-sono` della home | "Chi sono" sotto il doppio filetto: foto, titolo, sottotitolo, presentazione, "Torna su", nota sui badge e riga finale |
+| `.page-header` (`__back`, `__title`, `__lede`) + `.eyebrow` | pagine dal modello | Intestazione come le guide lunghe |
+| `.prose` | `main` delle pagine dal modello | Testo lungo a larghezza di lettura, h2 con il filetto |
+| `.footer` (`__row`, `__note`, `__links`) | `footer` delle pagine dal modello | Riquadro finale con nota e link |
 | `.visually-hidden` | `span`, `h2` | Testo solo per screen reader |
 | `.skip-link` | primo `a` del `body` | "Vai alle pagine / al contenuto", visibile solo con Tab |
 
-## Guide lunghe (stile "Quotidiano")
+## Guide lunghe
 
-`big_short.html` e `guida_diritti_medico_genitore.html` usano [`assets/articolo.css`](assets/articolo.css): carta salmone, testo serif, solo font di sistema, indice laterale fisso sopra 1100 px. Le due pagine hanno la stessa struttura:
+`big_short.html` e `guida_diritti_medico_genitore.html` usano [`assets/articolo.css`](assets/articolo.css), con gli stessi colori e caratteri della home e l'indice laterale fisso sopra 1100 px. Le due pagine hanno la stessa struttura:
 
 ```html
 <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -116,7 +109,7 @@ Contrasti in `articolo.css`: sono scritti nei commenti accanto a ogni colore (tu
 
 Ogni articolo della home ha una copertina in `assets/covers/`, con lo stesso nome della pagina (`mia-pagina.html` → `mia-pagina.webp`). Le copertine sono foto generate con Gemini, tutte con lo stesso blocco di stile: i prompt usati sono in [`docs/copertine-prompt.md`](docs/copertine-prompt.md). Per una pagina nuova copia quel blocco e cambia solo proporzione e soggetto.
 - Formato WebP, larghezza 600 px, qualità ~75 (scendi fino a 60 se serve); deve pesare meno di 40 KB.
-- L'altezza è libera: alterna formati verticali (3:4, 4:5), quadrati e orizzontali (4:3, 16:9), così la griglia resta "a mattoni".
+- L'altezza è libera: alterna formati verticali (3:4, 4:5), quadrati e orizzontali (4:3, 16:9), così le colonne restano varie. L'articolo d'apertura mostra la copertina ritagliata in 4:3.
 - Salvala a colori: il grigio lo mette il CSS, e al passaggio del mouse torna a colori.
 - Nell'`img` scrivi `width` e `height` veri, `alt=""` e `loading="lazy"`.
 
@@ -132,7 +125,7 @@ Ogni articolo della home ha una copertina in `assets/covers/`, con lo stesso nom
    - il totale nella `.site-info` in fondo ("N pagine in M categorie").
 
 **Categoria:** crea una categoria solo se conterrà **almeno due voci**; una voce isolata va nella categoria più vicina.
-1. Scegli un `id` breve (es. `viaggi`) e il tono successivo (`tone-5`): aggiungi `--tone-5: var(--color-ink);` in `:root` e `.tone-5 { --tone: var(--tone-5); }` nella sezione "Toni" del CSS.
+1. Scegli un `id` breve (es. `viaggi`) e il tono successivo (`tone-5`), da usare nelle voci di quella categoria.
 2. Aggiungi un `div.filter` con quell'`id` insieme agli altri, prima di `ol.stream`.
 3. Nel CSS aggiungi le due regole della categoria: `#viaggi:target ~ .stream .post:not(.tone-5) { display: none; }` e la voce attiva `body:has(#viaggi:target) .topbar__nav a[href="#viaggi"]`.
 4. Aggiungi il link in **entrambi** i menu: `.topbar__nav` e `details.topbar__menu`, prima di "Chi sono".
@@ -142,7 +135,7 @@ Categorie attuali: `#genitori` Genitori e lavoro · `#investire` Investire · `#
 
 ## Verifica prima di pubblicare
 
-- Nessuno scroll orizzontale a 375, 1024 e 1440 px (`document.documentElement.scrollWidth <= innerWidth`), e il menu su una riga sopra 72rem.
+- Nessuno scroll orizzontale a 375, 1024 e 1440 px (`document.documentElement.scrollWidth <= innerWidth`), e il menu su una riga sopra 52rem.
 - Ogni `src` di `assets/covers/` esiste, e ogni filtro (`index.html#id`) mostra solo i suoi articoli.
 - Ogni `href` locale di `index.html` punta a un file esistente, e ogni `#ancora` a un `id` esistente.
 - HTML valido: `npx html-validate index.html`.
