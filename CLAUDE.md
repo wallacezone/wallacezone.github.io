@@ -1,10 +1,11 @@
 # wallacezone.github.io
 
-Sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta di guide, strumenti e piccoli giochi. Lo stile si chiama **Vitale**:
-- fondo bianco e schede grigio caldo senza bordo, angoli morbidi;
-- il nome gigante in verde oliva su un pannello "cielo → prato";
-- un solo accento ambra per bottoni, puntini e sottolineature;
-- un solo font, Figtree.
+Sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta di guide, strumenti e piccoli giochi. Lo stile si chiama **Cornice** e riprende il layout di un blog a griglia:
+- cornice nera intorno a un foglio bianco; la barra in alto e il piè di pagina stanno sulla cornice;
+- la home è una griglia "a mattoni" di articoli con copertina in bianco e nero, dal più recente;
+- titoli maiuscoli condensati (Archivo Narrow), testo in Figtree, tutto centrato;
+- etichette maiuscole spaziate, categoria sottolineata, bottoni con il bordo;
+- solo tema chiaro, nessun colore d'accento.
 
 ## Regole fisse
 
@@ -12,12 +13,14 @@ Sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta
 - GitHub Pages passa il sito a Jekyll. Le pagine **non** hanno front matter (`---`) e devono restare così, altrimenti Jekyll le elabora con Liquid. `_config.yml` serve solo a escludere i file di lavoro dalla pubblicazione. I file che iniziano con `_` (es. `_template.html`) non vengono pubblicati.
 - Tutto lo stile sta in [`assets/style.css`](assets/style.css). Non aggiungere `<style>`, attributi `style=""` o classi nuove alle pagine. Se un componente manca, aggiungilo al CSS e documentalo qui.
 - Non toccare foto, nome, sottotitolo e titoli delle pagine esistenti.
-- Il font è self-hosted in `assets/fonts/` (licenza in [`assets/fonts/LICENZE.md`](assets/fonts/LICENZE.md)). Niente CDN di font e nessuna dipendenza esterna nuova.
+- I due font (Figtree e Archivo Narrow) sono self-hosted in `assets/fonts/` (licenze in [`assets/fonts/LICENZE.md`](assets/fonts/LICENZE.md)). Niente CDN di font e nessuna dipendenza esterna nuova.
+- Il sito ha solo il tema chiaro: niente blocchi `prefers-color-scheme: dark`, e `<meta name="color-scheme" content="light">` nelle pagine.
 - Accessibilità WCAG 2.2 AA:
   - `lang="it"` e `alt` sulle immagini;
   - contrasto del testo ≥ 4.5:1;
   - intestazioni in ordine (h1 → h2 → h3);
   - skip link come primo elemento del `body`;
+  - le copertine sono decorative (`alt=""`): il titolo dell'articolo è il link;
   - ogni movimento si spegne con `prefers-reduced-motion`.
 - Le pagine storiche (Tailwind via CDN) non usano ancora il foglio di stile. Si possono migrare una alla volta: si toglie Tailwind e si rifà il markup partendo da `_template.html`.
 
@@ -25,110 +28,92 @@ Sito personale di Alessandro Barbieri, pubblicato con GitHub Pages: una raccolta
 
 | Gruppo | Token | Uso |
 |---|---|---|
-| Colori | `--color-paper` | Sfondo della pagina, fondo dei badge |
-| | `--color-card`, `--color-card-hover` | Schede e righe dell'indice al passaggio del mouse |
-| | `--color-ink` | Testo |
-| | `--color-muted` | Testo secondario (descrizioni, conteggi) |
-| | `--color-line` | Filetti tra righe e gruppi (decorativi) |
-| | `--color-brand` | Verde oliva: nome gigante, titolo delle pagine interne, link nel testo |
-| | `--color-accent`, `--color-on-accent` | Ambra: bottoni, puntini, sottolineature dei numeri |
-| | `--color-deep`, `--color-on-deep`, `--color-on-deep-muted` | Piè di pagina scuro |
-| | `--sky`, `--meadow` | I due colori del pannello d'apertura e di `.page-header` |
-| Toni | `--tone-1` … `--tone-4` | Colore del gruppo: solo il puntino dell'etichetta e il numero nell'indice |
-| Font | `--font` | Figtree, pesi 400–700 |
-| Scala | `--step--1` … `--step-3` | 13, 16→17, 18→21, 22→32, 29→48 px (fluida con `clamp()`). Il nome gigante usa invece `cqi` e riempie sempre la larghezza del pannello |
-| Spazi | `--space-3xs` … `--space-xl` | Da 4 px a ~128 px, fluidi. `--space-xl` separa le sezioni della homepage |
-| Forme | `--radius-s`, `--radius-m`, `--radius-l`, `--radius-pill` | 10 px (bottoni, badge), 16 px (schede), 28 px (pannelli) |
-| Misure | `--measure` (34em), `--page-max`, `--card-min` (17rem), `--gutter` | Larghezza di lettura; `--card-min` decide quante schede stanno in una riga |
+| Colori | `--color-frame`, `--color-on-frame`, `--color-on-frame-muted` | Cornice nera, barra in alto e piè di pagina, e il loro testo |
+| | `--color-frame-line` | Filetto sopra l'ultima riga del piè di pagina (decorativo) |
+| | `--color-paper` | Foglio bianco |
+| | `--color-ink` | Testo, bordi dei bottoni |
+| | `--color-muted` | Testo secondario (estratti, strumento AI, descrizioni) |
+| | `--color-line` | Filetti e fondo delle copertine mentre si caricano (decorativi) |
+| | `--color-focus` | Contorno del focus da tastiera |
+| Toni | `--tone-1` … `--tone-4` | Restano neutri; le classi `.tone-N` servono al filtro per categoria |
+| Font | `--font`, `--font-display` | Figtree (testo, menu, etichette) e Archivo Narrow (titoli), pesi 400–700 |
+| | `--tracking` | Spaziatura delle etichette maiuscole (0.12em) |
+| Scala | `--step--2` … `--step-3` | 12 (meta, menu, bottoni), 14 (estratti), 16 (testo), 18 (titoli degli articoli), 22→32, 35→56 px (titoli grandi) |
+| Spazi | `--space-3xs` … `--space-l` | Da 4 px a ~72 px |
+| Misure | `--frame` | Spessore della cornice: 5% della larghezza, almeno 20 px |
+| | `--page-max`, `--measure`, `--column-gap` | Larghezza massima, larghezza di lettura (34em), spazio tra le colonne della griglia |
 
 Contrasti del testo (calcolati):
 
-| Coppia | Chiaro | Scuro |
-|---|---|---|
-| `--color-ink` su paper / card | 16.9 / 15.4 | 15.9 / 14.1 |
-| `--color-muted` su paper / card / card-hover | 6.5 / 5.9 / 5.4 | 8.1 / 7.2 / 6.4 |
-| `--color-brand` su paper / prato | 7.5 / 5.0 | 11.2 / 7.9 |
-| `--color-on-accent` sull'ambra | 9.3 | 9.3 |
-| `--color-on-deep` / `-muted` sul piè di pagina | 13.2 / 7.6 | 15.0 / 8.6 |
-
-Toni dei gruppi (contrasto del numero sul fondo):
-
-| Tono | Gruppo | Chiaro | Scuro |
-|---|---|---|---|
-| `tone-1` | Genitori e lavoro | terracotta `#b4532f`, 5.0 | `#ec9a78`, 8.3 |
-| `tone-2` | Investire | oliva `#4d5a2c`, 7.5 | `#c3cf8e`, 11.2 |
-| `tone-3` | Salute e tavola | ambra scura `#8a6100`, 5.5 | `#f2b544`, 10.1 |
-| `tone-4` | Giochi e curiosità | salvia `#2f7566`, 5.4 | `#7cc7b4`, 9.4 |
-
-Il tema scuro si attiva da solo con `prefers-color-scheme: dark`: tutti i colori sono ridefiniti nel blocco `@media (prefers-color-scheme: dark)` in cima al CSS.
-
-**Nuovo tono:**
-1. Aggiungi `--tone-5` in `:root` e la sua versione chiara nel blocco scuro.
-2. Aggiungi `.tone-5 { --tone: var(--tone-5); }` nella sezione "Toni".
-3. Verifica che il contrasto su bianco e su `#121410` sia ≥ 4.5:1, e scrivi i valori qui.
-
-Resta su colori naturali (terra, foglie, grano), niente viola o lavanda.
+| Coppia | Rapporto |
+|---|---|
+| `--color-ink` (#222) su paper | 15.9 |
+| `--color-muted` (#5e5e5e) su paper | 6.5 |
+| `--color-on-frame` (#fff) sulla cornice (#030303) | 20.6 |
+| `--color-on-frame-muted` (#b3b3b3) sulla cornice | 9.8 |
+| paper su ink (bottone al passaggio del mouse) | 15.9 |
 
 ## Componenti
 
 | Classe | Dove | Cosa fa |
 |---|---|---|
-| `.page` | `div` che contiene tutto | Centra e dà il margine esterno |
-| `.topbar` (`__brand`, `__nav`) | `header` in alto | Nome con la foglia, link ai gruppi (nascosti sotto 52rem), bottone "Indice" |
-| `.button` | `a` | Bottone ambra |
-| `.eyebrow` | `p` sopra un titolo | Etichetta piccola con il puntino (ambra, o del tono del gruppo) |
-| `.hero` (`__name`, `__photo`, `__intro`, `__role`, `__latest`) | `section` d'apertura | Nome gigante, foto al centro che sfiora il nome, sottotitolo e bottone a destra, "ultima aggiunta" a sinistra. Su mobile tutto in colonna |
-| `.latest` (`__label`, `__link`) | dentro `.hero__latest` | Scheda in vetro smerigliato con l'ultima pagina aggiunta, tutta cliccabile |
-| `.section` | `section` della homepage | Spazio verticale tra le sezioni |
-| `.intro` (`__text`, `__statement`) + `.stats` / `.stat` (`__label`, `__value`) | presentazione | Frase grande (la seconda parte in `span`, grigia) e numeri con la sottolineatura ambra (`dl`) |
-| `.section-head` (`__text`, `__title`, `__aside`) | intestazione di sezione o gruppo | Etichetta + h2 a sinistra, nota a destra. `--center` la centra |
-| `.index` (`__row`, `__link`, `__num`, `__name`, `__desc`, `__count`) + `.tone-N` | `ol` dell'indice | Righe numerate che portano ai gruppi |
-| `.group` + `.tone-N` | `section` di un gruppo | Sopra 64rem: intestazione fissa a sinistra, schede a destra |
-| `.cards` | `ul` delle schede | Griglia: le colonne nascono da `--card-min` |
-| `.card` (`__top`, `__title`, `__link`, `__desc`, `__foot`) | `li` | Scheda di una pagina: tutta cliccabile, la freccia diventa ambra al passaggio del mouse |
-| `.arrow` | dentro `.card__foot` | Freccia ↗ in un quadrato, decorativa (`aria-hidden`) |
-| `.badge` | dentro `.card__top` o nell'intestazione | Strumento AI: "Claude AI", "Gemini AI", "Perplexity AI" |
-| `.footer` (`__row`, `__note`, `__links`) | `footer` | Pannello scuro con nota e link |
-| `.page-header` (`__back`, `__title`, `__lede`) | pagine interne | Pannello d'apertura "cielo → prato" con titolo in oliva |
+| `.page` | `div` che contiene tutto | Centra e lascia la cornice ai lati |
+| `.topbar` (`__brand`, `__nav`, `__menu`, `__burger`) | `header` sulla cornice | Nome a sinistra (`h1` nella home, `a` nelle altre pagine), menu al centro. Sotto 72rem il menu diventa `details.topbar__menu` con l'hamburger, senza JS |
+| `.sheet` | `main` della home | Foglio bianco dentro la cornice |
+| `.filter` (`__label`, `__title`, `__desc`) | `div` con l'`id` della categoria, prima di `.stream` | Titolo della categoria: compare solo quando l'indirizzo finisce con `#id`, e allora la griglia mostra solo gli articoli di quel tono |
+| `.stream` | `ol#indice` | Griglia a mattoni (colonne CSS): 1, 2 (40rem), 3 (64rem), 4 (80rem) colonne |
+| `.post` (`__media`, `__title`, `__link`, `__meta`, `__cat`, `__desc`, `__foot`, `__more`) + `.tone-N` | `li` | Articolo: copertina in grigio (a colori al passaggio del mouse), titolo, categoria · data · strumento AI, estratto, "Leggi". Tutto l'articolo è cliccabile; la categoria resta un link a sé |
+| `.badge` | dentro `.post__meta` o `.page-header` | Strumento AI: "Claude AI", "Gemini AI", "Perplexity AI" |
+| `.button` (`--light`) | `a` | Bottone col bordo; `--light` sulla cornice nera |
+| `.about` (`__photo`, `__title`, `__role`, `__text`, `__note`) + `.site-info` | `footer#chi-sono` della home | Fascia "Chi sono" sulla cornice: foto, titolo, sottotitolo, presentazione, "Torna su", nota sui badge e riga finale |
+| `.page-header` (`__back`, `__title`, `__lede`) + `.eyebrow` | pagine interne | Intestazione centrata sul foglio |
 | `.prose` | `main` delle pagine interne | Testo lungo a larghezza di lettura |
-| `.visually-hidden` | `span` | Testo solo per screen reader |
-| `.skip-link` | primo `a` del `body` | "Vai all'indice / al contenuto", visibile solo con Tab |
+| `.footer` (`__row`, `__note`, `__links`) | `footer` delle pagine interne | Nota e link sulla cornice |
+| `.visually-hidden` | `span`, `h2` | Testo solo per screen reader |
+| `.skip-link` | primo `a` del `body` | "Vai alle pagine / al contenuto", visibile solo con Tab |
 
 ## Aggiungere una pagina
 
 1. Copia `_template.html` con un nome nuovo, minuscolo, con trattini o underscore (es. `mia-pagina.html`), alla radice del repository.
 2. Sostituisci i testi tra `[parentesi quadre]`:
    - il titolo, uguale in `<title>` e `<h1>`;
-   - la descrizione, il gruppo e il sommario;
+   - la descrizione, la categoria e il sommario;
    - il contenuto in `.prose`.
 3. Se la pagina è stata generata con uno strumento AI, lascia il badge con il nome dello strumento; altrimenti togli tutto il paragrafo del badge.
-4. Aggiungi la voce in `index.html` (vedi sotto).
+4. Crea la copertina e aggiungi la voce in `index.html` (vedi sotto).
 
-## Aggiungere una voce o un gruppo in index.html
+## Copertine
+
+Ogni articolo della home ha una copertina in `assets/covers/`, con lo stesso nome della pagina (`mia-pagina.html` → `mia-pagina.webp`). È uno screenshot della pagina stessa, o un'immagine del suo contenuto (per il Japan Tracker la mappa).
+- Formato WebP, larghezza 600 px, qualità ~75; deve pesare meno di 40 KB.
+- L'altezza è libera: alterna formati verticali (3:4, 4:5), quadrati e orizzontali (4:3, 16:10), così la griglia resta "a mattoni".
+- Salvala a colori: il grigio lo mette il CSS, e al passaggio del mouse torna a colori.
+- Nell'`img` scrivi `width` e `height` veri, `alt=""` e `loading="lazy"`.
+
+## Aggiungere una voce o una categoria in index.html
 
 **Voce:**
-1. Copia un `<li class="card">` esistente dentro il `ul.cards` del gruppo giusto e cambia `href`, titolo e descrizione.
+1. Copia un `<li class="post tone-N">` esistente dentro `ol.stream` e mettilo **in cima** (gli articoli vanno dal più recente). Il `tone-N` è quello della categoria.
+2. Cambia copertina (`src`, `width`, `height`), `href`, titolo, categoria (`href="#id"` e nome), data (`datetime="AAAA-MM-GG"` e la data scritta in italiano), strumento AI e descrizione.
    - La descrizione è una sola frase, presa dal contenuto reale della pagina (titolo, h1, primi paragrafi), senza aggettivi promozionali.
-   - Il nome dello strumento AI va nel badge e **mai** nel titolo. Senza strumento, lascia vuoto il `p.card__top`.
-2. Aggiorna i conteggi:
-   - "N pagine" nella riga dell'indice (`.index__count`);
-   - "N pagine" nella nota del gruppo (`.section-head__aside`);
-   - il totale in `.stat` "Pagine".
-3. Se è la pagina più recente, mettila anche nella scheda "Ultima aggiunta" (`.latest__link`).
+   - Il nome dello strumento AI va nel badge e **mai** nel titolo. Senza strumento, togli lo `span.badge`.
+3. Aggiorna i conteggi:
+   - "N pagine" nel `.filter__desc` della categoria;
+   - il totale nella `.site-info` in fondo ("N pagine in M categorie").
 
-**Gruppo:** crea un gruppo solo se conterrà **almeno due voci**; una voce isolata va nel gruppo più vicino.
-1. Copia un'intera `<section class="group tone-N" …>` e incollala dopo l'ultimo gruppo, prima di `</main>`.
-2. Scegli un tono (o creane uno nuovo, vedi Token).
-3. Usa un `id` nuovo e breve per la `section` (es. `viaggi`) e `viaggi-titolo` per l'h2, con lo stesso valore in `aria-labelledby`.
-4. Metti il numero successivo nell'`.eyebrow` del gruppo (05, 06…).
-5. Aggiungi la riga in `ol.index` (stesso tono, numero, nome, una frase, conteggio) e il link in `.topbar__nav`.
-6. Aggiorna il totale in `.stat` "Gruppi".
+**Categoria:** crea una categoria solo se conterrà **almeno due voci**; una voce isolata va nella categoria più vicina.
+1. Scegli un `id` breve (es. `viaggi`) e il tono successivo (`tone-5`): aggiungi `--tone-5: var(--color-ink);` in `:root` e `.tone-5 { --tone: var(--tone-5); }` nella sezione "Toni" del CSS.
+2. Aggiungi un `div.filter` con quell'`id` insieme agli altri, prima di `ol.stream`.
+3. Nel CSS aggiungi le due regole della categoria: `#viaggi:target ~ .stream .post:not(.tone-5) { display: none; }` e la voce attiva `body:has(#viaggi:target) .topbar__nav a[href="#viaggi"]`.
+4. Aggiungi il link in **entrambi** i menu: `.topbar__nav` e `details.topbar__menu`, prima di "Chi sono".
+5. Aggiorna il totale delle categorie nella `.site-info`.
 
-Gruppi attuali: 01 Genitori e lavoro · 02 Investire · 03 Salute e tavola · 04 Giochi e curiosità.
+Categorie attuali: `#genitori` Genitori e lavoro · `#investire` Investire · `#salute` Salute e tavola · `#giochi` Giochi e curiosità. `#indice` mostra tutte le pagine, `#chi-sono` porta alla fascia finale.
 
 ## Verifica prima di pubblicare
 
-- Nessuno scroll orizzontale a 375 px e a 1440 px (`document.documentElement.scrollWidth <= innerWidth`), in tema chiaro e scuro.
+- Nessuno scroll orizzontale a 375, 1024 e 1440 px (`document.documentElement.scrollWidth <= innerWidth`), e il menu su una riga sopra 72rem.
+- Ogni `src` di `assets/covers/` esiste, e ogni filtro (`index.html#id`) mostra solo i suoi articoli.
 - Ogni `href` locale di `index.html` punta a un file esistente, e ogni `#ancora` a un `id` esistente.
 - HTML valido: `npx html-validate index.html`.
 - Su GitHub Pages i cambiamenti compaiono dopo il push su `main` (circa 1 minuto).
