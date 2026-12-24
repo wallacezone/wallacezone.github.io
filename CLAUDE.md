@@ -67,7 +67,7 @@ Contrasti del testo (calcolati):
 
 ## Guide lunghe
 
-`big_short.html` e `guida_diritti_medico_genitore.html` usano [`assets/articolo.css`](assets/articolo.css), con gli stessi colori e caratteri della home e l'indice laterale fisso sopra 1100 px. Le due pagine hanno la stessa struttura:
+`big_short.html`, `poltrona_per_due.html` e `guida_diritti_medico_genitore.html` usano [`assets/articolo.css`](assets/articolo.css), con gli stessi colori e caratteri della home e l'indice laterale fisso sopra 1100 px. Le pagine hanno la stessa struttura:
 
 ```html
 <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -85,7 +85,8 @@ Contrasti del testo (calcolati):
 | `.disclaimer` (`--end`) | Avvertenza all'inizio e alla fine |
 | `.toc` (`__inner`, `__title`, `__list`, `__num`) | Indice: in alto su mobile, laterale e fisso sopra 1100 px |
 | `.lede`, `.scene`, `.label`, `.box`, `.recap`, `.check` | Testo d'apertura, scene del film, riquadri "In due righe" e domande (big_short) |
-| `.badge` (`--esempio`, `--dato`) | Etichette "Esempio" e "Dato reale" (big_short) |
+| `.badge` (`--esempio`, `--dato`, `--film`) | Etichette "Esempio inventato", "Dato reale" (big_short, poltrona_per_due) e "Dal film" (poltrona_per_due) |
+| `figure.chart` (`__grid`, `__mark`, `__line`, `__dot`, `__text`, `__label`) | Grafico SVG statico con didascalia; l'`svg` ha `role="img"`, `title` e `desc` (poltrona_per_due) |
 | `.table-wrap` + `table.cols-N` | Tabelle scorrevoli; senza classe hanno larghezza minima 34rem e didascalia maiuscola |
 | `.card`, `.who`, `.flag`, `.refs`, `.uncertain`, `.area-status` | Schede delle regole, chi ne ha diritto, "da verificare", fonti, letture incerte (guida) |
 | `form`, `fieldset`, `.fields`, `label`, `.hint`, `.option`, `button` | Calcolatore della timeline (guida) |
