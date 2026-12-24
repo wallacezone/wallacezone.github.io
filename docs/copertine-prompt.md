@@ -17,6 +17,7 @@ Soggetto: [SOGGETTO]
 | Pagina | Proporzione | Soggetto |
 |---|---|---|
 | `big_short.html` | 3:4 | Una villetta americana di periferia con il cartello di vendita piantato nel prato, vista al crepuscolo; sullo sfondo, sfocati, i grattacieli di un distretto finanziario. |
+| `poltrona_per_due.html` | 4:3 | Un bicchiere di succo d'arancia ghiacciato su un vecchio banco di legno, circondato da foglietti di carta stropicciati e sparsi, e un'arancia tagliata a metà; sullo sfondo, sfocata, una grande sala vuota di borsa degli anni Ottanta. |
 | `guida_diritti_medico_genitore.html` | 16:9 | Le mani di un medico in camice, con lo stetoscopio al collo, che tengono delicatamente la manina di un neonato; corridoio d'ospedale sfocato sullo sfondo. |
 | `equally_weighted.html` | 16:9 | Un mappamondo d'epoca su una scrivania di legno scuro, ruotato verso le Americhe, con un taccuino aperto e una penna accanto; luce da una finestra laterale. |
 | `etf_vs_fondi.html` | 1:1 | Due bussole identiche affiancate su un tavolo: una ferma e ordinata, l'altra con l'ago che oscilla; sfondo scuro e uniforme. |

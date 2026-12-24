@@ -1,7 +1,8 @@
 /* ==========================================================================
    wallacezone — stile "Quotidiano" per le guide lunghe
    Carta salmone, testo serif, indice laterale fisso, filetti da giornale.
-   Solo font di sistema. Usato da big_short.html e guida_diritti_medico_genitore.html.
+   Solo font di sistema. Usato da big_short.html, poltrona_per_due.html e
+   guida_diritti_medico_genitore.html.
    Contrasti (WCAG): vedi i commenti accanto ai colori. Regole d'uso: CLAUDE.md.
    ========================================================================== */
 :root {
@@ -14,6 +15,7 @@
   --rule: #d6bba4;        /* filetti (non testo, 1.6:1) */
   --badge-esempio: #0b5566; /* testo bianco 8.4:1 */
   --badge-dato: #8c1c2c;    /* testo bianco 9.1:1 */
+  --badge-film: #57493f;    /* testo bianco 8.6:1 */
   --on-badge: #ffffff;
   --font-text: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   --font-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
@@ -197,6 +199,7 @@ a:hover { color: var(--accent); }
 }
 .badge--esempio { background: var(--badge-esempio); }
 .badge--dato { background: var(--badge-dato); }
+.badge--film { background: var(--badge-film); }
 .badge__br { display: none; }
 
 /* --- Riquadri ----------------------------------------------------------- */
@@ -258,6 +261,26 @@ th {
   border-bottom: 1px solid var(--ink);
 }
 tbody tr:last-child td { border-bottom: 0; }
+
+/* --- Grafico (SVG statico dentro figure) -------------------------------- */
+.chart {
+  margin: 1.5rem 0 1.75rem;
+  padding: .75rem 0 1rem;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.chart svg { display: block; width: 100%; max-width: 34rem; height: auto; margin: 0 auto; }
+.chart figcaption {
+  margin-top: .75rem;
+  font-family: var(--font-sans); font-size: .8125rem; line-height: 1.45;
+  color: var(--ink-soft);
+}
+.chart__grid { stroke: var(--rule); stroke-width: 1; }
+.chart__mark { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 4 3; }
+.chart__line { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.chart__dot { fill: var(--accent); stroke: var(--paper); stroke-width: 1.5; }
+.chart__text, .chart__label { font-family: var(--font-sans); font-size: 12px; fill: var(--ink-soft); }
+.chart__label { font-weight: 700; fill: var(--accent); }
 
 /* --- Link "torna all'indice" (solo senza indice laterale) --------------- */
 .to-index {
