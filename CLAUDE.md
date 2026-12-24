@@ -84,9 +84,9 @@ Contrasti del testo (calcolati):
 
 ## Copertine
 
-Ogni articolo della home ha una copertina in `assets/covers/`, con lo stesso nome della pagina (`mia-pagina.html` → `mia-pagina.webp`). È uno screenshot della pagina stessa, o un'immagine del suo contenuto (per il Japan Tracker la mappa).
-- Formato WebP, larghezza 600 px, qualità ~75; deve pesare meno di 40 KB.
-- L'altezza è libera: alterna formati verticali (3:4, 4:5), quadrati e orizzontali (4:3, 16:10), così la griglia resta "a mattoni".
+Ogni articolo della home ha una copertina in `assets/covers/`, con lo stesso nome della pagina (`mia-pagina.html` → `mia-pagina.webp`). Le copertine sono foto generate con Gemini, tutte con lo stesso blocco di stile: i prompt usati sono in [`docs/copertine-prompt.md`](docs/copertine-prompt.md). Per una pagina nuova copia quel blocco e cambia solo proporzione e soggetto.
+- Formato WebP, larghezza 600 px, qualità ~75 (scendi fino a 60 se serve); deve pesare meno di 40 KB.
+- L'altezza è libera: alterna formati verticali (3:4, 4:5), quadrati e orizzontali (4:3, 16:9), così la griglia resta "a mattoni".
 - Salvala a colori: il grigio lo mette il CSS, e al passaggio del mouse torna a colori.
 - Nell'`img` scrivi `width` e `height` veri, `alt=""` e `loading="lazy"`.
 
