@@ -15,12 +15,12 @@ export const CONFIG = {
     { id: 'oilLamp', name: 'Oil Lamp', baseCost: 140, output: 2 },
     { id: 'gasLantern', name: 'Gas Lantern', baseCost: 1600, output: 4.5 },
     { id: 'arcLamp', name: 'Arc Lamp', baseCost: 39000, output: 23 },
-    { id: 'neonSign', name: 'Neon Sign', baseCost: 240000, output: 120 },
+    { id: 'neonSign', name: 'Neon Sign', baseCost: 270000, output: 120 },
     { id: 'floodlight', name: 'Floodlight', baseCost: 4e6, output: 620 },
-    { id: 'tramLine', name: 'Tram Line', baseCost: 1.5e8, output: 2200 },
-    { id: 'powerHouse', name: 'Power House', baseCost: 5e9, output: 12000 },
-    { id: 'signalTower', name: 'Signal Tower', baseCost: 2e11, output: 70000 },
-    { id: 'mirrorArray', name: 'Mirror Array', baseCost: 1e13, output: 450000 },
+    { id: 'tramLine', name: 'Tram Line', baseCost: 5.8e7, output: 4900 },
+    { id: 'powerHouse', name: 'Power House', baseCost: 8.4e8, output: 39000 },
+    { id: 'signalTower', name: 'Signal Tower', baseCost: 1.2e10, output: 310000 },
+    { id: 'mirrorArray', name: 'Mirror Array', baseCost: 1.8e11, output: 2500000 },
   ],
   sourcesOpen: 6, // sources the story has unlocked at the start; 7 to 10 belong to later acts
 
@@ -33,7 +33,7 @@ export const CONFIG = {
     { id: 'crank2', name: 'Longer Handle', cost: 2000, mult: 2, needs: { source: 1, owned: 10 } },
   ] },
 
-  dial: { bonus: 1.2, hold: [20, 40, 60] }, // output x(1 + bonus) in tune; seconds in tune after a tap, by act
+  dial: { bonus: 1.2, hold: [20, 40, 60], cap: 0.8 }, // output x(1 + bonus) in tune; seconds in tune after a tap, by act
   bulk: { totalSources: 64, size: 10 },
   offline: { efficiency: 1, awayCap: 0.3, capSeconds: 24 * 3600 },
 
@@ -46,14 +46,80 @@ export const CONFIG = {
   // Interface unlocks, by Light earned in the first run
   unlocks: { meter: 2200, dial: 3200, beam: 17000 },
 
-  // Act 1 places. key: ends the act; needsPlaces: how many others must be revealed first
+  // Places. rule: multipliers (dial and away are added). needsPlaces: how many must be revealed first.
   places: [
-    { id: 'clockTower', name: 'Clock Tower', family: 'works', exposure: 2000, rule: { output: 0.25 }, needsPlaces: 0 },
-    { id: 'bakery', name: 'Bakery', family: 'thrift', exposure: 26000, rule: { cost: -0.1 }, needsPlaces: 0 },
-    { id: 'glassworks', name: 'Glassworks', family: 'lens', exposure: 700000, rule: { beam: 0.25 }, needsPlaces: 1 },
-    { id: 'radioShop', name: 'Radio Shop', family: 'hands', exposure: 300000, rule: { dial: 0.2 }, needsPlaces: 2 },
-    { id: 'windStairs', name: 'Wind Stairs', family: 'nightShift', exposure: 110000, rule: { away: 0.2 }, needsPlaces: 2 },
-    { id: 'logbook', name: 'Logbook', family: 'key', exposure: 1600000, rule: {}, needsPlaces: 4, key: true },
+    { id: 'clockTower', name: 'Clock Tower', act: 1, family: 'works', exposure: 2000, rule: { output: 1.25 }, needsPlaces: 0 },
+    { id: 'bakery', name: 'Bakery', act: 1, family: 'thrift', exposure: 26000, rule: { cost: 0.9 }, needsPlaces: 0 },
+    { id: 'glassworks', name: 'Glassworks', act: 1, family: 'lens', exposure: 700000, rule: { beam: 1.25 }, needsPlaces: 1 },
+    { id: 'radioShop', name: 'Radio Shop', act: 1, family: 'hands', exposure: 300000, rule: { dial: 0.2 }, needsPlaces: 2 },
+    { id: 'windStairs', name: 'Wind Stairs', act: 1, family: 'nightShift', exposure: 110000, rule: { away: 0.2 }, needsPlaces: 2 },
+    { id: 'logbook', name: 'Logbook', act: 1, family: 'key', exposure: 1.6e6, rule: {}, needsPlaces: 4, key: true },
+    { id: 'tramDepot', name: 'Tram Depot', act: 2, family: 'works', exposure: 3.9e9, rule: { output: 1.3 }, needsPlaces: 6 },
+    { id: 'nightMarket', name: 'Night Market', act: 2, family: 'thrift', exposure: 5.8e9, rule: { cost: 0.2 }, needsPlaces: 6 },
+    { id: 'telegraph', name: 'Telegraph Office', act: 2, family: 'lens', exposure: 8.6e9, rule: { beam: 1.5 }, needsPlaces: 6 },
+    { id: 'hospital', name: 'Hospital Ward', act: 2, family: 'nightShift', exposure: 1.3e10, rule: { awayGlow: 3 }, needsPlaces: 7 },
+    { id: 'roofGarden', name: 'Roof Garden', act: 2, family: 'hands', exposure: 1.9e10, rule: { tuneCost: 0.18 }, needsPlaces: 8 },
+    { id: 'turbineHall', name: 'Turbine Hall', act: 2, family: 'works', exposure: 2.8e10, rule: { output: 1.3 }, needsPlaces: 9, opensSource: 8 },
+    { id: 'pawnshop', name: 'Pawnshop', act: 2, family: 'thrift', exposure: 4.1e10, rule: { cost: 0.2 }, needsPlaces: 10 },
+    { id: 'planetarium', name: 'Planetarium', act: 2, family: 'lens', exposure: 6.1e10, rule: { beam: 1.5 }, needsPlaces: 11 },
+    { id: 'waterTower', name: 'Water Tower', act: 2, family: 'nightShift', exposure: 9e10, rule: { awayGlow: 3 }, needsPlaces: 12 },
+    { id: 'weatherStation', name: 'Weather Station', act: 2, family: 'hands', exposure: 1.3e11, rule: { tuneCost: 0.18 }, needsPlaces: 13 },
+    { id: 'printworks', name: 'Printworks', act: 2, family: 'works', exposure: 2e11, rule: { output: 1.3 }, needsPlaces: 14 },
+    { id: 'schoolRoom', name: 'School Room', act: 2, family: 'thrift', exposure: 2.9e11, rule: { cost: 0.2 }, needsPlaces: 15 },
+    { id: 'bellTower', name: 'Bell Tower', act: 2, family: 'lens', exposure: 4.3e11, rule: { beam: 1.5 }, needsPlaces: 16 },
+    { id: 'engineRoom', name: 'Engine Room', act: 2, family: 'key', exposure: 6.3e11, rule: {}, needsPlaces: 17, key: true },
+    { id: 'sleeperCar', name: 'Sleeper Car', act: 3, family: 'nightShift', exposure: 5.4e15, rule: { awayGlow: 4.5 }, needsPlaces: 20 },
+    { id: 'radioMast', name: 'Radio Mast', act: 3, family: 'hands', exposure: 7.8e15, rule: { tuneCost: 0.1 }, needsPlaces: 20 },
+    { id: 'ashGarden', name: 'Ash Garden', act: 3, family: 'works', exposure: 1.1e16, rule: { output: 1.4 }, needsPlaces: 20 },
+    { id: 'oldShelter', name: 'Old Shelter', act: 3, family: 'thrift', exposure: 1.6e16, rule: { cost: 0.12 }, needsPlaces: 21 },
+    { id: 'pilotHouse', name: 'Pilot House', act: 3, family: 'lens', exposure: 2.3e16, rule: { beam: 1.8 }, needsPlaces: 22 },
+    { id: 'shutterWorks', name: 'Shutter Works', act: 3, family: 'nightShift', exposure: 3.4e16, rule: { awayGlow: 4.5 }, needsPlaces: 23 },
+    { id: 'lampFactory', name: 'Lamp Factory', act: 3, family: 'hands', exposure: 5.5e16, rule: { tuneCost: 0.1 }, needsPlaces: 24 },
+    { id: 'foundry', name: 'Foundry', act: 3, family: 'works', exposure: 9e16, rule: { output: 1.4 }, needsPlaces: 25 },
+    { id: 'coldStore', name: 'Cold Store', act: 3, family: 'thrift', exposure: 1.5e17, rule: { cost: 0.12 }, needsPlaces: 26 },
+    { id: 'lighthouse', name: 'Lighthouse', act: 3, family: 'lens', exposure: 2.4e17, rule: { beam: 1.8 }, needsPlaces: 27 },
+    { id: 'archive', name: 'Archive', act: 3, family: 'nightShift', exposure: 4e17, rule: { awayGlow: 4.5 }, needsPlaces: 28 },
+    { id: 'cinema', name: 'Cinema', act: 3, family: 'hands', exposure: 6.5e17, rule: { tuneCost: 0.1 }, needsPlaces: 29 },
+    { id: 'burntChapel', name: 'Burnt Chapel', act: 3, family: 'works', exposure: 1.1e18, rule: { output: 1.4 }, needsPlaces: 30 },
+    { id: 'customsHouse', name: 'Customs House', act: 3, family: 'thrift', exposure: 1.7e18, rule: { cost: 0.12 }, needsPlaces: 31 },
+    { id: 'calendarRoom', name: 'Calendar Room', act: 3, family: 'lens', exposure: 2.9e18, rule: { beam: 1.8 }, needsPlaces: 32 },
+    { id: 'observatory', name: 'Observatory', act: 3, family: 'key', exposure: 4.7e18, rule: {}, needsPlaces: 33, key: true, needsCourses: 3 },
+    { id: 'horizon', name: 'The Horizon', act: 3, family: 'key', exposure: 5.4e18, rule: {}, needsPlaces: 36, key: true, ending: true }, // the last target, not one of the 36 places
   ],
-  resident: { first: 5, second: 27 }, // units of a source for its resident's two fragments
+  resident: { at: [5, 27, 60, 100, 150, 200, 250] }, // units of a source that bring the next part of its resident's story
+
+  // ---------- layer 1: Blackout ----------
+  blackout: {
+    glow: { base: 70, reference: [3e8, 4.8e18, 8.3e27, 9e28], exponent: 0.36 }, // one reference for each course; Afterglow of a course = base * (best run / reference)^exponent
+    perGlow: 0.1, // output x(1 + perGlow * Afterglow earned in this course)
+    interval: 4 * 3600, // seconds a run must last before the next Blackout; the very first one does not wait
+    keptLights: 3, // slots after the first Blackout
+    promises: [ // bought with Afterglow, kept until the next Change of Course
+      { id: 'spareKeys', name: 'Spare Keys', cost: 55, start: [10, 10, 10] },
+      { id: 'neighbours', name: 'Neighbours', cost: 110, autoSources: 4 },
+      { id: 'openDoor', name: 'Open Door', cost: 270, slots: 1 },
+      { id: 'masterKeys', name: 'Master Keys', cost: 820, start: [25, 25, 25, 10, 10] },
+    ],
+  },
+  auto: { factor: 20, exceptLast: 3 }, // residents buy a unit when Light held is factor * its price
+
+  // ---------- layer 2: Change of Course ----------
+  course: {
+    needsPlace: 'engineRoom', // the first one
+    needsPlaces: [0, 25, 31], // places revealed for the second and third
+    headway: { base: 4900, reference: 1.1e10, exponent: 0.4 }, // Headway gained = base * (Light fed to the engines in the course / reference)^exponent
+    perHeadway: 1, // output x(1 + perHeadway * Headway)
+    slots: [1, 1, 0], // Kept Lights slots added by each Change of Course
+    opens: [9, 10, 10], // sources open after each one
+    lever: [0.1, 0.3, 0.5], // shares the Engines can take after the first one
+    headings: [
+      { id: 'polar', name: 'Polar Road', rule: { awayGlow: 4.5 } },
+      { id: 'coast', name: 'Coast Road', rule: { cost: 0.12 } },
+      { id: 'storm', name: 'Storm Road', rule: { output: 1.4 } },
+    ],
+  },
+
+  letters: { quiet: 30 * 60, away: 3600 }, // from act 2 a waiting letter arrives after this long online without a fragment, or on return from an absence this long
+
+  bots: { rich: 0.2 }, // used only by the Optimizer bot: a price cut counts as much as this power of an equal rise in output
 };

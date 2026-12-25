@@ -1,19 +1,19 @@
-// Before Dawn: the three player profiles from GDD section 2, playing the first run.
+// Before Dawn: the three player profiles from GDD section 2.
 import * as E from './economy.mjs';
 
-const H = 3600; const M = 60;
-const dayPlan = [[0, H], [5 * H, 6 * H], [12.5 * H, 13.5 * H]];
+const H = 3600; const M = 60; const DAY = 24 * H;
+const three = [[0, H], [5 * H, 6 * H], [12.5 * H, 13.5 * H]];
 
 export const BOTS = {
-  active: { shop: 5, crank: [4, 2], tune: 0.8, saves: 30, sessions: (d) => dayPlan },
-  optimizer: { shop: 2, crank: [6, 3], tune: 0.95, sessions: (d) => dayPlan },
+  active: { shop: 5, crank: [4, 2], tune: 0.8, saves: 30, buys: 'ten', sessions: () => three },
+  optimizer: { shop: 2, crank: [6, 3], tune: 0.95, sessions: () => three },
   idle: {
-    shop: 3, crank: [4, 0], tune: 0.8, tuneUntil: 10 * M,
-    sessions: (d) => (d === 0 ? [[0, 10 * M], [8 * H, 8 * H + 2 * M], [16 * H, 16 * H + 2 * M]]
-      : [0, 8, 16].map((h) => [h * H, h * H + 2 * M])),
+    shop: 3, crank: [4, 0], tune: 0.8, tuneUntil: 10 * M, buys: 'max',
+    sessions: (d) => [0, 8, 16].map((h) => [h * H, h * H + (d === 0 && h === 0 ? 10 * M : 2 * M)]),
   },
 };
 
+// ---------- purchases ----------
 const quantity = (cfg, s, i, how) => {
   const max = E.affordable(cfg, s, i);
   if (!E.bulkOpen(cfg, s) || max < 1) return Math.min(1, max);
@@ -22,50 +22,70 @@ const quantity = (cfg, s, i, how) => {
 
 /** Active and Idle: an affordable upgrade first, then the most expensive source. Active may save briefly. */
 function instinct(cfg, s, bot, income, opening) {
-  const open = E.openUpgrades(cfg, s);
-  const can = open.filter((u) => u.cost <= s.light).sort((a, b) => b.cost - a.cost)[0];
+  const open = E.openUpgrades(cfg, s); let can = null;
+  const off = E.priceMult(cfg, s);
+  for (const u of open) if (u.cost * off <= s.light && (!can || u.cost > can.cost)) can = u;
   if (can) return { type: 'upgrade', id: can.id };
   if (bot.saves || opening) {
     const next = s.owned.findIndex((n, i) => n === 0 && E.onSale(cfg, s, i));
-    const goals = [...open.map((u) => u.cost), ...(next >= 0 ? [E.sourceCost(cfg, s, next)] : [])];
+    const goals = [...open.map((u) => u.cost * off), ...(next >= 0 ? [E.sourceCost(cfg, s, next)] : [])];
     if (goals.some((c) => c > s.light && (c - s.light) / income < BOTS.active.saves)) return null;
   }
   for (let i = cfg.sources.length - 1; i >= 0; i -= 1) {
     if (!E.onSale(cfg, s, i)) continue;
-    const k = quantity(cfg, s, i, bot === BOTS.idle ? 'max' : 'ten');
+    const k = quantity(cfg, s, i, bot.buys);
     if (k > 0) return { type: 'source', i, k };
   }
   return null;
 }
 
-/** Optimizer: the lowest cost / gain in current output, waiting for it if needed. */
+/** Optimizer: the lowest cost / gain in current output. While it waits, it buys what pays back before the wait ends. */
 function payback(cfg, s, bot, turns) {
-  const tune = s.dialOn ? 1 + (E.dialMult(cfg, s) - 1) * bot.tune : 1;
-  const value = (x) => E.output(cfg, x) * tune + turns * E.crankValue(cfg, x);
-  const now = value(s); let best = null;
-  const consider = (act, cost, next) => {
-    const gain = value(next) - now;
-    if (gain <= 0) { if (cost <= s.light && cost <= 0.05 * s.earned && !best?.free) best = { act, cost, pb: 0, free: true }; return; }
-    if (!best || cost / gain < best.pb) best = { act, cost, pb: cost / gain };
+  const g = E.globalMult(cfg, s) * (s.dialOn ? 1 + (E.dialMult(cfg, s) - 1) * bot.tune : 1);
+  const now = cfg.sources.map((x, i) => E.sourceOutput(cfg, s, i)); const { gap } = cfg.favour;
+  let best = null; let free = null; let quick = null;
+  const consider = (act, cost, gain) => {
+    if (gain <= 0) { if (!free && cost <= s.light && cost <= 0.05 * s.earned) free = act; return; }
+    const pb = cost / gain;
+    if (!best || pb < best.pb) best = { act, cost, pb };
+    if (cost <= s.light && (!quick || pb < quick.pb)) quick = { act, cost, pb };
   };
-  cfg.sources.forEach((g, i) => {
-    if (!E.onSale(cfg, s, i)) return;
+  const trial = { ...s, owned: s.owned.slice() };
+  for (let i = 0; i < cfg.sources.length; i += 1) {
+    if (!E.onSale(cfg, s, i)) continue;
     for (const k of E.bulkOpen(cfg, s) ? [1, cfg.bulk.size] : [1]) {
-      const owned = s.owned.slice(); owned[i] += k;
-      consider({ type: 'source', i, k }, E.sourceCost(cfg, s, i, k), { ...s, owned });
+      trial.owned[i] = s.owned[i] + k;
+      let gain = E.sourceOutput(cfg, trial, i) - now[i];
+      if (s.upgrades[`favour${i + gap + 1}`]) gain += E.sourceOutput(cfg, trial, i + gap) - now[i + gap];
+      consider({ type: 'source', i, k }, E.sourceCost(cfg, s, i, k), gain * g);
+      trial.owned[i] = s.owned[i];
     }
-  });
-  for (const u of E.openUpgrades(cfg, s)) consider({ type: 'upgrade', id: u.id }, u.cost, { ...s, upgrades: { ...s.upgrades, [u.id]: true } });
-  return best && best.cost <= s.light ? best.act : null;
+  }
+  for (const u of E.openUpgrades(cfg, s)) {
+    const gain = u.kind === 'source' ? now[u.source] * (u.mult - 1) * g
+      : u.kind === 'favour' ? now[u.source] * cfg.favour.perUnit * s.owned[u.from] * g
+        : u.kind === 'crank' ? turns * E.crankValue(cfg, s) * (u.mult - 1) : 0;
+    consider({ type: 'upgrade', id: u.id }, E.upgradeCost(cfg, s, u), gain);
+  }
+  if (free) return free;
+  if (!best || best.cost <= s.light) return best?.act ?? null;
+  if (best.act.k > 1 && E.affordable(cfg, s, best.act.i) >= 1) return { ...best.act, k: 1 }; // same price in the end, and output rises sooner
+  const income = E.output(cfg, s) * (s.dialOn ? 1 + (E.dialMult(cfg, s) - 1) * bot.tune : 1) + turns * E.crankValue(cfg, s);
+  return quick && quick.pb < (best.cost - s.light) / income ? quick.act : null;
 }
 
+// ---------- the Beam ----------
+/** Optimizer: how much a place raises output in the long run, as a logarithm. Cheaper prices count as cfg.bots.rich. */
+const projected = (cfg, { rule: r }) => Math.log(r.output ?? 1) - cfg.bots.rich * Math.log((r.cost ?? 1) * (r.tuneCost ?? 1) ** BOTS.optimizer.tune);
+
 function chooseTarget(cfg, s, name, rate) {
-  const t = E.targets(cfg, s); if (!t.length) return null;
+  const t = E.targets(cfg, s).filter((p) => p.id !== s.target); if (!t.length) return null;
   const key = t.find((p) => p.key); if (key) return key.id; // everyone follows the story
-  if (name === 'optimizer') {
-    const gain = (p) => (p.rule.output ?? 0) + -(p.rule.cost ?? 0) + 0.5 * (p.rule.dial ?? 0);
+  if (name === 'optimizer' && s.act === 1) {
+    const gain = (p) => (p.rule.output ?? 1) - 1 + 1 - (p.rule.cost ?? 1) + 0.5 * (p.rule.dial ?? 0);
     return t.slice().sort((a, b) => a.exposure / (gain(a) + 1e-9) - b.exposure / (gain(b) + 1e-9))[0].id;
   }
+  if (name === 'optimizer') return t.slice().sort((a, b) => a.exposure / (projected(cfg, a) + 0.05) - b.exposure / (projected(cfg, b) + 0.05))[0].id;
   if (name === 'idle') {
     const fits = t.filter((p) => E.exposureLeft(cfg, s, p.id) <= rate * 8 * H + s.reserve);
     if (fits.length) return fits.at(-1).id;
@@ -73,71 +93,126 @@ function chooseTarget(cfg, s, name, rate) {
   return t.slice().sort((a, b) => a.exposure - b.exposure)[0].id;
 }
 
-/** Plays from t = 0 until the first Blackout is possible (Logbook revealed) or `maxDays`. */
-export function firstRun(cfg, name, { maxDays = 2, series = 0 } = {}) {
+// ---------- resets ----------
+/** Kept Lights by profile (GDD 2.3), best first. */
+export function chooseKept(cfg, s, name, plan) {
+  if (plan?.kept) return plan.kept(cfg, s);
+  const open = s.revealed.map((id) => cfg.places.find((p) => p.id === id)).filter((p) => !p.key).reverse(); // newest first
+  const first = (test) => [...open.filter(test), ...open.filter((p) => !test(p))].map((p) => p.id);
+  if (name === 'idle') return first((p) => p.family === 'nightShift' || p.family === 'lens');
+  if (name === 'active') return first((p) => ['works', 'thrift', 'hands'].includes(p.family));
+  return open.sort((x, y) => projected(cfg, y) - projected(cfg, x)).map((p) => p.id); // Optimizer: highest projected output
+}
+
+const buyPromises = (cfg, s) => { for (const p of cfg.blackout.promises) E.buyPromise(cfg, s, p.id); };
+
+/** Plays from t = 0 until `stop` ('blackout' or 'dawn') or `maxDays`. */
+export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan = {} } = {}) {
   const bot = BOTS[name]; const s = E.newGame(cfg);
-  const log = { name, state: s, events: [], purchases: [], sessions: [], series: [], ratio: [], blackout: null };
+  const log = { name, state: s, events: [], purchases: [], sessions: [], series: [], ratio: [], resets: [], waits: [], blackout: null, dawn: null };
   let t = 0; let online = 0; const seen = new Set(); let revealed = 0; let state = '';
   const event = (id, extra) => { if (!seen.has(id)) { seen.add(id); log.events.push({ id, t, online, ...extra }); } };
-  const fragment = (id) => event(id, { fragment: true });
-  fragment('opening');
+  let run = { start: 0, startOnline: 0, peak: 0, peakAt: 0, peakOnline: 0 };
+  let course = { ...run };
+  let marks = []; // peaks to return to after a reset
+  let lastBuy = 0; let resetOnline = -1e9; let trend = null; let wait = 0;
+  event('opening', { fragment: true }); E.tell(cfg, s);
+
   const watch = () => {
-    if (s.meterSeen) fragment('meter');
+    for (const id of E.tell(cfg, s)) event(id, { fragment: true });
     if (s.dialOn) event('dial'); if (s.beamOn) event('beam');
-    if (E.bulkOpen(cfg, s)) event('bulk');
-    s.owned.forEach((n, i) => {
-      const { id } = cfg.sources[i];
-      if (n > 0) event(id);
-      if (n >= cfg.resident.first) fragment(`resident:${id}:1`);
-      if (n >= cfg.resident.second) fragment(`resident:${id}:2`);
+    if (s.bulkOn) event('bulk');
+    s.owned.forEach((n, i) => { if (n > 0) event(cfg.sources[i].id); });
+    while (revealed < s.revealed.length) { revealed += 1; event(`places${revealed}`); }
+  };
+  const peaks = (out) => {
+    for (const r of [run, course]) if (out > r.peak) { r.peak = out; r.peakAt = t; r.peakOnline = online; }
+    if (marks.length) marks = marks.filter((m) => {
+      if (out < m.peak) return true;
+      m.reset.back = t - m.reset.t; m.reset.backOnline = online - m.reset.online; return false;
     });
-    while (revealed < s.revealed.length) { fragment(`place:${s.revealed[revealed]}`); revealed += 1; event(`places${revealed}`); }
+  };
+  const afterReset = (kind, M0, extra) => {
+    const old = kind === 'course' ? course : run;
+    const reset = { kind, t, online, M: M0, n: log.resets.filter((r) => r.kind === kind).length + 1, peak: old.peak, took: old.peakAt - old.start, tookOnline: old.peakOnline - old.startOnline, back: null, places: s.revealed.length, ...extra };
+    log.resets.push(reset); marks.push({ peak: old.peak, reset });
+    run = { start: t, startOnline: online, peak: 0, peakAt: t, peakOnline: online };
+    if (kind === 'course') { course = { ...run }; marks = marks.filter((m) => m.reset === reset); }
+    resetOnline = online; lastBuy = online; trend = null;
+    event(`${kind}#${reset.n}`);
+  };
+  const tryReset = (left, first) => {
+    const enough = name === 'idle' ? first : left >= 15 * M;
+    if (E.mayChangeCourse(cfg, s) && enough) {
+      const heading = plan.heading?.(s) ?? (name === 'idle' ? 'polar' : 'storm');
+      const headway = s.headway + E.headwayGain(cfg, s);
+      const M0 = E.permanent(cfg, s, 0, headway) / E.permanent(cfg, s);
+      E.changeCourse(cfg, s, heading); E.setLever(cfg, s, plan.lever?.(s) ?? cfg.course.lever[1]);
+      E.keep(cfg, s, chooseKept(cfg, s, name, plan)); afterReset('course', M0, { headway }); return true;
+    }
+    if (!E.mayBlackout(cfg, s) || !enough) return false;
+    const value = E.blackoutValue(cfg, s); let go = !s.blackouts;
+    if (!go && name === 'optimizer') {
+      const rate = Math.log(value) / Math.max(1, t - run.start);
+      go = value >= 1.2 && trend !== null && rate < trend; trend = Math.max(rate, trend ?? 0);
+    } else if (!go) go = value >= 1.5 && (name === 'idle' || online - lastBuy >= 60);
+    if (!go) return false;
+    E.blackout(cfg, s); buyPromises(cfg, s); E.keep(cfg, s, chooseKept(cfg, s, name, plan)); afterReset('blackout', value, { glow: s.glow });
+    return true;
   };
 
-  for (let d = 0; d < maxDays && !log.blackout; d += 1) for (const [a, b] of bot.sessions(d)) {
-    const from = d * 24 * H + a; const to = d * 24 * H + b;
+  const { tick } = cfg; const every = Math.max(1, Math.round(bot.shop / tick)); const minute = Math.round(M / tick); let count = 0;
+  let over = false;
+  for (let d = 0; d < maxDays && !over; d += 1) for (const [a, b] of bot.sessions(d)) {
+    const from = d * DAY + a; const to = d * DAY + b;
     if (from > t) { E.offline(cfg, s, from - t); t = from; }
-    const session = { from, to, out0: E.output(cfg, s), buys: 0, online0: online, newPlaces: s.revealed.length - revealed };
+    const session = { from, to, out0: E.output(cfg, s), buys: 0, resets: 0, online0: online };
     log.sessions.push(session); watch();
-    let base = E.output(cfg, s); let marker = s.revealed.length; let attended = 0; let unattended = 0;
-    const ticks = Math.round((to - from) / cfg.tick); const every = Math.round(bot.shop / cfg.tick);
+    let base = E.output(cfg, s); let marker = s.revealed.length; let units = E.sum(s.owned); let attended = 0; let unattended = 0;
+    peaks(base); wait = 0; lastBuy = online;
+    const ticks = Math.round((to - from) / tick);
     for (let k = 0; k < ticks; k += 1) {
-      const turns = online < 10 * M ? bot.crank[0] : online < H ? bot.crank[1] : 0;
-      if (s.dialOn && online < (bot.tuneUntil ?? Infinity) && s.needle >= cfg.dial.hold[0] / bot.tune) E.tapDial(s);
-      if (!s.target && s.beamOn) { const id = chooseTarget(cfg, s, name === 'idle' && online < 8 * M ? 'active' : name, E.beamRate(cfg, s, base)); if (id) E.aim(cfg, s, id); }
+      const turns = online < 10 * M || online - resetOnline < 2 * M ? bot.crank[0] : online < H ? bot.crank[1] : 0;
+      if (s.dialOn && online < (bot.tuneUntil ?? Infinity) && s.needle >= cfg.dial.hold[s.act - 1] / bot.tune) E.tapDial(s);
+      if (s.beamOn && !s.target) { const id = chooseTarget(cfg, s, name === 'idle' && online < 8 * M ? 'active' : name, E.beamRate(cfg, s, base)); if (id) E.aim(cfg, s, id); }
+      if (s.blackouts && s.target && !s.queue && k % every === 0) { const id = chooseTarget(cfg, s, name, E.beamRate(cfg, s, base)); if (id) E.setQueue(cfg, s, id); }
       if (k % every === 0) {
+        if (E.mayDawn(cfg, s)) { E.endGame(cfg, s, 'stop'); log.dawn = { t, online }; watch(); over = true; break; }
+        if (k % (every * 5) === 0 && s.act + s.blackouts > 0 && stop !== 'blackout' && tryReset(to - t, k === 0)) { base = E.output(cfg, s); session.resets += 1; watch(); units = E.sum(s.owned); }
         const act = name === 'optimizer' ? payback(cfg, s, bot, turns)
           : instinct(cfg, s, bot, base * (s.dialOn ? 2 : 1) + turns * E.crankValue(cfg, s), online < 10 * M);
-        if (act) {
-          const ok = act.type === 'source' ? E.buySource(cfg, s, act.i, act.k) : E.buyUpgrade(cfg, s, act.id);
-          if (ok) {
-            log.purchases.push({ t, online, session: log.sessions.length - 1, what: act.id ?? cfg.sources[act.i].id, k: act.k ?? 1 });
-            session.buys += 1; base = E.output(cfg, s);
-          }
+        if (act && (act.type === 'source' ? E.buySource(cfg, s, act.i, act.k) : E.buyUpgrade(cfg, s, act.id))) {
+          log.purchases.push({ t, online, session: log.sessions.length - 1, what: act.id ?? cfg.sources[act.i].id, k: act.k ?? 1 });
+          log.waits.push({ gap: wait, online }); wait = 0;
+          session.buys += 1; const next = E.output(cfg, s); if (next > base * 1.02) lastBuy = online;
+          base = next; units = E.sum(s.owned); peaks(base);
         }
       }
       const gain = E.step(cfg, s, turns, base);
-      t += cfg.tick; online += cfg.tick;
+      t += tick; online += tick; count += 1; wait += tick;
+      if (wait > 300 && k % every === 0 && (E.mayChangeCourse(cfg, s) || (E.mayBlackout(cfg, s) && E.blackoutValue(cfg, s) >= 1.5))) wait = 0;
+      if (s.act > 1) { const u = E.sum(s.owned); if (u !== units) { units = u; base = E.output(cfg, s); peaks(base); } }
       if (s.revealed.length !== marker) { marker = s.revealed.length; base = E.output(cfg, s); }
       const now = `${log.purchases.length}|${s.revealed.length}|${s.meterSeen}|${s.dialOn}|${s.beamOn}`;
-      if (now !== state) { state = now; watch(); }
+      if (now !== state || (s.letters.length && s.quiet >= cfg.letters.quiet)) { state = now; watch(); }
       if (log.crankShare60 === undefined && online >= H) log.crankShare60 = (cfg.crank.holdRate * E.crankValue(cfg, s)) / base;
-      attended += gain; unattended += base * cfg.tick;
-      if (Math.round(online / cfg.tick) % Math.round(M / cfg.tick) === 0) {
-        if (online > 10 * M + 1) log.ratio.push({ online, value: attended / unattended }); attended = 0; unattended = 0;
+      attended += gain; unattended += base * tick;
+      if (count % minute === 0) {
+        if (online > 10 * M + 1 && online - resetOnline > 10 * M) log.ratio.push({ online, value: attended / unattended }); attended = 0; unattended = 0;
       }
-      if (series && Math.round(online / cfg.tick) % Math.round(series / cfg.tick) === 0) log.series.push({
-        t, online, light: s.light, earned: s.earned, output: base, places: s.revealed.length, owned: s.owned.slice() });
-      if (s.revealed.includes('logbook')) {
+      if (series && count % Math.round(series / tick) === 0) log.series.push({
+        t, online, light: s.light, earned: s.earned, output: base, places: s.revealed.length, glow: s.glow, headway: s.headway, permanent: E.permanent(cfg, s), owned: s.owned.slice() });
+      if (stop === 'blackout' && s.revealed.includes('logbook')) {
         event('logbook');
-        if (name === 'idle' || to - t >= 15 * M) { log.blackout = { t, online }; event('blackout'); break; }
+        if (name === 'idle' || to - t >= 15 * M) { log.blackout = { t, online }; event('blackout'); over = true; break; }
       }
     }
-    t = log.blackout ? t : to;
-    session.out1 = E.output(cfg, s);
-    if (log.blackout) break;
+    if (!over) t = to; log.waits.push({ gap: wait, online, open: true });
+    session.out1 = E.output(cfg, s); session.end = t;
+    if (over) break;
   }
-  log.end = { t, online };
-  log.awayRatio = 1 + E.awayBonus(cfg, s);
+  log.end = { t, online }; log.awayRatio = 1 + E.awayBonus(cfg, s);
   return log;
 }
+
+export const firstRun = (cfg, name, options = {}) => play(cfg, name, { maxDays: 2, ...options, stop: 'blackout' });

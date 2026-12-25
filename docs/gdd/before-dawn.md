@@ -381,12 +381,12 @@ Sources 7 to 10 and Lens II and III belong to later acts. They follow the same r
 | 2 | Oil Lamp | 140 | 2 | 308 |
 | 3 | Gas Lantern | 1,600 | 4.5 | 3,520 |
 | 4 | Arc Lamp | 39,000 | 23 | 85,800 |
-| 5 | Neon Sign | 240,000 | 120 | 528,000 |
+| 5 | Neon Sign | 270,000 | 120 | 594,000 |
 | 6 | Floodlight | 4.00e6 | 620 | 8.80e6 |
-| 7 | Tram Line | 1.50e8 | 2,200 | 3.30e8 |
-| 8 | Power House | 5.00e9 | 12,000 | 1.10e10 |
-| 9 | Signal Tower | 2.00e11 | 70,000 | 4.40e11 |
-| 10 | Mirror Array | 1.00e13 | 450,000 | 2.20e13 |
+| 7 | Tram Line | 5.80e7 | 4,900 | 1.28e8 |
+| 8 | Power House | 8.40e8 | 39,000 | 1.85e9 |
+| 9 | Signal Tower | 1.20e10 | 310,000 | 2.64e10 |
+| 10 | Mirror Array | 1.80e11 | 2.50e6 | 3.96e11 |
 <!-- END sources -->
 
 Prices of the source upgrades, by units owned. Each one doubles its source.
@@ -398,12 +398,12 @@ Prices of the source upgrades, by units owned. Each one doubles its source.
 | Oil Lamp | 2,167 | 33,389 | 3.19e6 | 2.90e10 | 2.64e14 | 2.40e18 |
 | Gas Lantern | 24,767 | 381,585 | 3.64e7 | 3.31e11 | 3.01e15 | 2.74e19 |
 | Arc Lamp | 603,694 | 9.30e6 | 8.87e8 | 8.07e12 | 7.35e16 | 6.69e20 |
-| Neon Sign | 3.72e6 | 5.72e7 | 5.46e9 | 4.97e13 | 4.52e17 | 4.12e21 |
+| Neon Sign | 4.18e6 | 6.44e7 | 6.14e9 | 5.59e13 | 5.09e17 | 4.63e21 |
 | Floodlight | 6.19e7 | 9.54e8 | 9.10e10 | 8.28e14 | 7.54e18 | 6.86e22 |
-| Tram Line | 2.32e9 | 3.58e10 | 3.41e12 | 3.11e16 | 2.83e20 | 2.57e24 |
-| Power House | 7.74e10 | 1.19e12 | 1.14e14 | 1.04e18 | 9.42e21 | 8.57e25 |
-| Signal Tower | 3.10e12 | 4.77e13 | 4.55e15 | 4.14e19 | 3.77e23 | 3.43e27 |
-| Mirror Array | 1.55e14 | 2.38e15 | 2.28e17 | 2.07e21 | 1.88e25 | 1.71e29 |
+| Tram Line | 8.98e8 | 1.38e10 | 1.32e12 | 1.20e16 | 1.09e20 | 9.95e23 |
+| Power House | 1.30e10 | 2.00e11 | 1.91e13 | 1.74e17 | 1.58e21 | 1.44e25 |
+| Signal Tower | 1.86e11 | 2.86e12 | 2.73e14 | 2.48e18 | 2.26e22 | 2.06e26 |
+| Mirror Array | 2.79e12 | 4.29e13 | 4.10e15 | 3.73e19 | 3.39e23 | 3.09e27 |
 <!-- END sourceUpgrades -->
 
 ```text
@@ -418,12 +418,12 @@ An upgrade price depends only on the source, so place discounts do not change it
 |---|---|---|---|
 | Favour: Candle to Gas Lantern | 47,776 | Gas Lantern +2.5% for each Candle | 5 of both |
 | Favour: Oil Lamp to Arc Lamp | 1.16e6 | Arc Lamp +2.5% for each Oil Lamp | 5 of both |
-| Favour: Gas Lantern to Neon Sign | 7.17e6 | Neon Sign +2.5% for each Gas Lantern | 5 of both |
+| Favour: Gas Lantern to Neon Sign | 8.06e6 | Neon Sign +2.5% for each Gas Lantern | 5 of both |
 | Favour: Arc Lamp to Floodlight | 1.19e8 | Floodlight +2.5% for each Arc Lamp | 5 of both |
-| Favour: Neon Sign to Tram Line | 4.48e9 | Tram Line +2.5% for each Neon Sign | 5 of both |
-| Favour: Floodlight to Power House | 1.49e11 | Power House +2.5% for each Floodlight | 5 of both |
-| Favour: Tram Line to Signal Tower | 5.97e12 | Signal Tower +2.5% for each Tram Line | 5 of both |
-| Favour: Power House to Mirror Array | 2.99e14 | Mirror Array +2.5% for each Power House | 5 of both |
+| Favour: Neon Sign to Tram Line | 1.73e9 | Tram Line +2.5% for each Neon Sign | 5 of both |
+| Favour: Floodlight to Power House | 2.51e10 | Power House +2.5% for each Floodlight | 5 of both |
+| Favour: Tram Line to Signal Tower | 3.58e11 | Signal Tower +2.5% for each Tram Line | 5 of both |
+| Favour: Power House to Mirror Array | 5.37e12 | Mirror Array +2.5% for each Power House | 5 of both |
 | Oiled Bearings | 86 | Crank x2 | 5 Candles |
 | Longer Handle | 2,000 | Crank x2 | 10 Oil Lamps |
 | Polished Lens | 51,000 | Beam x1.5 | 2 places revealed |
@@ -499,7 +499,7 @@ In act 1 a reveal is the only event. In later acts an automatic purchase is one 
 | `beam.scale` | 1 | As above |
 | `beam.choices` | 3 | Most outlines shown at once |
 | `unlocks.meter`, `dial`, `beam` | 2,200; 3,200; 17,000 | Light earned that shows each one, first run only |
-| `resident.first`, `second` | 5, 27 | Units of a source for its resident's two fragments |
+| `resident.at` | 5, 27, 60, 100, 150, 200, 250 | Units of a source that bring the next part of its resident's story |
 <!-- END constants -->
 
 ### 9.8 Check of the first run
@@ -509,13 +509,13 @@ The three bots play from the start until the first Blackout. Command: `node sim/
 <!-- BEGIN firstRun -->
 |  | Active | Optimizer | Idle |
 |---|---|---|---|
-| Logbook revealed (elapsed) | 5 h 39 min | 5 h 22 min | 24 h 00 min |
-| Time online until the first Blackout | 1 h 39 min | 1 h 22 min | 14.0 min |
-| Purchases | 238 | 205 | 118 |
-| Light earned in the run | 3.19e8 | 4.88e8 | 3.43e8 |
-| Unattended output at the end, Light/s | 38,225 | 114,697 | 11,325 |
+| Logbook revealed (elapsed) | 5 h 36 min | 5 h 26 min | 24 h 00 min |
+| Time online until the first Blackout | 1 h 36 min | 1 h 26 min | 14.0 min |
+| Purchases | 238 | 228 | 116 |
+| Light earned in the run | 3.53e8 | 4.25e8 | 3.05e8 |
+| Unattended output at the end, Light/s | 51,919 | 108,101 | 9,849 |
 | Places revealed | 5 | 5 | 6 |
-| Sources owned (1 to 6) | 65, 60, 47, 29, 19, 11 | 61, 56, 51, 29, 28, 6 | 39, 36, 23, 14, 12, 7 |
+| Sources owned (1 to 6) | 64, 60, 47, 29, 19, 10 | 60, 50, 51, 25, 27, 5 | 39, 35, 22, 11, 9, 7 |
 <!-- END firstRun -->
 
 <!-- BEGIN thresholds -->
@@ -532,21 +532,21 @@ The three bots play from the start until the first Blackout. Command: `node sim/
 | T4 | active | bulk | 14.3 min online | 10 to 20 | pass |
 | T4 | active | arcLamp | 13.7 min online | 10 to 20 | pass |
 | T4 | active | places2 | 20.4 min online | 15 to 30 | pass |
-| T4 | active | neonSign | 27.8 min online | 25 to 50 | pass, near limit |
-| T4 | active | places3 | 38.7 min online | 30 to 60 | pass |
-| T4 | active | blackout | 98.8 min online | 75 to 150 | pass |
+| T4 | active | neonSign | 29.7 min online | 25 to 50 | pass, near limit |
+| T4 | active | places3 | 37.6 min online | 30 to 60 | pass |
+| T4 | active | blackout | 96.1 min online | 75 to 150 | pass |
 | P1 | active | longest wait, minutes 0-10 | 25 s | 0 to 30 | pass, near limit |
 | P3 | active | purchases per minute, minutes 0-10 | 5.4 /min | 0 to 10 | pass |
-| P2 | active | longest wait after minute 10 | 85 s | 0 to 600 | pass |
+| P2 | active | longest wait after minute 10 | 95 s | 0 to 600 | pass |
 | target | active | median wait, minutes 0-10 | 10 s | 8 to 15 | on target |
-| target | active | median wait, minutes 10-60 | 25 s | 20 to 45 | on target |
+| target | active | median wait, minutes 10-60 | 20 s | 20 to 45 | off target |
 | target | active | median wait, minute 60 to Blackout | 30 s | 30 to 90 | on target |
 | A1 | active | attended / unattended, lowest minute | 1.9 x | 1.5 to 3 | pass |
 | A1 | active | attended / unattended, highest minute | 2.17 x | 1.5 to 3 | pass |
 | A1 | active | attended / unattended, average | 2.03 x | 1.8 to 2.2 | pass |
 | A1 | active | attended / away (Night Shift included) | 1.63 x | 1.5 to 3 | pass, near limit |
-| S1 | active | longest time online without a fragment | 22.8 min | 0 to 45 | pass |
-| 5.4 | active | crank at 4 turns/s / unattended output, minute 60 | 0.00163 x | 0 to 0.1 | pass |
+| S1 | active | longest time online without a fragment | 15.2 min | 0 to 45 | pass |
+| 5.4 | active | crank at 4 turns/s / unattended output, minute 60 | 0.00144 x | 0 to 0.1 | pass |
 | S3 | active | fragments read by minute 10 | 6 | at least 4 | pass |
 | T4 | optimizer | candle | 0.202 min online | 0 to 0.5 | pass |
 | T4 | optimizer | oilLamp | 0.868 min online | 0.67 to 1.5 | pass |
@@ -558,21 +558,21 @@ The three bots play from the start until the first Blackout. Command: `node sim/
 | T4 | optimizer | places1 | 7.53 min online | 7 to 9.5 | pass |
 | T4 | optimizer | bulk | 13.7 min online | 10 to 20 | pass |
 | T4 | optimizer | arcLamp | 10.9 min online | 10 to 20 | pass, near limit |
-| T4 | optimizer | places2 | 20.1 min online | 12 to 30 | pass |
-| T4 | optimizer | neonSign | 24.2 min online | 20 to 45 | pass, near limit |
-| T4 | optimizer | places3 | 53 min online | 25 to 60 | pass, near limit |
-| T4 | optimizer | blackout | 82.3 min online | 65 to 150 | pass |
+| T4 | optimizer | places2 | 19.7 min online | 12 to 30 | pass |
+| T4 | optimizer | neonSign | 20.1 min online | 20 to 45 | pass, near limit |
+| T4 | optimizer | places3 | 54.1 min online | 25 to 60 | pass, near limit |
+| T4 | optimizer | blackout | 85.8 min online | 65 to 150 | pass |
 | P1 | optimizer | longest wait, minutes 0-10 | 18 s | 0 to 30 | pass |
 | P3 | optimizer | purchases per minute, minutes 0-10 | 5.8 /min | 0 to 10 | pass |
-| P2 | optimizer | longest wait after minute 10 | 328 s | 0 to 600 | pass |
+| P2 | optimizer | longest wait after minute 10 | 394 s | 0 to 600 | pass |
 | target | optimizer | median wait, minutes 0-10 | 10 s | 8 to 15 | on target |
-| target | optimizer | median wait, minutes 10-60 | 12 s | 15 to 45 | off target |
+| target | optimizer | median wait, minutes 10-60 | 16 s | 15 to 45 | on target |
 | target | optimizer | median wait, minute 60 to Blackout | 8 s | 30 to 90 | off target |
 | A1 | optimizer | attended / unattended, lowest minute | 2.14 x | 1.5 to 3 | pass |
 | A1 | optimizer | attended / unattended, highest minute | 2.35 x | 1.5 to 3 | pass |
 | A1 | optimizer | attended / away (Night Shift included) | 1.78 x | 1.5 to 3 | pass, near limit |
-| S1 | optimizer | longest time online without a fragment | 22.9 min | 0 to 45 | pass |
-| 5.4 | optimizer | crank at 4 turns/s / unattended output, minute 60 | 0.000988 x | 0 to 0.1 | pass |
+| S1 | optimizer | longest time online without a fragment | 21 min | 0 to 45 | pass |
+| 5.4 | optimizer | crank at 4 turns/s / unattended output, minute 60 | 0.00149 x | 0 to 0.1 | pass |
 | S3 | optimizer | fragments read by minute 10 | 6 | at least 4 | pass |
 | T4 | idle | candle | 0.302 min online | 0 to 0.5 | pass |
 | T4 | idle | oilLamp | 1.2 min online | 0.67 to 1.5 | pass |
@@ -594,7 +594,7 @@ The three bots play from the start until the first Blackout. Command: `node sim/
 | S2 | idle | checks with a new fragment | 1 share | at least 0.6 | pass |
 | P5 | idle | slowest first purchase or reset in a check | 0 s | 0 to 10 | pass |
 | S3 | idle | fragments read by minute 10 | 6 | at least 4 | pass |
-| B1 | active / optimizer | different purchases in the first 200 | 0.79 share | 0.2 to 1 | pass |
+| B1 | active / optimizer | different purchases in the first 200 | 0.725 share | 0.2 to 1 | pass |
 <!-- END thresholds -->
 
 "Pass, near limit" means that the value is within 20% of a limit. T1, T2, T3, R1, R2, C1 and X1 need the whole game and are checked in phase 5.
