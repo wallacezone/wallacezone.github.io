@@ -1,73 +1,13 @@
-// First run, from the opening to the first Scrape. Usage: node sim/palimpsest/run.mjs
+// Simulates the first run and the whole game, checks every threshold and writes sim/palimpsest/out/.
+// Usage: node sim/palimpsest/run.mjs (add --dry to print the first-run report without writing files)
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { C, READERS, LEAVES, WORDS, METHODS, FAMILIES } from './data.mjs';
+import { C, READERS, METHODS, FAMILIES } from './data.mjs';
+import { LEAVES } from './texts.mjs';
 import * as E from './core.mjs';
-import { PROFILES, apply, bestReading, bulkUnlocked } from './bots.mjs';
+import { simulate } from './simulate.mjs';
+import { gameReport } from './game.mjs';
 
-export function simulate(name, opt = {}) {
-  const p = { ...PROFILES[name], ...opt }, s = E.newState();
-  const log = [], ev = {}, series = [], ratio = [];
-  let online = 0, lineReady = 0, last = null, share = 0;
-  const mark = k => { if (!ev[k]) ev[k] = { online, t: s.t }; };
-  const checks = [];
-  outer: for (const [a, b] of p.sessions) {
-    if (a > 3 * 86400) break; // the first run must be over long before
-    if (s.t < a) E.offline(s, a - s.t);
-    lineReady = s.t; last = null;
-    const check = { t: a, after: 0, buys: 0, first: null, before: E.unattended(s), choices: 0, words: 0 };
-    checks.push(check);
-    let att = 0, una = 0;
-    for (let k = 0; s.t < b - 1e-9; k++) {
-      if (online >= (p.until ?? Infinity)) break outer;
-      // one step = one look at the shop
-      const trace = online < 600 ? p.trace[0] : online < 1200 ? p.trace[1] : 0;
-      for (let guard = 0; guard < (online < 600 ? 1 : 3); guard++) {
-        const mult = s.order.length >= 3 ? 1 + (C.READ_MULT - 1) * p.uptime : 1;
-        const rate = E.unattended(s) * mult + trace * E.traceValue(s);
-        const x = p.shop(s, p, { online, rate, mult, trace, waited: s.t - (last ?? a) });
-        if (!x || x.cost > s.signs) break;
-        const reading = x.kind === 'word' && WORDS[x.id].fam.length > 1 ? (p.reading === 'best' ? bestReading(s, x.id) : p.reading) : 0;
-        const leaves = s.leaves, had = x.kind === 'reader' ? s.readers[x.id] : 1;
-        if (!apply(s, x, reading)) throw new Error('purchase refused');
-        log.push({ online, t: s.t, kind: x.kind, id: x.kind === 'reader' ? READERS[x.id].id : x.id, n: x.n ?? 1, cost: x.cost, gap: last === null ? s.t - a : s.t - last });
-        last = s.t; check.buys++; check.first ??= s.t - a;
-        if (!had) { mark(`reader ${READERS[x.id].en}`); }
-        if (bulkUnlocked(s)) mark('buy x10');
-        if (x.kind === 'word') {
-          check.words++;
-          mark(`word ${s.order.length}`);
-          if (reading !== undefined && WORDS[x.id].fam.length > 1) { mark(`twin ${x.id}`); check.choices++; }
-          if (s.leaves > leaves) { mark(`leaf ${s.leaves} appears`); check.choices++; }
-          for (const l of E.LEAF) if (l.id <= s.leaves && E.isLegible(s, l.id)) mark(`leaf ${l.id} legible`);
-          if (E.deskUnlocked(s)) mark('desk');
-        }
-        if (E.actOneDone(s)) { mark('scrape available'); check.after = E.unattended(s); check.choices++; if (una) ratio.push(att / una); break outer; }
-      }
-      if (E.deskUnlocked(s)) { const d = p.desk(s); if (d) E.setDesk(s, d); }
-      if (!s.line && s.t >= lineReady - 1e-9 && E.readableLines(s).length) {
-        const l = p.line(s); E.startLine(s, l.leaf, l.i);
-        lineReady = s.line.end + C.LINE_SECONDS[s.act] * (1 - p.uptime) / p.uptime;
-      }
-      // advance to the next look, stopping where a new line can start
-      let left = Math.min(p.look, b - s.t);
-      while (left > 1e-9) {
-        const stop = !s.line && lineReady > s.t ? Math.min(left, lineReady - s.t) : s.line && lineReady > s.t ? Math.min(left, lineReady - s.t) : left;
-        const base = E.unattended(s), before = s.earned, h = Math.max(stop, 1e-6);
-        E.advance(s, h, trace); online += h; left -= h;
-        if (online > 1200) { att += s.earned - before; una += base * h; }
-        if (online > 1200) share = Math.max(share, p.trace[1] * E.traceValue(s) / base);
-        if (!s.line && s.t >= lineReady - 1e-9 && E.readableLines(s).length) {
-          const l = p.line(s); E.startLine(s, l.leaf, l.i);
-          lineReady = s.line.end + C.LINE_SECONDS[s.act] * (1 - p.uptime) / p.uptime;
-        }
-      }
-      if (k % Math.round(10 / p.look) === 0) series.push([s.t, online, s.signs, E.unattended(s), s.order.length, ...s.readers]);
-    }
-    if (una) ratio.push(att / una);
-    check.after = E.unattended(s);
-  }
-  return { name, s, log, ev, series, ratio, checks, share, online };
-}
+export { simulate };
 
 const med = a => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : NaN; };
 const mm = y => { const x = Math.round(y); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`; };
@@ -113,15 +53,14 @@ export function judge(r) {
   return out;
 }
 export function judgeTexts() {
-  const bad = [];
-  LEAVES.forEach((l, k) => { const n = E.LEAF[k];
-    if (l.lines.length > 6 || n.pieces.length > 16) bad.push(`leaf ${l.id} too long`);
-    l.lines.forEach((x, i) => { if (!Array.isArray(x) && x.en.map(p => p[0]).sort().join() !== x.it.map(p => p[0]).sort().join()) bad.push(`leaf ${l.id} line ${i + 1} words differ`);
-      for (const g of ['en', 'it']) for (const r of [0, 1]) { const t = E.renderLine(l.id, i, g, new Map(n.words.map(w => [w, r])));
-        if (t.length > 40) bad.push(`leaf ${l.id} line ${i + 1} ${g}: ${t.length}`); } }); });
+  const bad = [], sort = a => a.map(p => p[0]).sort().join();
+  LEAVES.forEach(l => ['top', 'under'].forEach((side, u) => { const id = l.id + u * E.UNDER, n = E.LEAF[id - 1];
+    if (n.lines.length > 6 || n.pieces.length > 16) bad.push(`leaf ${l.id} ${side} too long`);
+    l[side].forEach((x, i) => { if (!Array.isArray(x) && sort(x.en) !== sort(x.it)) bad.push(`leaf ${l.id} ${side} line ${i + 1} words differ`);
+      for (const g of ['en', 'it']) for (const r of [0, 1]) { const t = E.renderLine(id, i, g, new Map(n.words.map(w => [w, r])));
+        if (t.length > 40) bad.push(`leaf ${l.id} ${side} line ${i + 1} ${g}: ${t.length}`); } }); }));
   return bad;
 }
-export const signsOf = k => E.LEAF[k].pieces.reduce((a, w) => a + WORDS[w].len, 0);
 
 // Every parameter alone, at -20%, -10%, -5%, +5%, +10%, +20%. Growth rates vary in the part above 1.
 export function sensitivity() {
@@ -148,15 +87,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [a, o] = runs.map(r => r.log.slice(0, 200)), n = Math.min(a.length, o.length);
   const diff = Array.from({ length: n }, (_, i) => a[i].id !== o[i].id).filter(Boolean).length / n;
   const bad = judgeTexts(); fail += bad.length + (diff < .2);
-  text += `\n## Common\n\n- B1: ${(diff * 100).toFixed(0)}% of the first ${n} purchases differ between Active and Optimizer (min 20%): ${diff >= .2 ? 'pass' : '**FAIL**'}\n- L1, leaves 1-5: ${bad.length ? '**FAIL** ' + bad.join('; ') : 'pass'}. Signs per top text: ${E.LEAF.map((_, k) => signsOf(k)).join(', ')}\n`;
+  text += `\n## Common\n\n- B1: ${(diff * 100).toFixed(0)}% of the first ${n} purchases differ between Active and Optimizer (min 20%): ${diff >= .2 ? 'pass' : '**FAIL**'}\n- L1, all 24 texts: ${bad.length ? '**FAIL** ' + bad.join('; ') : 'pass'}. Signs per top text: ${E.LEAF.slice(0, 12).map(l => E.signsOf(l.id)).join(', ')}\n`;
   const twin = [0, 1].map(k => simulate('active', { reading: k }).ev['scrape available'].online), d = Math.abs(twin[0] / twin[1] - 1);
-  text += `- W2, first run only: Active reaches the first Scrape in ${mm(twin[0])} online with every first reading, ${mm(twin[1])} with every second reading (${(d * 100).toFixed(1)}% apart; the 5% limit applies to the whole game in phase 5)\n`;
+  text += `- W2, first run only: Active reaches the first Scrape in ${mm(twin[0])} online with every first reading, ${mm(twin[1])} with every second reading (${(d * 100).toFixed(1)}% apart; the 5% limit applies to the whole game, see game.md)\n`;
   text += sensitivity();
   text = `# First run report\n\nGenerated by \`node sim/palimpsest/run.mjs\`. Failed checks: ${fail}.\n` + text;
   console.log(text);
   if (process.argv[2] !== '--dry') {
     const dir = new URL('./out/', import.meta.url); mkdirSync(dir, { recursive: true });
     writeFileSync(new URL('first-run.md', dir), text);
+    const game = gameReport();
+    writeFileSync(new URL('game.md', dir), game.text);
+    for (const [file, rows] of Object.entries(game.csv)) writeFileSync(new URL(file, dir), rows.join('\n') + '\n');
+    console.log(game.text);
     for (const r of runs) {
       writeFileSync(new URL(`first-run-${r.name}-series.csv`, dir), ['t,online,signs,output,words,' + READERS.map(x => x.id).join(','), ...r.series.map(x => x.map(v => +v.toPrecision(6)).join(','))].join('\n') + '\n');
       writeFileSync(new URL(`first-run-${r.name}-purchases.csv`, dir), ['t,online,kind,id,n,cost,gap', ...r.log.map(x => [x.t, x.online, x.kind, x.id, x.n, x.cost, x.gap].map(v => typeof v === 'number' ? +v.toPrecision(6) : v).join(','))].join('\n') + '\n');

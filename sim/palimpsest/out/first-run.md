@@ -26,7 +26,7 @@ Time to next purchase, median/mean, min 0-10, 10-45, 45+: 5/9 s, 20/24 s, 5/30 s
 | P3 purchases per minute, min 0-10 | 7.0 (max 10) | pass |
 | P2 longest gap after min 10 | 1:40 (max 10:00) | pass |
 | A1 attended/unattended per session | 2.29 2.22 (1.5-3) | pass |
-| A1 average | 2.26 (2.0-2.4) | pass |
+| A1 average | 2.25 (2.0-2.4) | pass |
 | 4.2 hand tracing after min 20 | 0.0% (max 10%) | pass |
 | S1 longest time without new text | 24:35 (max 45:00) | pass |
 | S3 new texts, min 0-10 | 10 (min 8) | pass |
@@ -47,23 +47,23 @@ Time to next purchase, median/mean, min 0-10, 10-45, 45+: 4/6 s, 20/25 s, 0/5 s.
 | T4 reader Copyist | 4:56 (4:30-6:45, target 5:30) | pass, near limit |
 | T4 twin keep | 6:06 (5:15-7:30, target 6:15) | pass |
 | T4 leaf 1 legible | 7:26 (7:00-9:30, target 8:15) | pass, near limit |
-| T4 buy x10 | 11:02 (10:00-20:00, target 15:00) | pass, near limit |
-| T4 leaf 2 legible | 13:22 (12:00-30:00, target 20:00) | pass, near limit |
-| T4 desk | 18:34 (15:00-40:00, target 22:00) | pass, near limit |
-| T4 leaf 3 legible | 32:00 (20:00-45:00, target 30:00) | pass |
+| T4 buy x10 | 11:04 (10:00-20:00, target 15:00) | pass, near limit |
+| T4 leaf 2 legible | 13:24 (12:00-30:00, target 20:00) | pass, near limit |
+| T4 desk | 18:36 (15:00-40:00, target 22:00) | pass, near limit |
+| T4 leaf 3 legible | 32:02 (20:00-45:00, target 30:00) | pass |
 | T4 scrape available | 48:06 (45:00-130:00, target 60:00) | pass, near limit |
 | P1 longest gap, min 0-10 | 22 s (max 30) | pass |
 | P3 purchases per minute, min 0-10 | 9.5 (max 10) | pass, near limit |
-| P2 longest gap after min 10 | 2:16 (max 10:00) | pass |
-| A1 attended/unattended per session | 2.66 2.67 (1.5-3) | pass |
+| P2 longest gap after min 10 | 2:14 (max 10:00) | pass |
+| A1 attended/unattended per session | 2.67 2.67 (1.5-3) | pass |
 | 4.2 hand tracing after min 20 | 0.0% (max 10%) | pass |
-| S1 longest time without new text | 10:24 (max 45:00) | pass |
+| S1 longest time without new text | 10:22 (max 45:00) | pass |
 | S3 new texts, min 0-10 | 11 (min 8) | pass |
 | S4 first question open | 1:50 (max 3:00) | pass |
 
 ## idle
 
-Time to next purchase, median/mean, min 0-10, 10-45, 45+: 6/8 s, 3/2 s, none. Purchases: 219. Readers at the first Scrape: 76 78 65 40 34 0 0 0 0 0. Signs earned: 4.54e+10. Output: 1.52e+6/s. Elapsed: 24.00 h.
+Time to next purchase, median/mean, min 0-10, 10-45, 45+: 6/8 s, 3/2 s, none. Purchases: 205. Readers at the first Scrape: 75 71 59 36 32 0 0 0 0 0. Signs earned: 3.74e+10. Output: 1.26e+6/s. Elapsed: 24.00 h.
 
 | Check | Value | Result |
 |---|---|---|
@@ -92,8 +92,8 @@ Time to next purchase, median/mean, min 0-10, 10-45, 45+: 6/8 s, 3/2 s, none. Pu
 ## Common
 
 - B1: 69% of the first 200 purchases differ between Active and Optimizer (min 20%): pass
-- L1, leaves 1-5: pass. Signs per top text: 18, 15, 18, 20, 16
-- W2, first run only: Active reaches the first Scrape in 69:35 online with every first reading, 84:00 with every second reading (17.2% apart; the 5% limit applies to the whole game in phase 5)
+- L1, all 24 texts: pass. Signs per top text: 18, 15, 18, 20, 16, 17, 18, 17, 20, 14, 15, 18
+- W2, first run only: Active reaches the first Scrape in 69:35 online with every first reading, 84:00 with every second reading (17.2% apart; the 5% limit applies to the whole game, see game.md)
 
 ## Sensitivity
 
@@ -101,27 +101,27 @@ Failed checks out of 66, all three profiles together. In brackets, the ones that
 
 | Parameter | -20% | -10% | -5% | +5% | +10% | +20% |
 |---|---|---|---|---|---|---|
-| WORD_BASE | 13 (1) | 7 (1) | 3 (1) | 3 (0) | 5 (0) | 8 (0) |
-| WORD_CTX | 13 (2) | 5 (1) | 2 (0) | 1 (0) | 2 (0) | 6 (0) |
-| UPGRADE_COST | 0 | 0 | 0 | 0 | 0 | 1 (1) |
+| WORD_BASE | 10 (1) | 8 (1) | 3 (1) | 3 (0) | 6 (0) | 8 (0) |
+| WORD_CTX | 12 (0) | 5 (1) | 2 (0) | 1 (0) | 2 (0) | 6 (0) |
+| UPGRADE_COST | 0 | 3 (1) | 3 (1) | 0 | 0 | 1 (1) |
 | READ_MULT | 5 (2) | 3 (1) | 1 (1) | 0 | 1 (1) | 1 (1) |
-| READ_CAP | 4 (1) | 3 (1) | 2 (0) | 0 | 1 (0) | 1 (1) |
-| LEGIBLE_EXP | 0 | 0 | 0 | 1 (0) | 1 (0) | 1 (1) |
+| READ_CAP | 4 (1) | 3 (1) | 2 (0) | 0 | 2 (1) | 1 (1) |
+| LEGIBLE_EXP | 1 (0) | 0 | 0 | 1 (0) | 1 (0) | 1 (1) |
 | TRACE_VALUE | 2 (0) | 4 (1) | 3 (0) | 2 (0) | 4 (0) | 11 (1) |
-| READER_R - 1 | 9 (2) | 7 (1) | 4 (1) | 1 (0) | 4 (1) | 7 (1) |
-| WORD_A - 1 | 14 (2) | 4 (2) | 2 (1) | 2 (0) | 3 (0) | 3 (0) |
-| WORD_B - 1 | 7 (1) | 1 (0) | 1 (1) | 3 (0) | 3 (0) | 8 (3) |
-| notebook price | 6 (1) | 2 (1) | 2 (0) | 2 (1) | 5 (1) | 5 (1) |
-| notebook output | 5 (1) | 4 (0) | 1 (0) | 3 (1) | 5 (1) | 8 (1) |
+| READER_R - 1 | 9 (2) | 8 (1) | 4 (1) | 1 (0) | 4 (1) | 7 (1) |
+| WORD_A - 1 | 14 (2) | 4 (2) | 2 (1) | 6 (1) | 3 (0) | 6 (0) |
+| WORD_B - 1 | 7 (1) | 1 (0) | 4 (1) | 3 (0) | 3 (0) | 10 (3) |
+| notebook price | 6 (1) | 2 (1) | 4 (1) | 2 (1) | 5 (1) | 5 (1) |
+| notebook output | 6 (1) | 4 (0) | 1 (0) | 3 (1) | 5 (1) | 8 (1) |
 | lens price | 5 (1) | 4 (1) | 4 (0) | 1 (0) | 1 (0) | 4 (0) |
-| lens output | 4 (0) | 2 (0) | 2 (0) | 1 (0) | 5 (2) | 8 (2) |
-| copyist price | 1 (0) | 0 | 0 | 0 | 0 | 1 (0) |
-| copyist output | 0 | 1 (0) | 0 | 0 | 0 | 3 (1) |
-| collator price | 0 | 0 | 0 | 0 | 0 | 0 |
+| lens output | 4 (0) | 2 (0) | 2 (0) | 1 (0) | 5 (2) | 7 (2) |
+| copyist price | 1 (0) | 0 | 0 | 3 (1) | 0 | 1 (0) |
+| copyist output | 3 (1) | 1 (0) | 0 | 0 | 0 | 3 (1) |
+| collator price | 0 | 0 | 0 | 1 (0) | 0 | 0 |
 | collator output | 0 | 0 | 0 | 0 | 0 | 0 |
 | concordance price | 0 | 0 | 0 | 0 | 0 | 0 |
 | concordance output | 0 | 0 | 0 | 0 | 0 | 0 |
 | rubricator price | 0 | 0 | 0 | 0 | 0 | 0 |
 | rubricator output | 0 | 0 | 0 | 0 | 0 | 0 |
 | method strength | 0 | 0 | 0 | 0 | 0 | 0 |
-| water bonus - 1 | 4 (1) | 2 (0) | 1 (0) | 0 | 4 (2) | 2 (1) |
+| water bonus - 1 | 4 (1) | 2 (0) | 4 (1) | 2 (1) | 4 (2) | 1 (1) |

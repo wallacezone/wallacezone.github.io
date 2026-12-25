@@ -1,11 +1,14 @@
 // Run: node --test sim/palimpsest/core.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { C, READERS, WORDS, METHODS } from './data.mjs';
+import { C, READERS, WORDS, METHODS, TWINS, FAMILIES } from './data.mjs';
+import { LEAVES, NOTES, ENDINGS, LAST_SENTENCE } from './texts.mjs';
 import * as E from './core.mjs';
-import { simulate, judgeTexts } from './run.mjs';
+import { judgeTexts } from './run.mjs';
+import { simulate } from './simulate.mjs';
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b)), `${a} vs ${b}`);
+const lateGame = days => simulate('active', { stop: 'end', days }).s;
 const midGame = () => simulate('active', { until: 2400 }).s;
 
 test('bulk price: closed form equals the loop', () => {
@@ -53,9 +56,59 @@ test('a word only counts on the Desk', () => {
   if (!s.desk.includes(5)) near(E.unattended(s), E.unattended(z));
 });
 test('data are consistent', () => {
-  assert.equal(Object.keys(WORDS).length, 17);
+  assert.equal(Object.keys(WORDS).length, 61);
   for (const l of E.LEAF) for (const w of l.words) assert.ok(WORDS[w], w);
   for (const [w, d] of Object.entries(WORDS)) d.fam.forEach((f, i) => f === 'people' && assert.ok(READERS[d.reader?.[i]], w));
   for (const m of METHODS) assert.ok(READERS[m.from] && READERS[m.to]);
   assert.deepEqual(judgeTexts(), []);
+});
+
+test('offline with automatic hiring equals the game loop, in acts 2 and 3', () => {
+  for (const days of [1, 5]) {
+    const a = lateGame(days); a.line = null; a.recent = [];
+    const l = E.readableLines(a)[0]; E.startLine(a, l.leaf, l.i);
+    const b = E.clone(a), T = 7200, units = s => s.readers.reduce((x, y) => x + y, 0), before = units(a);
+    E.offline(a, T);
+    for (let i = 0; i < T; i++) E.advance(b, 1);
+    near(a.signs, b.signs, 1e-7); near(a.pulp, b.pulp, 1e-7); assert.deepEqual(a.readers, b.readers); assert.deepEqual(a.ups, b.ups);
+    assert.ok(units(a) >= before);
+  }
+});
+test('gains computed without buying equal the real ones', () => {
+  const s = lateGame(5); s.signs = 1e200;
+  for (const i of E.visibleReaders(s)) { const z = E.clone(s); assert.ok(E.buyReader(z, i, 10)); near(E.gainReader(s, i, 10), E.unattended(z) - E.unattended(s), 1e-6); }
+  for (const u of E.visibleUpgrades(s)) { const z = E.clone(s); assert.ok(E.buyUpgrade(z, u.id)); near(E.gainUpgrade(s, u.id), E.unattended(z) - E.unattended(s), 1e-6); }
+});
+test('a Scrape keeps knowledge and resets the scriptorium', () => {
+  const s = lateGame(1), words = [...s.words.keys()]; s.pulp *= 1e30;
+  const leaf = E.scrapable(s)[0] ?? null, v = s.vellumTotal, g = E.vellumGain(s);
+  assert.ok(E.scrape(s, leaf));
+  assert.equal(s.signs, 0); assert.equal(s.vellumTotal, v + g); assert.deepEqual([...s.words.keys()], words);
+  assert.equal(E.scrape(s, null), false, 'no gain, no Scrape');
+});
+test('settling a Twin word never lowers output, right or wrong', () => {
+  for (const w of Object.keys(TWINS)) for (const r of [0, 1]) {
+    const s = lateGame(6); s.words.set(w, r); s.desk = E.LEAF.filter(l => l.words.includes(w)).slice(0, 1).map(l => l.id);
+    s.settled.delete(w); E.dirty(s); const before = E.unattended(s), b = E.bonuses(s);
+    s.settled.add(w); E.dirty(s); const a = E.bonuses(s);
+    assert.ok(E.unattended(s) >= before * (1 - 1e-12), w); assert.ok(a.work <= b.work + 1e-12 && a.speech <= b.speech + 1e-12 && a.endings >= b.endings - 1e-12);
+  }
+});
+test('the count of every leaf ends exactly one sign short, and the 12 signs are the last sentence', () => {
+  assert.equal(E.leafCount(1), 45);
+  assert.equal(E.lastSigns(), 12);
+  assert.equal(LEAVES.length, 12); assert.equal(NOTES.length, 21);
+  assert.equal(NOTES.filter(n => n.leaf <= 6).length, 14);
+  for (let h = 1; h <= 7; h++) assert.equal(NOTES.filter(n => n.hand === h).length, 3);
+});
+test('texts respect the budget and every word appears on two texts', () => {
+  const count = t => t.split(/\s+/).length;
+  for (const n of NOTES) assert.ok(count(n.en) <= 35 && count(n.it) <= 35);
+  for (const e of Object.values(ENDINGS)) assert.ok(count(e.en) <= 80 && count(e.it) <= 80);
+  for (const w of Object.keys(WORDS)) if (w !== 'forgive') assert.ok(E.LEAF.filter(l => l.words.includes(w)).length >= 2, w);
+  assert.ok(LAST_SENTENCE.flat().some(p => p[0] === 'forgive'));
+});
+test('nothing overflows: the largest number stays far below 1e308', () => {
+  const r = simulate('idle', { stop: 'end' });
+  assert.ok(r.s.done); assert.ok(r.s.total < 1e100);
 });
