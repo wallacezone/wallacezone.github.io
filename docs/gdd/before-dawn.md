@@ -1,6 +1,6 @@
 # Before Dawn: Game Design Document
 
-Working title. Status: **Phase 6 of 6, final review (awaiting approval)**.
+Working title. Status: **complete, ready to be implemented**. The prompt for that session is in `docs/gdd/prompts/before-dawn-game.md`.
 
 | Phase | Content | Status |
 |---|---|---|
@@ -9,7 +9,7 @@ Working title. Status: **Phase 6 of 6, final review (awaiting approval)**.
 | 3 | Economy: formulas, constants, tick, offline | Approved, with the changes listed in 9.8 |
 | 4 | Progression, prestige, gimmick numbers, ending | Approved, with the changes listed in 10.9 |
 | 5 | Full simulation, strategies, sensitivity | Approved |
-| 6 | Final review, limits and playtest hypotheses | Awaiting approval |
+| 6 | Final review, limits and playtest hypotheses | Approved |
 
 Sections 2 to 4 hold the approved **design targets**. Sections 9 and 10 hold the formulas and constants that produce them, section 11 the results of the simulation, section 12 every constant and section 13 the states and actions to implement. The tables are written by `node sim/before-dawn/run.mjs` from `sim/before-dawn/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
 
@@ -1328,7 +1328,9 @@ Order: first the hour that decides whether people stay, then the story, then the
 | H9 | People who play in one long session still enjoy it | Include at least two of them | They run out of things to do in an hour | Shorten `blackout.interval`, which passes every check down to -20%. Below that it needs a new simulation |
 | H10 | The ending is worth the road | Ask which ending they chose and why | One ending takes more than 80% of the choices | The three last places and the text of the choice |
 
-### 16.4 Decisions still open for the owner
+### 16.4 Two choices that can be revisited
 
-- **The lead of the Optimizer (T2).** It stays at 10% and passes, but it does not hold in most variants, nor against an Active player who buys Max. If the lead is not important in itself, the simplest honest choice is to lower it.
-- **Medians of acts 2 and 3 (3.1).** They describe a pace that the relaxed player has and the bots do not. The targets can stay as a description of the experience, or be removed.
+Neither blocks the implementation.
+
+- **The lead of the Optimizer (T2) stays at 10%.** It passes, but it does not hold in most variants, nor against an Active player who buys Max. If playtests show that nobody minds, it can be lowered.
+- **The medians of acts 2 and 3 (3.1) stay as they are,** as a description of the pace the game should allow. The relaxed player comes closest to it, while the bots buy more often because nothing stops them.
