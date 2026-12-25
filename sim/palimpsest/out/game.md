@@ -8,6 +8,11 @@ Completed: 8.21 days, 24.8 h online. Purchases: 2270. Signs earned: 2.67e+39. Hi
 
 Purchases after the first Scrape: 2065. Time to the next one: median 60 s, mean 40 s.
 
+| Act | Median, target of 3.1 | Mean | Purchases per minute |
+|---|---|---|---|
+| 2 | 60 s (30-120 s) | 38 s | 1.6 |
+| 3 | 60 s (45-180 s) | 42 s | 1.4 |
+
 | Check | Value | Result |
 |---|---|---|
 | T completion | 8.21 d (7-14) | pass, near limit |
@@ -49,6 +54,11 @@ Purchases after the first Scrape: 2065. Time to the next one: median 60 s, mean 
 Completed: 6.56 days, 20.3 h online. Purchases: 2462. Signs earned: 2.63e+39. Highest output: 1.99e+35/s. Hands: 2, 4, 6.
 
 Purchases after the first Scrape: 2248. Time to the next one: median 18 s, mean 31 s.
+
+| Act | Median, target of 3.1 | Mean | Purchases per minute |
+|---|---|---|---|
+| 2 | 8 s (30-120 s), warning | 28 s | 2.1 |
+| 3 | 40 s (45-180 s), warning | 34 s | 1.8 |
 
 | Check | Value | Result |
 |---|---|---|
@@ -141,7 +151,7 @@ One rule changed at a time. The spread compares hours online for Active and days
 | active | Vellum and Notes | cheapest first: 8.21 (24.8)<br>output first: 8.02 (24.5)<br>cheaper texts first: 8.02 (24.6)<br>faster starts first: 8.02 (24.6) | 1%  |
 | active | Leaf to scrape | lowest: 8.21 (24.8)<br>highest: 8.00 (24.0)<br>most known words: 8.21 (24.8) | 3%  |
 | active | When to scrape | as soon as allowed: 8.21 (24.8)<br>wait for M 2.5: 8.21 (24.8)<br>wait for M 3: 8.44 (25.5) | 3%  |
-| active | Text to read first | cheapest: 8.21 (24.8)<br>dearest affordable: 7.59 (23.9)<br>most output: 7.57 (23.4) | 6%  |
+| active | Text to read first | cheapest: 8.21 (24.8)<br>dearest affordable: 7.59 (23.9)<br>most output: 8.02 (24.5) | 4%  |
 | active | Twin words | always first: 8.21 (24.8)<br>always second: 8.00 (24.0) | 3%  |
 | active | Desk | newest texts: 8.21 (24.8)<br>highest output: 7.57 (23.3)<br>most known words, moved only after a Scrape: 7.56 (23.3) | 6%  |
 | idle | Hands | all 27 orders, best 111: 20.33 (2.2), worst 111: 20.33 (2.2), Signs earned 7.61e+39 to 6.41e+40 | 0%  |
@@ -171,3 +181,14 @@ One rule changed at a time. The spread compares hours online for Active and days
 | active | refuses every Scrape below M 4 | not finished after 30 days, 48 texts read out of 81 |
 | idle | as in 2.1 | 20.33 (2.2) |
 | idle | never reads aloud after act 1 | 21.00 (2.2) |
+
+### Active with other hours, not judged
+
+| Hours | Days (hours online) | First Scrape, online | S1 | P2 | R1 |
+|---|---|---|---|---|---|
+| as in section 2, 3 h a day | 8.21 (24.8) | 69:40 | 41:40 | 2:00 | 0.16 |
+| one session of 3 h | 10.02 (30.5) | 108:55 | 47:35 | 4:15 | 0.22 |
+| two sessions of 90 min | 9.02 (27.6) | 90:05 | 46:55 | 1:50 | 0.25 |
+| six sessions of 30 min | 7.56 (23.5) | 60:05 | 34:30 | 2:05 | 0.32 |
+| 45 min a day, two sessions of 3 h on two days out of seven | 13.02 (26.0) | 45:05 | 45:00 | 7:25 | 0.41 |
+| one session of 1 h | 24.00 (24.0) | 60:05 | 44:40 | 6:00 | 0.19 |

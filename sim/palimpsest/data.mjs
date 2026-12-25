@@ -23,8 +23,9 @@ export const C = {
   WORD_STAGES: [          // from the 17th text on: words and margin notes of the stage, first growth, change of the growth
     { texts: 36, a: 9.68, b: 0.936 }, { texts: 11, a: 33, b: 0.795 }, { texts: 11, a: 21.3, b: 0.762 }, { texts: 7, a: 2.23, b: 1 },
   ],
-  HEARD: 0.73,            // from act 2 on: price factor of the next text for every minute of listening since the last one
+  HEARD: 0.73,            // price factor of the next text for every minute of listening since the last one
   HEARD_TURN: 20,         // minutes of listening after which the discount speeds up
+  HEARD_ACT1: 20,         // act 1: only the minutes read aloud after these ones count, and no quiet time
   HEARD_QUIET: 0.07,      // weight of the time when nothing is read aloud, online or offline
   NOTE_SIGNS: 12,         // a margin note of this length costs as much as a word of 2 signs
 
@@ -61,6 +62,10 @@ export const C = {
 
   LEAVES_OPEN: [5, 8, 9, 11, 12], // top texts that can appear: act 1, then after 0, 1, 2, 3 New Editions
   LEAVES_SCRAPE: [6, 8, 11, 12],  // highest leaf that can be scraped, after 0, 1, 2, 3 New Editions
+  LEAVES_EDITION: [6, 8, 11],     // leaves to scrape and read, notes included, for the 1st, 2nd, 3rd New Edition
+  LEAF2_WORDS: 4,         // words deciphered before leaf 2 appears
+  DESK_WORDS: 11,         // words deciphered before leaves can be moved
+  METHOD_COST: 10,        // price of a Method, in first units of the reader that gains
   TWIN_RIGHT: 1.5,        // weight of the chosen reading once it holds
   TWIN_OTHER: 0.5,        // weight added to the other reading when the chosen one falls
 };
@@ -185,14 +190,14 @@ export const TWINS = {
 
 // Permanent upgrades. Price of the next level = cost x growth^level.
 export const VELLUM_SHOP = {
-  quills:  { cost: 20, growth: 3, mult: 1.4, max: 20 },    // output of all readers
-  glosses: { cost: 20, growth: 3, mult: 0.4, max: 20 },    // price of words and margin notes
-  quires:  { cost: 5, growth: 2, units: 10, max: 6 },     // every run starts with 10 units of one more reader
+  quills:  { en: 'Quills', it: 'Penne', cost: 20, growth: 3, mult: 1.4, max: 20 },    // output of all readers
+  glosses: { en: 'Glosses', it: 'Glosse', cost: 20, growth: 3, mult: 0.4, max: 20 },    // price of words and margin notes
+  quires:  { en: 'Quires', it: 'Quaderni', cost: 5, growth: 2, units: 10, max: 6 },     // every run starts with 10 units of one more reader
 };
 export const NOTES_SHOP = {
-  catalogue:   { cost: 5, growth: 2, mult: 1.6, max: 20 }, // output of all readers
-  glossary:    { cost: 5, growth: 2, mult: 0.3, max: 20 }, // price of words and margin notes
-  apprentices: { cost: 3, growth: 2, quires: 2, max: 3 },  // free levels of Quires in every edition
+  catalogue:   { en: 'Catalogue', it: 'Catalogo', cost: 5, growth: 2, mult: 1.6, max: 20 }, // output of all readers
+  glossary:    { en: 'Glossary', it: 'Glossario', cost: 5, growth: 2, mult: 0.3, max: 20 }, // price of words and margin notes
+  apprentices: { en: 'Apprentices', it: 'Apprendisti', cost: 3, growth: 2, quires: 2, max: 3 },  // free levels of Quires in every edition
 };
 
 // The seven translators. One is followed for a whole edition.

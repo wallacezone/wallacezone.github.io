@@ -93,4 +93,4 @@ Time to next purchase, median/mean, min 0-10, 10-45, 45+: 6/8 s, 3/2 s, none. Pu
 
 - B1: 69% of the first 200 purchases differ between Active and Optimizer (min 20%): pass
 - L1, all 24 texts: pass. Signs per top text: 18, 15, 18, 20, 16, 17, 18, 17, 20, 14, 15, 18
-- W2, first run only: Active reaches the first Scrape in 69:35 online with every first reading, 84:00 with every second reading (17.2% apart; the 5% limit applies to the whole game, see game.md)
+- W2, first run only: Active reaches the first Scrape in 69:35 online with every first reading, 71:45 with every second reading (3.0% apart; the 5% limit applies to the whole game, see game.md)

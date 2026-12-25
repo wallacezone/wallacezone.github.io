@@ -195,3 +195,30 @@ export const ENDINGS = {
   erase1: { en: 'You scrape twelve signs from twelve leaves. They had asked to be forgotten, and somebody has listened at last. The words go back to being signs, the last one first. “River” goes last. The count is right.',
     it: 'Raschi dodici segni da dodici foglie. Avevano chiesto di essere dimenticati, e finalmente qualcuno li ha ascoltati. Le parole tornano segni, a partire dall’ultima. “Fiume” se ne va per ultima. Il conto torna.' },
 };
+
+// Headwords of the Lexicon: English, Italian; "a|b" = the two readings of a Twin word.
+export const HEADWORDS = {
+  river: ['river', 'fiume'], valley: ['valley', 'valle'], come: ['come', 'venire'], empty: ['empty', 'vuoto'],
+  year: ['year', 'anno'], keep: ['keep|close', 'custodire|chiudere'], give: ['give', 'dare'], bread: ['bread', 'pane'],
+  choose: ['choose', 'scegliere'], child: ['child', 'figlio'], name: ['name', 'nome'], guest: ['guest|enemy', 'ospite|nemico'],
+  dawn: ['dawn', 'alba'], leave: ['leave', 'lasciare'], summer: ['summer|drought', 'estate|siccità'], gift: ['gift|debt', 'dono|debito'],
+  remember: ['remember', 'ricordare'], all: ['all', 'tutti'], mother: ['mother', 'madre'], sister: ['sister|neighbour', 'sorella|vicina'],
+  night: ['night', 'notte'], door: ['door', 'porta'], open: ['open', 'aprire'], sing: ['sing', 'cantare'],
+  rest: ['rest|silence', 'riposo|silenzio'], star: ['star', 'stella'], stay: ['stay', 'restare'], return: ['return', 'rendere'],
+  full: ['full', 'pieno'], house: ['house', 'casa'], below: ['below', 'sotto'], they: ['they', 'loro'],
+  show: ['show', 'mostrare'], ask: ['ask', 'chiedere'], build: ['build', 'costruire'], wall: ['wall', 'muro'],
+  water: ['water', 'acqua'], seed: ['seed', 'seme'], eye: ['eye', 'occhio'], teach: ['teach|warn', 'istruire|avvertire'],
+  word: ['word', 'parola'], count: ['count', 'contare'], fire: ['fire', 'fuoco'], one: ['one', 'uno'],
+  call: ['call', 'chiamare'], other: ['other', 'altro'], answer: ['answer', 'rispondere'], descend: ['descend', 'scendere'],
+  again: ['again', 'di nuovo'], break: ['break', 'rompere'], swear: ['swear', 'giurare'], last: ['last', 'ultimo'],
+  sign: ['sign', 'segno'], leaf: ['leaf', 'foglia'], first: ['first', 'primo'], stop: ['stop', 'smettere'],
+  tongue: ['tongue', 'lingua'], end: ['end', 'finire'], say: ['say', 'dire'], read: ['read', 'leggere'],
+  forgive: ['forgive|forget', 'perdonare|dimenticare'],
+};
+
+// Labels of the interface: English, Italian. Readers and permanent upgrades have theirs in data.mjs.
+export const LABELS = {
+  terms: [['Signs', 'Segni'], ['Vellum', 'Pergamena'], ['Notes', 'Appunti'], ['Lexicon', 'Lessico'], ['Book', 'Libro'], ['Desk', 'Leggio'], ['Top text', 'Testo di sopra'], ['Under-text', 'Testo di sotto'], ['Margin note', 'Nota a margine'], ['Twin word', 'Parola doppia'], ['Reading aloud', 'Lettura ad alta voce'], ['Listening', 'Ascolto'], ['Method', 'Metodo'], ['Scrape', 'Raschia'], ['New Edition', 'Nuova edizione'], ['The last sentence', 'L’ultima frase'], ['Write it down', 'Trascrivila'], ['Erase it', 'Cancellala']],
+  families: [['Water and bread', 'Acqua e pane'], ['People', 'Persone'], ['Work and trade', 'Lavoro e commercio'], ['Speech', 'Parola'], ['Endings', 'Fine']],
+  hands: [['The Keeper', 'Il Custode'], ['The Merchant', 'Chi vendeva stoffe'], ['The Teacher', 'La Maestra'], ['The Surveyor', 'Chi misurò il muro'], ['The Doubter', 'Chi dubitava'], ['The Saver', 'Chi conservava'], ['The Choir', 'Il Coro']],
+};

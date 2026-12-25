@@ -129,3 +129,15 @@ test('the button for all upgrades buys the same as one tap at a time, and nothin
   assert.equal(n, k); assert.deepEqual([...a.ups].sort(), [...b.ups].sort()); near(a.signs, b.signs);
   const c = lateGame(5); c.ups.clear(); E.dirty(c); c.signs = 0; assert.equal(E.buyAllUpgrades(c), 0);
 });
+test('in act 1 listening starts after 20 minutes read aloud and ignores quiet time', () => {
+  const s = E.newState(); s.heard = C.HEARD_ACT1 * 60; assert.equal(E.heardFactor(s), 1);
+  s.heard += 600; near(E.heardFactor(s), C.HEARD ** 10);
+  const z = midGame(); z.line = null; const h = z.heard; E.advance(z, 3600); assert.equal(z.heard, h);
+});
+test('a leaf of the Desk can be swapped at a price, not taken away', () => {
+  const s = lateGame(1); s.freeDesk = false; s.line = null; s.signs = 1e60;
+  const other = E.deskTexts(s).find(id => !s.desk.some(d => E.leafOf(d) === E.leafOf(id)));
+  assert.equal(E.setDesk(s, s.desk.slice(1)), false);
+  const price = E.moveCost(s); s.signs = price * 1.5;
+  assert.ok(E.setDesk(s, [other, ...s.desk.slice(1)])); near(s.signs, price * .5);
+});

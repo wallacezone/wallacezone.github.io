@@ -31,7 +31,7 @@ export function newState() {
     trace: new Set(),               // tracing upgrades, never lost
     words: new Map([['river', 0]]), // word -> index of the reading the player chose
     order: [],                      // words deciphered, in order
-    heard: 0,                       // seconds of listening since the last text, from act 2 on: reading aloud, plus a little of the quiet time
+    heard: 0,                       // seconds of listening since the last text: reading aloud, plus a little of the quiet time from act 2 on
     fresh: 0,                       // texts read since the last reset
     settled: new Set(),             // Twin words settled
     notes: new Set(),               // margin notes read, as indexes
@@ -169,7 +169,7 @@ export function wordBase(k) {
   for (const st of C.WORD_STAGES) { const n = Math.min(left, st.texts); v *= st.a ** n * st.b ** (n * (n - 1) / 2); left -= n; }
   return v;
 }
-export const heardFactor = s => { const m = s.heard / 60; return C.HEARD ** (m * Math.max(1, m / C.HEARD_TURN)); };
+export const heardFactor = s => { const m = Math.max(0, s.heard / 60 - (s.scrapes ? 0 : C.HEARD_ACT1)); return C.HEARD ** (m * Math.max(1, m / C.HEARD_TURN)); };
 // Discount that changes only with a purchase; heardFactor also changes while a line is read.
 export const wordDiscount = s => heardFactor(s) * bonuses(s).speech * VELLUM_SHOP.glosses.mult ** s.shop.glosses * NOTES_SHOP.glossary.mult ** s.study.glossary;
 export const textCount = s => s.order.length + s.notes.size;
@@ -179,7 +179,8 @@ export function wordCost(s, w) {
   return wordBase(textCount(s)) * len * ctx * wordDiscount(s);
 }
 export const noteCost = (s, k) => wordBase(textCount(s)) * NOTES[k].signs / C.NOTE_SIGNS * wordDiscount(s);
-export const readableNotes = s => NOTES.map((n, k) => k).filter(k => !s.notes.has(k) && s.scraped.has(NOTES[k].leaf) && isLegible(s, NOTES[k].leaf + UNDER));
+export const readableNotes = s => NOTES.map((n, k) => k).filter(k => !s.notes.has(k) && s.scraped.has(NOTES[k].leaf) && isLegible(s, NOTES[k].leaf + UNDER)
+  && NOTES.every((n, j) => j >= k || n.leaf !== NOTES[k].leaf || s.notes.has(j))); // in order on each leaf
 export const lastReady = s => s.editions >= 3 && s.scraped.size === 12 && s.notes.size === NOTES.length && LEAF.every(l => isLegible(s, l.id));
 export function candidates(s) {
   const out = new Set();
@@ -202,7 +203,7 @@ export function visibleUpgrades(s) {
     && s.readers[m.to] > 0) list.push({ id: m.id, cost: methodCost(m) });
   return list;
 }
-export const methodCost = m => 10 * READERS[m.to].cost;
+export const methodCost = m => C.METHOD_COST * READERS[m.to].cost;
 export const visibleReaders = s => { // everything owned plus the next one
   const last = s.readers.reduce((a, n, i) => (n ? i : a), -1);
   return READERS.map((_, i) => i).filter(i => i <= last + 1 && s.order.length >= (READERS[i].words ?? 0)
@@ -251,7 +252,7 @@ export function buyNote(s, k) {
 function openLeaves(s) {
   const max = s.scrapes ? C.LEAVES_OPEN[1 + Math.min(3, s.editions)] : C.LEAVES_OPEN[0];
   const open = () => { s.leaves += 1; if (s.desk.length < slots(s)) s.desk.push(s.leaves); };
-  if (s.leaves === 1 && s.order.length >= 4) open();
+  if (s.leaves === 1 && s.order.length >= C.LEAF2_WORDS) open();
   while (s.leaves >= 2 && s.leaves < max && isLegible(s, s.leaves)) open();
   dirty(s);
 }
@@ -260,10 +261,10 @@ function settle(s) {
   dirty(s);
 }
 export const moveCost = s => (s.freeDesk ? 0 : C.MOVE_SECONDS * unattended(s));
-export const deskUnlocked = s => s.leaves >= 3 && LEAF[2].words.some(w => s.words.has(w) && s.order.indexOf(w) >= 10);
-export function setDesk(s, desk) {
+export const deskUnlocked = s => s.leaves >= 3 && LEAF[2].words.some(w => s.words.has(w) && s.order.indexOf(w) >= C.DESK_WORDS - 1);
+export function setDesk(s, desk) { // leaves can be swapped, never just taken away: that would make every move free
   const ok = deskTexts(s), moved = desk.filter(x => !s.desk.includes(x)).length - Math.max(0, slots(s) - s.desk.length);
-  if (!deskUnlocked(s) || desk.length > slots(s) || new Set(desk.map(leafOf)).size < desk.length || desk.some(x => !ok.includes(x))) return false;
+  if (!deskUnlocked(s) || desk.length > slots(s) || desk.length < s.desk.length || new Set(desk.map(leafOf)).size < desk.length || desk.some(x => !ok.includes(x))) return false;
   if (!pay(s, Math.max(0, moved) * moveCost(s))) return false;
   s.desk = [...desk];
   dirty(s);
@@ -325,7 +326,7 @@ export function advance(s, dt, tracesPerSecond = 0) {
     s.signs += gain; s.earned += gain; s.total += gain;
     s.pulp += gain * bonuses(s).endings ** (1 / C.VELLUM_EXP);
     s.traced += traces * h * C.TRACE_VALUE * (s.trace.size ? 2 : 1);
-    if (s.scrapes) s.heard += h * (s.line ? 1 : C.HEARD_QUIET);
+    s.heard += h * (s.line ? 1 : s.scrapes ? C.HEARD_QUIET : 0);
     s.t = stop;
     if (s.line && s.t >= s.line.end - 1e-9) s.line = null;
     if (hire) { s.signs = Math.max(s.signs, a.cost / C.AUTO_SHARE); runAuto(s); }
@@ -364,6 +365,7 @@ export function scrape(s, leaf = null) { // leaf = null when nothing is left to 
   if (!canScrape(s)) return false;
   if (leaf === null ? list.length : !list.includes(leaf)) return false;
   const g = vellumGain(s);
+  if (!s.scrapes) s.heard = 0;
   s.vellum += g; s.vellumTotal += g; s.scrapes += 1;
   if (leaf) { s.scraped.add(leaf); s.desk = s.desk.map(d => (d === leaf ? leaf + UNDER : d)); }
   startRun(s);
@@ -371,10 +373,9 @@ export function scrape(s, leaf = null) { // leaf = null when nothing is left to 
 }
 
 // ---------- layer 2: New Edition ----------
-const need = [6, 8, 11];
-export const editionReady = s => s.editions < 3 && s.scraped.size >= need[s.editions]
-  && LEAF.filter(l => l.id > UNDER && leafOf(l.id) <= need[s.editions]).every(l => isLegible(s, l.id))
-  && NOTES.every((n, k) => n.leaf > need[s.editions] || s.notes.has(k));
+export const editionReady = s => s.editions < 3 && s.scraped.size >= C.LEAVES_EDITION[s.editions]
+  && LEAF.filter(l => l.id > UNDER && leafOf(l.id) <= C.LEAVES_EDITION[s.editions]).every(l => isLegible(s, l.id))
+  && NOTES.every((n, k) => n.leaf > C.LEAVES_EDITION[s.editions] || s.notes.has(k));
 export const noteGain = s => Math.floor(C.NOTE_K[Math.min(s.editions, 2)] * ((s.vellumTotal + vellumGain(s)) / C.NOTE_BASE) ** C.NOTE_EXP);
 export const editionM = s => noteMult(s, s.noteTotal + noteGain(s)) / noteMult(s);
 export function handsOffered(s) {

@@ -17,7 +17,7 @@ Failed checks. In brackets, the ones that are not time windows (T4).
 | TRACE_VALUE | 2 (0) | 4 (1) | 3 (0) | 2 (0) | 4 (0) | 11 (1) |
 | READER_R - 1 | 9 (2) | 8 (1) | 4 (1) | 1 (0) | 4 (1) | 7 (1) |
 | WORD_A - 1 | 14 (2) | 4 (2) | 2 (1) | 6 (1) | 3 (0) | 6 (0) |
-| WORD_B - 1 | 7 (1) | 1 (0) | 4 (1) | 3 (0) | 3 (0) | 10 (3) |
+| WORD_B - 1 | 7 (1) | 1 (0) | 4 (1) | 3 (0) | 3 (0) | 6 (1) |
 | notebook price | 6 (1) | 2 (1) | 4 (1) | 2 (1) | 5 (1) | 5 (1) |
 | notebook output | 6 (1) | 4 (0) | 1 (0) | 3 (1) | 5 (1) | 8 (1) |
 | lens price | 5 (1) | 4 (1) | 4 (0) | 1 (0) | 1 (0) | 4 (0) |
@@ -39,16 +39,16 @@ Days to the end for Active / Optimizer / Idle, then the checks that fail (A, O, 
 
 | Constant | -20% | -10% | +10% | +20% |
 |---|---|---|---|---|
-| READER_R - 1 | 6.6 / 5.2 / 15.3<br>A T, A E2, A E3, A day 1, O T, O E2, O day 1, O R1, W2 7% | 7.5 / 5.6 / 17.3<br>A R1, O T, O R1, W2 10% | 8.2 / 7.0 / 22.0<br>I E1 | 9.0 / 7.2 / 24.0<br>I E1, W2 5% |
+| READER_R - 1 | 6.6 / 5.2 / 15.3<br>A T, A E2, A E3, A day 1, O T, O E2, O day 1, O R1, W2 7% | 7.5 / 5.6 / 17.3<br>A R1, O T, O R1, W2 10% | 8.2 / 7.2 / 22.0<br>O R1, I E1 | 9.0 / 7.4 / 24.0<br>O R1, I E1, W2 5% |
 | Prices of readers 7-10 | 8.0 / 6.2 / 20.3<br>A day 1, W2 8% | 8.0 / 6.4 / 20.3<br>A day 1, W2 6% | 8.2 / 6.5 / 20.7<br>A day 1, O R1 | 8.0 / 6.6 / 20.3<br>A day 1, O R1 |
-| Output of readers 7-10 | 8.2 / 6.6 / 20.3<br>A day 1 | 8.2 / 6.5 / 21.0<br>O R1, W2 6% | 8.0 / 6.0 / 21.3<br>A day 1, I E1 | 8.0 / 6.0 / 20.3<br>A day 1, W2 6% |
-| READ_MULT | 8.2 / 7.0 / 21.0<br>A A1 | 8.2 / 7.0 / 20.0<br>W2 5% | 8.2 / 6.4 / 21.7<br>O R1, I E1, W2 6% | 8.0 / 6.2 / 20.3<br>all pass |
-| LEGIBLE_EXP | 8.4 / 6.6 / 22.0<br>I E1 | 8.2 / 6.6 / 20.3<br>all pass | 8.0 / 6.0 / 20.3<br>A day 1, W2 6% | 7.6 / 5.6 / 19.0<br>O T, W2 8% |
+| Output of readers 7-10 | 8.2 / 6.6 / 20.3<br>A day 1 | 8.2 / 6.5 / 21.0<br>O R1 | 8.0 / 6.0 / 21.3<br>A day 1, I E1, W2 8% | 8.0 / 6.0 / 20.3<br>A day 1, W2 6% |
+| READ_MULT | 8.2 / 7.0 / 21.0<br>A A1 | 8.2 / 7.0 / 20.0<br>W2 5% | 8.2 / 6.4 / 21.7<br>O R1, I E1, W2 5% | 8.0 / 6.2 / 20.3<br>all pass |
+| LEGIBLE_EXP | 8.4 / 7.0 / 22.0<br>O R1, I E1 | 8.0 / 6.6 / 20.3<br>all pass | 8.0 / 6.0 / 20.3<br>A day 1, W2 6% | 7.6 / 5.6 / 19.0<br>O T, W2 8% |
 | UNDER_WEIGHT | 8.2 / 7.0 / 21.7<br>I E1 | 8.2 / 6.6 / 20.3<br>all pass | 8.0 / 6.0 / 19.7<br>A day 1, W2 6% | 7.2 / 6.0 / 18.7<br>A day 1 |
-| Water bonus - 1 | 8.2 / 6.6 / 21.7<br>I E1 | 8.2 / 6.5 / 20.7<br>O R1 | 8.0 / 6.0 / 19.3<br>O R1, W2 8% | 7.6 / 5.6 / 19.0<br>O T, O R1 |
-| People bonus - 1 | 8.2 / 6.5 / 21.0<br>all pass | 8.2 / 6.5 / 20.7<br>O R1 | 8.0 / 6.2 / 21.0<br>all pass | 8.2 / 6.0 / 22.0<br>I E1 |
-| 1 - Work | 8.2 / 6.4 / 20.3<br>W2 5% | 8.2 / 6.5 / 20.7<br>O R1, W2 5% | 8.2 / 6.2 / 21.3<br>I E1, W2 5% | 8.2 / 6.2 / 20.7<br>W2 5% |
-| Full weight of the families | 8.6 / 7.0 / 20.7<br>all pass | 8.2 / 6.6 / 20.3<br>all pass | 8.0 / 6.0 / 19.7<br>W2 8% | 8.0 / 5.6 / 19.0<br>O T, O R1, W2 6% |
+| Water bonus - 1 | 8.2 / 6.6 / 21.7<br>O R1, I E1 | 8.2 / 6.5 / 20.7<br>O R1 | 8.0 / 6.0 / 19.3<br>O R1, W2 8% | 7.6 / 5.6 / 19.0<br>O T, O R1 |
+| People bonus - 1 | 8.2 / 6.5 / 21.0<br>W2 5% | 8.2 / 6.5 / 20.7<br>O R1 | 8.0 / 6.2 / 21.0<br>A day 1 | 8.2 / 6.0 / 22.0<br>I E1, W2 11% |
+| 1 - Work | 8.0 / 6.4 / 20.3<br>all pass | 8.2 / 6.5 / 20.7<br>O R1 | 8.2 / 6.2 / 21.3<br>A day 1, A R1, I E1 | 8.2 / 6.2 / 20.7<br>W2 5% |
+| Full weight of the families | 8.2 / 7.0 / 20.7<br>all pass | 8.2 / 6.6 / 20.3<br>all pass | 8.0 / 6.0 / 19.7<br>W2 8% | 8.0 / 5.6 / 19.0<br>O T, O R1, W2 6% |
 | Text ladder, stage 1, a - 1 | 5.5 / 4.4 / 15.0<br>A T, A E1, A E2, A E3, A day 1, O T, O E2, O E3, O R1 | 7.0 / 5.6 / 19.7<br>A E2, O T | 8.4 / 7.0 / 22.7<br>I E1 | 9.4 / 7.5 / 23.7<br>I E1 |
 | Text ladder, stage 2, a - 1 | 8.0 / 6.4 / 19.7<br>O R1, W2 6% | 8.0 / 6.5 / 20.0<br>all pass | 8.2 / 6.6 / 20.3<br>all pass | 8.2 / 6.6 / 20.3<br>all pass |
 | Text ladder, stage 3, a - 1 | 8.0 / 6.5 / 20.0<br>all pass | 8.0 / 6.6 / 20.3<br>all pass | 8.2 / 6.6 / 20.3<br>O R1 | 8.2 / 6.6 / 20.3<br>all pass |
@@ -57,12 +57,12 @@ Days to the end for Active / Optimizer / Idle, then the checks that fail (A, O, 
 | HEARD_TURN | 8.0 / 5.6 / 21.0<br>O T, O R1, I E1, W2 7% | 8.0 / 6.2 / 21.0<br>I E1 | 8.2 / 6.6 / 21.0<br>O R1 | 8.4 / 6.6 / 21.7<br>A S1, I E1 |
 | HEARD_QUIET | 8.2 / 6.5 / 21.3<br>all pass | 8.2 / 6.4 / 19.7<br>all pass | 8.0 / 6.5 / 19.0<br>O R1 | 8.0 / 6.5 / 19.7<br>O R1 |
 | TEXT_BONUS - 1 | 8.4 / 7.0 / 21.0<br>all pass | 8.2 / 6.6 / 20.3<br>all pass | 8.0 / 6.0 / 21.3<br>A day 1, I E1, W2 6% | 7.4 / 6.0 / 19.3<br>A day 1, A R1, O R1 |
-| LEAF_BONUS - 1 | 8.2 / 6.6 / 22.0<br>I E1 | 8.2 / 6.6 / 21.0<br>O R1 | 8.0 / 6.0 / 19.7<br>A day 1 | 8.0 / 6.0 / 21.3<br>A day 1, I E1 |
+| LEAF_BONUS - 1 | 8.2 / 6.6 / 22.0<br>I E1 | 8.2 / 6.6 / 21.0<br>O R1 | 8.0 / 6.0 / 19.7<br>A day 1, W2 8% | 8.0 / 6.0 / 21.3<br>A day 1, I E1 |
 | VELLUM_K | 8.2 / 6.6 / 21.3<br>A R1, I E1 | 8.0 / 6.5 / 21.7<br>A day 1, O R1, I E1 | 8.0 / 6.2 / 19.7<br>W2 6% | 7.5 / 5.6 / 19.7<br>A day 1, A R1, O T, O R1 |
 | VELLUM_EXP | 9.4 / 7.4 / 23.7<br>I E1 | 8.4 / 7.2 / 23.3<br>I E1 | 7.0 / 5.5 / 18.3<br>A day 1, O T, O E2, W2 5% | 6.0 / 4.0 / 14.7<br>A T, A E2, A E3, A day 1, O T, O E2, O E3, O day 1, O R1, W2 10% |
 | VELLUM_BONUS | 8.2 / 6.6 / 22.0<br>A day 1, A R1, I E1 | 8.2 / 6.5 / 21.7<br>O R1, I E1 | 8.0 / 6.2 / 19.7<br>A day 1 | 8.0 / 6.0 / 19.3<br>A day 1, O R1, W2 6% |
-| VELLUM_BASE | 8.0 / 6.4 / 20.3<br>A day 1, O R1, W2 6% | 8.2 / 6.2 / 21.3<br>A day 1, I E1 | 8.2 / 6.5 / 20.3<br>O R1 | 8.2 / 6.6 / 20.3<br>O R1 |
-| SCRAPE_MIN - 1 | 8.0 / 6.0 / 20.3<br>A day 1, O day 1 | 8.2 / 6.2 / 20.3<br>A day 1, W2 6% | 8.2 / 6.6 / 19.7<br>all pass | 8.2 / 6.6 / 19.7<br>all pass |
+| VELLUM_BASE | 8.0 / 6.4 / 20.3<br>A day 1, O R1 | 8.2 / 6.2 / 21.3<br>A day 1, I E1 | 8.2 / 6.5 / 20.3<br>O R1 | 8.2 / 6.6 / 20.3<br>O R1 |
+| SCRAPE_MIN - 1 | 8.0 / 6.0 / 20.3<br>A day 1, O day 1 | 8.2 / 6.2 / 20.3<br>A day 1 | 8.2 / 6.6 / 19.7<br>W2 5% | 8.2 / 6.6 / 19.7<br>all pass |
 | SCRAPE_SHEETS | 8.2 / 6.4 / 20.3<br>O R1 | 8.2 / 6.4 / 20.3<br>O R1 | 8.2 / 6.6 / 20.3<br>all pass | 8.2 / 6.4 / 20.3<br>all pass |
 | NOTE_K | 8.2 / 6.6 / 20.3<br>all pass | 8.2 / 6.6 / 20.3<br>all pass | 8.0 / 6.5 / 20.3<br>W2 5% | 7.6 / 6.5 / 19.7<br>all pass |
 | NOTE_EXP | 8.2 / 7.0 / 20.3<br>all pass | 8.2 / 6.6 / 20.3<br>all pass | 8.0 / 6.5 / 19.7<br>all pass | 7.6 / 6.4 / 19.7<br>O R1 |
@@ -73,14 +73,14 @@ Days to the end for Active / Optimizer / Idle, then the checks that fail (A, O, 
 | MOVE_SECONDS | 8.2 / 6.4 / 20.3<br>all pass | 8.2 / 6.5 / 20.3<br>A day 1, A R1, O R1 | 8.2 / 6.6 / 20.3<br>all pass | 8.2 / 6.4 / 20.3<br>all pass |
 | AUTO_SHARE | 8.0 / 6.6 / 20.3<br>all pass | 8.2 / 6.4 / 20.3<br>all pass | 8.2 / 6.4 / 21.3<br>I E1 | 8.2 / 6.5 / 21.7<br>O R1, I E1 |
 
-Every check passes in 42 variants out of 132. How often each check fails:
+Every check passes in 40 variants out of 132. How often each check fails:
 
 | Check | Variants | Worst value |
 |---|---|---|
-| R1 | 45 | 3.24 |
-| T4, Scrapes on day 1 | 32 | – |
-| W2 | 31 | 10.0% |
+| R1 | 50 | 3.24 |
+| T4, Scrapes on day 1 | 34 | – |
 | T4, first New Edition | 31 | – |
+| W2 | 30 | 11.1% |
 | T, days to the end | 13 | – |
 | T4, second New Edition | 5 | – |
 | T4, third New Edition | 3 | – |

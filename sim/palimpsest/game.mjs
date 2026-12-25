@@ -5,6 +5,7 @@ import { runAll } from './parallel.mjs';
 const DAY = 86400, mm = x => `${Math.floor(Math.round(x) / 60)}:${String(Math.round(x) % 60).padStart(2, '0')}`;
 export const END = { active: [7, 14], optimizer: [6, 12], idle: [14, 28] };
 export const EDITIONS = { active: [[2.5, 5], [4.5, 8], [6, 11]], optimizer: [[2, 4.5], [3.5, 7], [4.5, 9.5]], idle: [[5, 11], [9, 18], [12, 23]] };
+const MEDIAN = [[30, 120], [45, 180]]; // targets of 3.1 for acts 2 and 3: missing one is a warning
 const DAY1 = { active: [2, 3], optimizer: [2, 4], idle: [0, 1] };
 
 export function judgeGame(r) {
@@ -62,6 +63,16 @@ export const HABITS = [
   ['active', 'refuses every Scrape below M 4', { minM: 4, bareM: 4 }],
   ['idle', 'as in 2.1', {}], ['idle', 'never reads aloud after act 1', { mute: true }],
 ];
+// The same Active player with other hours. Not judged: the thresholds are written for the hours of section 2.
+const hours = list => Array.from({ length: 30 }, (_, d) => list(d).map(([a, b]) => [d * DAY + a * 60, d * DAY + b * 60])).flat();
+export const HOURS = [
+  ['as in section 2, 3 h a day', {}],
+  ['one session of 3 h', { sessions: hours(() => [[0, 180]]) }],
+  ['two sessions of 90 min', { sessions: hours(() => [[0, 90], [750, 840]]) }],
+  ['six sessions of 30 min', { sessions: hours(() => [[0, 30], [150, 180], [300, 330], [480, 510], [660, 690], [810, 840]]) }],
+  ['45 min a day, two sessions of 3 h on two days out of seven', { sessions: hours(d => (d % 7 > 4 ? [[0, 180], [360, 540]] : [[720, 765]])) }],
+  ['one session of 1 h', { sessions: hours(() => [[0, 60]]) }],
+];
 const spreadOf = v => Math.max(...v) / Math.min(...v) - 1;
 const exp = x => x.toExponential(2);
 const row = x => x.map(v => (typeof v === 'number' ? +v.toPrecision(6) : v)).join(',');
@@ -77,6 +88,13 @@ export async function gameReport() {
     if (r.name !== 'idle') {
       const g = r.log.filter(x => x.online > r.ev['scrape 1'].online).map(x => x.gap).sort((x, y) => x - y);
       t += `Purchases after the first Scrape: ${g.length}. Time to the next one: median ${g[g.length >> 1]} s, mean ${(g.reduce((x, y) => x + y, 0) / g.length).toFixed(0)} s.\n\n`;
+      const from = [r.ev['scrape 1'].online, r.ev['edition 1'].online, r.ev.end.online];
+      t += '| Act | Median, target of 3.1 | Mean | Purchases per minute |\n|---|---|---|---|\n';
+      for (const k of [0, 1]) {
+        const v = r.log.filter(x => x.online > from[k] && x.online <= from[k + 1]).map(x => x.gap).sort((x, y) => x - y), md = v[v.length >> 1], [lo, hi] = MEDIAN[k];
+        t += `| ${k + 2} | ${md} s (${lo}-${hi} s)${md < lo || md > hi ? ', warning' : ''} | ${(v.reduce((x, y) => x + y, 0) / v.length).toFixed(0)} s | ${(v.length / (from[k + 1] - from[k]) * 60).toFixed(1)} |\n`;
+      }
+      t += '\n';
     }
     t += '| Check | Value | Result |\n|---|---|---|\n';
     for (const x of j) t += `| ${x.id} | ${x.value} | ${x.pass ? (x.near ? 'pass, near limit' : 'pass') : '**FAIL**'} |\n`;
@@ -105,6 +123,8 @@ export async function gameReport() {
     t += `| ${name} | ${k + 1} | ${[0, 1, 2].map(p => { const v = g.filter(x => x.opt.hands[k] === p).map(x => (name === 'idle' ? x.days : x.online)); return (v.reduce((x, y) => x + y, 0) / v.length).toFixed(2); }).join(' | ')} |\n`;
   }
   t += '\n### Habits, not judged\n\n| Profile | Habit | Days (hours online) |\n|---|---|---|\n' + rows.filter(x => x.title === 'habit').map(x => `| ${x.name} | ${x.label} | ${show(x)} |\n`).join('');
+  const h = await runAll(HOURS.map(([, opt]) => ({ fn: 'otherHours', args: ['active', opt] })));
+  t += '\n### Active with other hours, not judged\n\n| Hours | Days (hours online) | First Scrape, online | S1 | P2 | R1 |\n|---|---|---|---|---|---|\n' + HOURS.map(([label], i) => `| ${label} | ${show(h[i])} | ${mm(h[i].first)} | ${h[i].S1} | ${h[i].P2} | ${h[i].R1} |\n`).join('');
   const csv = Object.fromEntries(runs.flatMap(r => [
     [`game-${r.name}-series.csv`, seriesCsv(r)],
     [`game-${r.name}-purchases.csv`, purchasesCsv(r)],

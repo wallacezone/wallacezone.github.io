@@ -1,6 +1,6 @@
 # Palimpsest: Game Design Document
 
-Working title. Status: **Phase 5 of 6, full simulation (awaiting approval)**.
+Working title. Status: **Phase 6 of 6, final review (awaiting approval)**.
 
 | Phase | Content | Status |
 |---|---|---|
@@ -8,10 +8,10 @@ Working title. Status: **Phase 5 of 6, full simulation (awaiting approval)**.
 | 2 | Pacing curve, thresholds, story, core loop | Approved |
 | 3 | Economy: formulas, constants, tick, offline | Approved |
 | 4 | Progression, prestige, gimmick numbers, all leaf texts, ending | Approved |
-| 5 | Full simulation, strategies, sensitivity | Awaiting approval |
-| 6 | Final review, limits and playtest hypotheses | Not started |
+| 5 | Full simulation, strategies, sensitivity | Approved |
+| 6 | Final review, limits and playtest hypotheses | Awaiting approval |
 
-Times and thresholds in sections 3 and 4 are **design targets**, set before the formulas and approved in phase 2. They change only with the owner's consent. Section 11 holds the economy, section 12 the prestige layers and the results on the whole game, section 13 the complete text of the book. What changed from one phase to the next is listed in 11.10, 12.13 and 12.14.
+Times and thresholds in sections 3 and 4 are **design targets**, set before the formulas and approved in phase 2. They change only with the owner's consent. Section 11 holds the economy, section 12 the prestige layers and the results on the whole game, section 13 the text of the book, section 14 the states and actions to implement. What changed from one phase to the next is listed in 11.10 and 12.14–12.16. The review against the criteria is in section 16, what remains open in section 17.
 
 ## 1. Concept
 
@@ -32,6 +32,8 @@ A manuscript in a language nobody reads any more. The player deciphers it, first
 | Desk | The few open leaves. Only words on the Desk give their bonus |
 | Twin word | A word with two possible readings. There are 8 |
 | Hand | One of the 7 people who translated the book before the player |
+| Text | Anything that opens on the price ladder: a word or a margin note. There are 81 to buy |
+| Act | Act 1 ends with the first Scrape, act 2 with the first New Edition. Act 3 is the rest |
 
 ### 1.2 The truth (spoilers)
 
@@ -144,8 +146,8 @@ Holding the button traces 4 signs per second, so fast clicking is never needed. 
 
 ### 2.1 Purchase rules
 
-- **Active.** Order of preference: a word it can afford, then an upgrade, then the most expensive reader it can afford. It saves only when the next new reader, upgrade or word is less than 45 s away at the current rate (10 s in the first 10 minutes). Once ×10 is unlocked, it buys ten at a time any reader it owns at least 10 of, and goes back to single units after 60 s without a purchase. A margin note counts as a word. From act 2 on it buys as many units as it can when that is at least 20, and uses the button that buys every upgrade it can afford.
-- **Optimizer.** Always goes for the lowest payback (cost / increase in current output) among everything visible, and waits for it if needed. A word needed to finish an act, or one that does not raise output, is bought when it costs less than 10 minutes of current production or less than half of the Signs held. After minute 10 it saves for the next word when that is less than 120 s away. From act 2 on, after 60 s without a purchase it stops waiting for the best payback and buys a reader that costs up to 10% of its Signs, after 5 minutes any reader it can afford. From act 2 on it buys packs of 10 or more, never worth more than a minute of output or 1% of its Signs.
+- **Active.** Order of preference: a word it can afford, then an upgrade, then the most advanced reader it can afford. It saves only when the next new reader, upgrade or word is less than 45 s away at the current rate (10 s in the first 10 minutes). Once ×10 is unlocked, it buys ten at a time any reader it owns at least 10 of, and goes back to single units after 60 s without a purchase. A margin note counts as a word. From act 2 on it buys as many units as it can when that is at least 20, and uses the button that buys every upgrade it can afford.
+- **Optimizer.** Goes for the lowest payback (cost / increase in current output, plus the wait) among upgrades, readers and words, and waits for it if needed. Margin notes come first, as soon as it can pay them. A word it can pay is bought at once when it costs less than 10 minutes of current production or less than half of the Signs held. After minute 10 it saves for the next word when that is less than 120 s away. From act 2 on, after 60 s without a purchase it stops waiting for the best payback and buys a reader that costs up to 10% of its Signs, after 5 minutes any reader it can afford. From act 2 on it buys packs of 10 or more, never worth more than a minute of output or 1% of its Signs.
 - **Idle.** Plays the first 10 minutes like Active. In a check it has the same preferences but never saves, and buys the largest quantity it can once bulk buying is unlocked. It stops when the check ends or when nothing is affordable.
 
 After minute 10, Active and Optimizer ignore readers that raise output by less than 1%: a player does not feel them. From act 2 on they still buy one when it costs less than 1% of the Signs they hold.
@@ -171,8 +173,8 @@ Section 12.9 replaces these rules, and those in 2.3, one at a time to compare th
 | Choice | Active | Optimizer | Idle |
 |---|---|---|---|
 | Next word | The cheapest one | Best payback, counting every open leaf where it appears | The most expensive one it can afford |
-| Open leaves | The most recent ones that are fully legible, under-texts first | The set with the highest projected output over the rest of the run | The ones with the most known words |
-| Moving a leaf during a run | When a new leaf becomes fully legible | When the gain repays the cost within the run | Never, only at a reset |
+| Open leaves | The most recent ones that are fully legible, under-texts first | The set with the highest output, corrected for cheaper readers and, from act 2 on, for cheaper texts and Vellum | The ones with the most known words |
+| Moving a leaf during a run | When a new leaf becomes fully legible | When 30 minutes of the gain repay the cost | Never, only at a reset |
 | Twin word | First reading | The reading with the best payback | Second reading |
 | Leaf to scrape | Lowest number | The leaf whose under-text brings the best Desk | Highest number |
 
@@ -195,6 +197,8 @@ At least 20% of the first 200 purchases must differ between Active and Optimizer
 | Act 3 | 45–180 s | 45–180 s | 10 min |
 
 The 10-minute limit does not apply while a prestige is available. Idle follows the Active values in its first 10 minutes.
+
+**Measured medians.** Act 1 is in 11.9. Active stays on target: 60 s in both act 2 and act 3. The Optimizer is below it, with a warning: 8 s in act 2 and 40 s in act 3. Its purchases come in bursts, and it still makes only 2.1 and 1.8 of them per minute, against 1.6 and 1.4 for Active.
 
 **Opening workload.** The opening asks for 4.3 to 7.5 purchases per minute, with a limit of 10 per minute on average over the 10 minutes. Buying ×10 unlocks around minute 15. If the simulation goes over the limit, ×10 moves earlier or early costs go up.
 
@@ -285,7 +289,7 @@ Time online has the opposite blind spot: if a night falls during the recovery, t
 
 ### 4.2 How the active/idle ratio is measured
 
-In the first minutes tracing by hand is almost all the output, so the ratio has no useful meaning. **A1 starts at minute 20 of online time** and skips the first 3 minutes after every reset. From minute 20 on, tracing gives at most 10% of unattended output, and phase 3 must respect this limit.
+In the first minutes tracing by hand is almost all the output, so the ratio has no useful meaning. **A1 starts at minute 20 of online time** and skips the first 3 minutes after every reset. From minute 20 on, tracing may give at most 10% of unattended output. In the simulated first run it gives none, because nobody traces after that minute.
 
 The ratio is averaged over each session, not read at a single instant, because reading aloud is either on or off.
 
@@ -319,7 +323,7 @@ Words, leaves and margin notes are knowledge, not currency. They are never lost.
 | 5 | Concordance: lists every place where a sign appears | Act 1 |
 | 6 | Rubricator | Act 1, shortly before the first Scrape |
 | 7 | Raking Lamp: shows the grooves of erased ink | After the first Scrape |
-| 8 | Correspondents: scholars who answer by letter | Later in act 2 |
+| 8 | Correspondents: scholars who answer by letter | After the first Scrape, once a Raking Lamp is owned |
 | 9 | School | After the first New Edition |
 | 10 | Press | After the second New Edition |
 
@@ -329,18 +333,18 @@ The next reader is always visible as an outline. Readers are lost at every reset
 
 The Lexicon works like a crossword: what is already known around a word makes it easier to read.
 
-- **Candidates.** On leaf 1 the words are put forward one at a time, as a tutorial: valley, come, empty, year, keep / close, give, bread. From leaf 2 on, the player can work on any unread word of an available leaf.
+- **Candidates.** On leaf 1 the words are put forward one at a time, as a tutorial: valley, come, empty, year, keep / close, give, bread. These seven are offered only in this order, even when another leaf has them too. From leaf 2 on, the player can work on any other unread word of an available leaf.
 - **Context.** The price in Signs falls as more words around it are known. It is highest on a leaf where nothing is legible and lowest when the word is the last gap in a line.
 - **Reach.** Before paying, the player sees how many places on how many leaves the word will light up, and which family its bonus belongs to. The meaning stays hidden.
 - **The choice.** A frequent word lights up many leaves and makes many others cheaper. A rare word finishes a leaf. A word of the right family strengthens the current Desk.
 
-**Margin notes** work the same way. When the under-text of a leaf is fully legible, its notes can be read one at a time, each for a price in Signs. They share one price ladder with the words, and act 2 cannot end without the first 14.
+**Margin notes** work the same way. When the under-text of a leaf is fully legible, its notes can be read one at a time, in the order of 13.3, each for a price in Signs. They share one price ladder with the words, and act 2 cannot end without the first 14.
 
 Every word appears on at least 2 texts of the book. Words cost more as the game goes on and are never reset, so they are the long-term goal of every run.
 
-**From act 2 on, two rules tie reading and output together:**
-- Every text read, word or margin note, raises all output by 10% for good, wherever it is. So a text is always a purchase the player feels.
-- **Listening.** Every minute read aloud since the last text lowers the price of the next one by 27%, and after 20 minutes faster and faster. Quiet minutes, online or away, count 7% as much. The discount starts again with every text. So reading aloud does not only produce: it makes the next word readable, and no player can stay stuck in front of a price (12.5).
+**Two rules tie reading and output together:**
+- From act 2 on, every text read, word or margin note, raises all output by 10% for good, wherever it is. So a text is always a purchase the player feels.
+- **Listening.** From act 2 on, every minute read aloud since the last text lowers the price of the next one by 27%, and after 20 minutes faster and faster. Quiet minutes, online or away, count 7% as much. In act 1 only the minutes read aloud after the first 20 count. The discount starts again with every text. So reading aloud does not only produce: it makes the next word readable, and no player can stay stuck in front of a price (12.5).
 
 ### 5.4 The Desk
 
@@ -350,13 +354,15 @@ If every known word were always active, deciphering would be only a matter of or
 - A word counts once for every open leaf where it appears. Leaves that share words build a deep, narrow bonus. Leaves with different words build a broad one.
 - A fully legible leaf strengthens its own words, and an under-text weighs 2.4 times a top text (11.5). So every Scrape gives the Desk something better, not only something different.
 - Many words of the same family on the Desk give less and less (11.5). Without this limit, in a test on day 4, one stack of Water words was worth 4.7 times the Desk of the newest texts.
-- Leaves can be moved at any time, for the price of 5 minutes of current unattended production. Filling an empty place is free, and so is the whole Desk at a reset.
+- A leaf on the Desk can be swapped for another at any time, for the price of 5 minutes of current unattended production. Turning a leaf over is a swap too. Filling an empty place is free. A leaf cannot be taken away without putting another in its place.
+- After a reset the Desk is free until the player hires the first reader of the run. A Scrape turns the scraped leaf over in its place. A New Edition leaves the Desk as it was, with one empty place more.
+- A top text that appears while a place is empty fills it on its own.
 - **No word has an effect that depends on being online or offline.** So nobody has to rearrange the Desk before going to bed, and no Desk can break A1.
 
 | Family of meaning | Bonus | Favours |
 |---|---|---|
 | Water and bread | Output of all readers | Long runs |
-| People | Output of one group of readers, stronger | A focused scriptorium |
+| People | Output of one reader, stronger | A focused scriptorium |
 | Work and trade | Readers cost less | The start of a run |
 | Speech | Words cost less | Discovery |
 | Endings | More Vellum at the next Scrape | Prestige |
@@ -365,7 +371,7 @@ If every known word were always active, deciphering would be only a matter of or
 
 ### 5.5 Twin words
 
-A Twin word has two readings, and the player picks one when the word is deciphered. Each reading belongs to a different family, so each one has a different and real advantage. The word itself never warns that one reading may fall.
+A Twin word has two readings, and the player picks one when the word is deciphered. Each reading belongs to a different family, so each one has a different and real advantage. Before choosing, the player sees both readings and both families. The word itself never warns that one reading may fall.
 
 Later an under-text settles the question:
 
@@ -378,13 +384,13 @@ Both outcomes add the same amount and neither takes anything away. A wrong readi
 
 | # | English | Italian | Met on | Settled by | Holds |
 |---|---|---|---|---|---|
-| 1 | kept / closed | custodimmo / chiudemmo | Leaf 1, top | Leaf 2, under | closed |
+| 1 | keep / close | custodire / chiudere | Leaf 1, top | Leaf 2, under | close |
 | 2 | guest / enemy | ospite / nemico | Leaf 3, top | Leaf 3, under | guest |
 | 3 | summer / drought | estate / siccità | Leaf 4, top | Leaf 4, under | drought |
 | 4 | gift / debt | dono / debito | Leaf 5, top | Leaf 5, under | debt |
 | 5 | sister / neighbour | sorella / vicina | Leaf 6, top | Leaf 6, under | sister |
 | 6 | rest / silence | riposo / silenzio | Leaf 7, top | Leaf 7, under | silence |
-| 7 | teach / warn | insegnare / avvertire | Leaf 9, top | Leaf 9, under | teach |
+| 7 | teach / warn | istruire / avvertire | Leaf 9, top | Leaf 9, under | teach |
 | 8 | forgive / forget | perdonare / dimenticare | Last sentence | Never | Both |
 
 The right reading is not always the darker one, so the player cannot win by suspicion alone. The first question is settled within the first few Scrapes, so the player learns early that a mistake costs nothing.
@@ -394,6 +400,7 @@ The right reading is not always the darker one, so the player cannot win by susp
 The player taps a fully legible line on an open leaf and the scriptorium follows it. While the line lasts, output is **2.25 times** higher, and the words on that line that raise output count twice.
 
 - A line lasts 30 s in act 1, 60 s in act 2 and 120 s in act 3.
+- A line that has started runs to its end. It stops only at a reset, or if its leaf leaves the Desk.
 - A line just read rests until two others have been read. If fewer than three lines are legible, it rests until the others have been read.
 - When no line is being read, production runs at its normal rate and nothing is lost.
 - The two effects together never go over ×2.75.
@@ -417,7 +424,7 @@ Reading aloud is never automated. It also makes the player look at the text agai
 | Reader upgrade | Doubles one reader | Owning a number of that reader |
 | Method | Links two readers, so that one strengthens the other | Finishing a leaf |
 | Tracing upgrade | Doubles the signs traced by hand. There is only one | 100 signs traced |
-| Voice upgrade | Longer lines | Acts |
+| Voice | Longer lines. It has no price and comes on its own | Each new act |
 
 ## 6. Text system
 
@@ -519,7 +526,7 @@ Formulas, numbers and results are in section 12.
 | Rest of act 1 | Finishing leaves 4 and 5 | Medium | Buying ×10 |
 | Act 2 | Choosing which leaf to scrape and which words to complete | Medium, in short sessions | The scriptorium buys the cheapest readers |
 | Act 3 | Choosing a Hand, building Desks of 3 to 5 leaves | Low, few decisions with large effects | The scriptorium buys every reader except the three highest, and their upgrades |
-| Last sentence | One reading, one choice | One decision | Everything |
+| Last sentence | One reading, one choice | One decision | Nothing more |
 
 **How the shift works.** Three things change together: tracing fades within 20 minutes, lines last longer and need fewer taps, and the scriptorium takes over the cheapest purchases. Offline production is meant to equal unattended online production, because being present already pays through reading aloud. The offline method and the cap are in 11.7, automatic purchases in 12.6.
 
@@ -546,13 +553,13 @@ The nearest point is the limit on what is active, shared by the Desk and the Kep
 
 ### 10.2 From published games
 
-None of these games was played. Their itch.io pages refuse automated reading (error 403), so this comparison rests on search results only and **has to be checked by hand**.
+None of these games was played. Their itch.io pages refuse automated reading (error 403, tried again in phase 6), so this comparison rests on search results only and **has to be checked by hand**.
 
 | Game | What search results say | What Palimpsest does differently |
 |---|---|---|
 | [Entropy](https://crowcawnut.itch.io/entropy), the closest in theme | Glyphs come in passively, Ink unlocks journal entries, each entry gives a permanent upgrade and some lore. A prestige called Unmaking was planned | There, an entry is unlocked whole. Here, the unit is the word: it lights up on many leaves, makes its neighbours cheaper and counts only on the Desk. There are also two readings, two layers of text, and a count the player can check |
 | [The Arcane Tome](https://tarunia-game-hub.itch.io/the-arcane-tome) | The player fills pages by moving the mouse, binds books, hires scribes and receives visitors in a library | There, text is produced as goods. Here, there is one book of 12 leaves and the player reads it |
-| [The Infinite Library](https://endpaperdev.itch.io/infinite-library), found during this phase | Words become pages, then books with a genre. Labels and records change between prestiges. The full game lists a Scriptorium | It shares the idea of telling the story through prestige. There, the player writes and the interface changes. Here, the text is fixed and the player's understanding changes |
+| [The Infinite Library](https://endpaperdev.itch.io/infinite-library), found in phase 2 | Words become pages, then books with a genre. Labels and records change between prestiges. The full game lists a Scriptorium | It shares the idea of telling the story through prestige. There, the player writes and the interface changes. Here, the text is fixed and the player's understanding changes |
 
 A search for incremental games about deciphering a language found none. The decipherment games it found (Heaven's Vault, Chants of Sennaar, Epigraph) are adventures or puzzle games. This is a quick search, not proof.
 
@@ -564,9 +571,10 @@ Everything here is in code, in one place: `sim/palimpsest/data.mjs` holds the co
 
 | Command | Result |
 |---|---|
-| `node sim/palimpsest/run.mjs` | Simulates the first run and the whole game for the 3 profiles, checks the thresholds, compares 80 alternatives of the main choices, moves every important constant by up to ±20%. Writes 3 reports, 3 charts and the CSV files in `sim/palimpsest/out/`. It takes about 2 minutes and a half on 4 cores |
+| `node sim/palimpsest/run.mjs` | Simulates the first run and the whole game for the 3 profiles, checks the thresholds, compares 80 alternatives of the main choices, plays with other hours, moves every important constant by up to ±20%. Writes 3 reports, 3 charts and the CSV files in `sim/palimpsest/out/`. It takes about 3 minutes on 4 cores |
 | `node sim/palimpsest/run.mjs --fast` | The same without the sensitivity analysis: about 15 s |
-| `node --test sim/palimpsest/core.test.mjs` | 18 tests on formulas, offline, prestige and texts |
+| `node --test sim/palimpsest/core.test.mjs` | 20 tests on formulas, offline, prestige and texts |
+| `node --test sim/palimpsest/gdd.test.mjs` | 9 tests that compare this document with the constants, the texts and the reports |
 
 | File in `sim/palimpsest/out/` | Content |
 |---|---|
@@ -576,9 +584,11 @@ Everything here is in code, in one place: `sim/palimpsest/data.mjs` holds the co
 | `*-resets.csv` | Every Scrape and New Edition |
 | `chart-*.svg` | Output, texts read, longest waits |
 
-The texts are in `sim/palimpsest/texts.mjs`.
+The texts, their division into pieces, the headwords and the labels are in `sim/palimpsest/texts.mjs`.
 
 ### 11.1 Constants
+
+Every constant of the game is here. What belongs to a single reader, Method, word or note is in the row of that item: 11.3, 11.5 and 13.3.
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -593,7 +603,7 @@ The texts are in `sim/palimpsest/texts.mjs`.
 | `UPGRADE_COST` | 1 | Price of an upgrade, in units at that count |
 | `BULK_AT_READER` | Collator | The first unit of this reader unlocks buying ×10 and the most possible |
 | Tracing upgrade | 110 Signs, after 100 traced; ×2 | There is only one |
-| Methods | +2% per unit, 10 times the first unit of the reader that gains | Effect and price (11.3) |
+| Methods, `METHOD_COST` | +2% per unit, 10 times the first unit of the reader that gains | Effect and price (11.3) |
 | `WORD_BASE`, `WORD_A`, `WORD_B` | 50, 1.84, 1.11 | Price of words (11.4) |
 | `WORD_CTX` | 3.1 | Price factor of a word with nothing known around it |
 | `READ_MULT`, `READ_CAP` | 2.25, 2.75 | Reading aloud, alone and with doubled words |
@@ -601,13 +611,15 @@ The texts are in `sim/palimpsest/texts.mjs`.
 | `DESK_SLOTS` | 2, 3, 4, 5 | Places on the Desk after 0, 1, 2, 3 New Editions |
 | `LEGIBLE_EXP` | 1.25 | Weight of the words of a fully legible leaf |
 | `UNDER_WEIGHT` | 2.4 | Weight of the words of an under-text |
-| `MOVE_SECONDS` | 300 s | Price of moving a leaf, in unattended output |
+| `MOVE_SECONDS` | 300 s | Price of swapping a leaf, in unattended output |
+| `LEAF2_WORDS`, `DESK_WORDS` | 4, 11 | Words deciphered before leaf 2 appears, and before leaves can be moved |
 | Bonus of a word, by family | ×1.10 output of all readers, ×1.35 one reader, ×0.94 price of readers, ×0.90 price of texts, ×1.10 Vellum | In the order of 5.4 |
 | Full weight of a family (`soft`) | 14, 3, 8, 8, 12 | Same order. Above it, the weight grows by a logarithm (11.5) |
 | `WORD_STAGES` | 36 texts: 9.68, 0.936<br>11 texts: 33, 0.795<br>11 texts: 21.3, 0.762<br>7 texts: 2.23, 1 | Price of texts from the 17th on: first growth `a`, change of the growth `b` (12.5) |
 | `NOTE_SIGNS` | 12 | Signs of a margin note with a length factor of 1 |
 | `TEXT_BONUS` | 1.10 | Output, for every text read from the 17th on |
 | `HEARD`, `HEARD_TURN`, `HEARD_QUIET` | 0.73 per minute, 20 minutes, 0.07 | Listening: price of the next text, when the discount speeds up, weight of quiet time (12.5) |
+| `HEARD_ACT1` | 20 minutes | Act 1: minutes read aloud that do not count yet |
 | `AUTO_SHARE` | 1% | Largest part of the Signs held that an automatic purchase may cost |
 | `AUTO_ACT2`, `AUTO_KEEP` | 3, 3 | Readers hired automatically in act 2, highest readers left to the player in act 3 |
 | `VELLUM_K`, `VELLUM_EXP` | 20, 0.1792 | Vellum formula (12.2) |
@@ -621,6 +633,7 @@ The texts are in `sim/palimpsest/texts.mjs`.
 | `TWIN_RIGHT`, `TWIN_OTHER` | 1.5, 0.5 | Weights of the readings of a settled Twin word |
 | `LEAVES_OPEN` | 5, 8, 9, 11, 12 | Highest top text in act 1, then after 0, 1, 2, 3 New Editions |
 | `LEAVES_SCRAPE` | 6, 8, 11, 12 | Highest leaf that can be scraped, after 0, 1, 2, 3 New Editions |
+| `LEAVES_EDITION` | 6, 8, 11 | Leaves to scrape and read, notes included, for the 1st, 2nd, 3rd New Edition |
 | Quills | 20 Vellum, ×3 per level, ×1.4 | Price of the first level, growth of the price, effect: output |
 | Glosses | 20 Vellum, ×3 per level, ×0.4 | Price of texts |
 | Quires | 5 Vellum, ×2 per level, 10 units, 6 levels | Every run starts with 10 units of one more reader |
@@ -645,7 +658,7 @@ attended   = unattended × min(2.75, 2.25 × echo)
 ```
 
 - Weights and `soft` are in 11.5. `permanent` is 1 until the first Scrape (11.6).
-- `echo` is the output with the words of the current line counted once more, divided by the output without. Only Water and People words echo. If Work words did too, the best way to play would be to buy only while reading one line.
+- `echo` is the output with the words of the current line counted once more, divided by the output without. A word that the line has twice still counts once more, not twice. Only Water and People words echo. If Work words did too, the best way to play would be to buy only while reading one line.
 - Tracing adds `traces per second × TRACE_VALUE × 2 (with the upgrade) × permanent`. Reading aloud does not multiply it.
 
 ### 11.3 Readers
@@ -672,11 +685,11 @@ work                   = 0.94 ^ soft(sum of the weights of the Work words on the
 
 **Why r = 1.16.** The sources give the range: 1.07 for the first business of AdVenture Capitalist, 1.15 for most buildings of Kittens Game. At 1.16, twenty units multiply the price by 19 while a milestone and an upgrade multiply output by 4. So one reader alone always slows down, and a new one, a word or a Method has to restart it. A lower value asked for too many purchases per minute in the opening (limit P3).
 
-**Buying ×10** unlocks with the first Collator. Buying the most possible unlocks at the same time. From the first Scrape there is also a button that buys every upgrade the player can afford, the cheapest first. Without these two buttons, the bots made twice as many purchases after act 1, one every 2–5 s.
+**Buying ×10** unlocks with the first Collator and stays for good. Buying the most possible unlocks at the same time. From the first Scrape there is also a button that buys every upgrade the player can afford, the cheapest first. Without these two buttons, the bots made twice as many purchases after act 1, one every 2–5 s.
 
 **The next reader** is always visible as an outline. If it needs words, a Scrape or a New Edition, the outline says so.
 
-**Upgrades.** Each doubles one reader and costs as much as the next unit at that count. There are 10 per reader:
+**Upgrades.** Each doubles one reader and costs as much as the next unit at that count, without the discount of the Work words. There are 10 per reader. They can be bought in any order:
 
 | Units owned | 10 | 30 | 60 | 100 | 140 | 180 | 225 | 275 | 325 | 375 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -701,7 +714,7 @@ work                   = 0.94 ^ soft(sum of the weights of the Work words on the
 | 11 | Leaf 11, top text legible | Press: +2% for each Correspondents | 1e14 |
 | 12 | Leaf 12, top text legible | Press: +2% for each Notebook | 1e14 |
 
-The price is 10 times the first unit of the reader that gains. A Method is visible once that reader is owned. Methods 8 and 12 share a target with 6 and 11, so the readers of act 1 stay useful to the end.
+The price is 10 times the first unit of the reader that gains, and Work words do not lower it. A Method is visible once that reader is owned. Methods 8 and 12 share a target with 6 and 11, so the readers of act 1 stay useful to the end.
 
 ### 11.4 Words
 
@@ -736,7 +749,7 @@ soft(x) = x                              up to the full weight L of the family
           L × (1 + ln(x / L) / 2)        above it
 ```
 
-The bonuses of different families multiply each other. The price of moving a leaf is `300 × unattended`. Filling an empty place is free. A leaf takes one place and shows one side.
+The bonuses of different families multiply each other. The price of swapping a leaf is `300 × unattended`, for each leaf swapped. A leaf takes one place and shows one side.
 
 **Why `soft`.** The bonuses are powers, so every leaf added would be worth more than the one before, and a single stack would always win. With `soft`, the first Desk that fills a family is strong and the next leaf is better spent on another family. The limits are high enough to change nothing in act 1.
 
@@ -834,7 +847,7 @@ gain  = attended × (what was left of the line) + unattended × (the rest of pai
 - **Automatic purchases** arrive in act 2. The calculation then jumps from one purchase to the next (12.6).
 - If the clock goes backwards, time away counts as 0.
 
-**Saving.** The state is `t, signs, earned, pulp, traced, readers, ups, trace, words with their readings, order, heard, fresh, settled, notes, leaves, scraped, desk, freeDesk, line, recent, scrapes, editions, hand, hands, vellum, vellumTotal, shop, note, noteTotal, study, done`. `pulp` is the Signs of the edition weighted by the Endings words, `heard` the listening time, `fresh` the texts read since the last reset. Everything else is derived. The game saves every 10 s and when the page is hidden.
+The state to save is in 14.1.
 
 ### 11.8 Unlocks
 
@@ -894,9 +907,9 @@ What breaks, in order of frequency:
 2. **Idle's first Scrape,** which slips to a later check. A small shortage costs 8 hours, because the next check is 8 hours later.
 3. **P1 and P3 for the Optimizer:** a wait of 32–50 s in the opening instead of 30, or 10–14 purchases per minute instead of 10.
 
-The limit of 10 minutes without purchases (P2) breaks only when `WORD_B − 1` goes up by 20%. So the first run does not hide a wall, but its opening is tuned tightly. The critical group has no safe interval, not even ±5%: **after any change to these constants the simulation has to be run again.**
+The limits on waiting for a purchase (P2) and for a text (S1) never break. So the first run does not hide a wall, but its opening is tuned tightly. The critical group has no safe interval, not even ±5%: **after any change to these constants the simulation has to be run again.**
 
-**Twin words.** With every second reading Active reaches the first Scrape in 84:00 instead of 69:35, 17% later. Two of the four second readings are "Endings" words: they pay in Vellum, which the first run cannot show. Threshold W2 (5%) is judged on the whole game, where the gap is 3% (12.9).
+**Twin words.** With every second reading Active reaches the first Scrape in 71:45 instead of 69:35, 3% later. Two of the four second readings are "Endings" words: they pay in Vellum, which the first run cannot show. Threshold W2 (5%) is judged on the whole game, where the gap is also 3% (12.9).
 
 ### 11.10 What changed from phase 2
 
@@ -939,7 +952,7 @@ Everything in this section comes from `sim/palimpsest/out/game.md`, which the co
 | Third New Edition | day 7.2 | day 6.0 | day 17.7 |
 | **Last sentence** | day 8.2 | day 6.6 | day 20.3 |
 
-After an ending the player can go back to the moment of the choice and see the others. The game asks for nothing more: a completed book has no further layer.
+After an ending the player can go back to the last word and see the others. After "Erase it" this also brings the Lexicon back. Output goes on, but the game asks for nothing more: a completed book has no further layer.
 
 ### 12.2 Layer 1: Scrape
 
@@ -949,19 +962,27 @@ After an ending the player can go back to the moment of the choice and see the o
 S      = Signs earned in this edition, each one multiplied by E^(1 / 0.1792)
 E      = 1.10 ^ soft(sum of the weights of the Endings words on the Desk when that Sign was earned)
 total  = floor( 20 × (S / VELLUM_BASE)^0.1792 × (1.5 with Hand 6) )
-gain   = total − Vellum already earned in this edition
+gain   = total − Vellum already earned in this edition       (never below 0)
 M      = (1 + 0.10 × total) / (1 + 0.10 × Vellum already earned)
 ```
 
-**A Scrape is possible** when `M ≥ 2`, the gain is at least 50 Vellum and at least one text has been read since the last reset. Two exceptions:
-- The first Scrape of the game only asks for the five leaves of act 1.
-- When no text is left to read and a leaf can be uncovered, `M ≥ 1.5` is enough and no new text is needed. The wait would have nothing to offer.
+**When a Scrape is possible:**
+
+| Case | `M` | Gain | New texts since the last reset |
+|---|---|---|---|
+| First Scrape of the game | Any | Any | Top texts of leaves 1–5 legible |
+| Something is left to read | ≥ 2 | ≥ 50 Vellum | At least 1 |
+| Nothing is left to read, a leaf can be uncovered | ≥ 1.5 | ≥ 50 Vellum | Not needed |
+| Nothing is left to read, no leaf to uncover | ≥ 2 | ≥ 50 Vellum | Not needed |
+
+"Nothing left to read" means that no word and no margin note is on offer. When at least one leaf can be uncovered, the player has to choose one: a Scrape without a leaf exists only when there is none.
 
 The button shows what is missing. When nothing is left to read, the game says it plainly: "Nothing more to read here. Scrape a leaf to go on." / "Qui non c'è altro da leggere. Raschia una foglia per andare avanti." It matters: a simulated player who refused every Scrape below `M` 4 stopped at 48 texts and was still there after 30 days.
 
 - **Why a power of 0.1792.** Doubling the Vellum takes about 48 times the Signs. A run of an hour gives several times more Signs than the one before, so each Scrape is worth making and none makes the next one trivial. With a square root 4 times would be enough, and Scrapes would follow each other within minutes.
 - **Why the whole edition counts, not the run.** With Vellum counted run by run, the best play was to repeat the same short run: the Optimizer made 66 Scrapes. Now repeating a run gives almost nothing.
 - **Why Endings words are raised to 1 / 0.1792.** So that ×1.10 on the word is ×1.10 on the Vellum of those Signs. They count while the Signs are earned, so changing the Desk just before a Scrape brings nothing.
+- **Why no text is needed when none is left.** The wait would have nothing to offer.
 - **Why a new base in every edition.** An edition starts much stronger than the one before. The same base would turn its first minutes into a series of Scrapes.
 
 **What is new beyond speed.** The under-text of a leaf the player chose, with stronger words (×2.4), the settlement of a Twin word, new notes to read, and a scriptorium that hires on its own (12.6).
@@ -974,7 +995,7 @@ The button shows what is missing. When nothing is left to read, the game says it
 | Glosses | Glosse | Texts cost ×0.4 | 20, 60, 180 | 20 |
 | Quires | Quaderni | Every run starts with 10 units of one more reader, from the Notebook on | 5, 10, 20 | 6 |
 
-Quills favour long runs, Glosses favour the story, Quires the first minutes after a reset. A run started without Quires has no readers, but tracing is multiplied by `permanent` too, so the first Notebook takes seconds.
+Quills favour long runs, Glosses favour the story, Quires the first minutes after a reset. A run started without Quires has no readers, but tracing is multiplied by `permanent` too, so the first Notebook takes seconds. A level of Quires bought before hiring by hand counts for the run that has just begun. Readers not yet unlocked are skipped.
 
 **The choice: which leaf.**
 
@@ -1034,7 +1055,8 @@ Words and margin notes share one ladder: `k` is the number of texts already read
 base(k)       = base(k − 1) × a × b^(texts already read in the stage)     from the 17th text on
 price(word)   = base × length × context × speech × 0.4^Glosses × 0.3^Glossary × listening
 price(note)   = base × signs / 12 × speech × 0.4^Glosses × 0.3^Glossary × listening
-m             = minutes read aloud + 0.07 × quiet minutes, since the last text
+m             = minutes read aloud + 0.07 × quiet minutes, since the last text     from the first Scrape on
+m             = max(0, minutes read aloud since the last text − 20)               in act 1
 listening     = 0.73 ^ (m × max(1, m / 20))
 ```
 
@@ -1064,16 +1086,18 @@ The counts of words and notes in the table are those of a player who completes e
 | 4 hours away | ×0.005 |
 | 8 hours away | ×0.00000002 |
 
-One night opens one text cheaply, not ten: the discount starts again at every purchase.
+One night opens one text cheaply, not ten: the discount starts again at every purchase, and at the first Scrape. The other resets do not touch it.
+
+**In act 1** listening is a safety net. The three profiles never reach it, because the 4 hours between two sessions pay for the next word. It serves whoever plays the first day without a break: without it, a session of 3 hours had 70 minutes of silence before the last word of the act and reached the first Scrape after 2 hours and a half. Now the silence is 31 minutes and the Scrape comes at 1:49.
 
 ### 12.6 What becomes automatic, and offline
 
-- **From the first Scrape** the scriptorium hires Notebooks, Lenses and Copyists. **From the first New Edition** it hires every reader except the three highest owned, and buys their upgrades. Each purchase may cost at most 1% of the Signs held, so it never competes with a text.
+- **From the first Scrape** the scriptorium hires Notebooks, Lenses and Copyists. **From the first New Edition** it hires every reader except the three highest owned, and buys their upgrades. The first three readers are always included. It takes the cheapest purchase first, one unit at a time, and only when it costs at most 1% of the Signs held, so it never competes with a text.
 - It never buys texts or Methods, never moves leaves, never resets. Those are the decisions of the game.
 - **Offline** the calculation is the same as online, and it is exact. Between two purchases output is constant, so the next one comes after:
 
 ```
-time to next = (price / 1% − Signs) / unattended
+time to next = (price / 1% − Signs) / output          output = attended while a line lasts, unattended after
 ```
 
 The game jumps from one purchase to the next until the time is over, with the cap of 24 hours. A test compares this with a loop of one step per second over 2 hours, in act 2 and in act 3: Signs, readers and upgrades are the same.
@@ -1149,7 +1173,7 @@ One rule changed at a time, against the bot's own rule. Hours online for Active,
 | Vellum and Notes, Active | Cheapest 24.8 h, output first 24.5, texts first 24.6, fast starts first 24.6 | 1% |
 | Leaf to scrape, Active | Lowest 24.8 h, highest 24.0, most known words 24.8 | 3% |
 | When to scrape, Active | As soon as allowed 24.8 h, waiting for `M` 2.5 24.8, waiting for `M` 3 25.5 | 3% |
-| Text to read first, Active | Cheapest 24.8 h, dearest affordable 23.9, most output 23.4 | 6% |
+| Text to read first, Active | Cheapest 24.8 h, dearest affordable 23.9, most output 24.5 | 4% |
 | Twin words, Active (W2, ≤ 5%) | Always first 24.8 h, always second 24.0 | 3% |
 | Desk, Active | Newest texts 24.8 h, highest output 23.3, most known words 23.3 | 6% |
 | Hand, Idle | All 27 orders: 20.3 days | 0% |
@@ -1207,19 +1231,34 @@ The highest price of a text is 4.0e49 before discounts. An Optimizer who goes on
 | Third and second New Edition | 3, 5 | See the critical constants |
 | Days to the end | 13 | In 10 cases only the Optimizer, in 5.5–5.6 days instead of 6. In the other 3 Active too |
 | First New Edition | 31 | Idle needs more than 11 days instead of 10. It is one or more checks later |
-| W2, Twin words | 31 | The two ways of reading are 5–10% apart instead of 3% |
-| Scrapes on day 1 | 32 | Almost always 4 instead of 3 for Active |
-| R1, return to the peak | 45 | See below |
+| W2, Twin words | 30 | The two ways of reading are 5–11% apart instead of 3% |
+| Scrapes on day 1 | 34 | Almost always 4 instead of 3 for Active |
+| R1, return to the peak | 50 | See below |
 
-**R1.** 41 of the 54 resets over the limit are New Editions where a night falls before the return is complete. Time online is 32 to 90 minutes, but the rule in 4.1 then counts elapsed time, night included. The other 13 are Scrapes, most of them after very short runs or over the limit by a little. It does not mean that the player crawls back.
+**R1.** 43 of the 60 resets over the limit are New Editions where a night falls before the return is complete. Time online is 32 to 90 minutes, but the rule in 4.1 then counts elapsed time, night included. The other 17 are Scrapes, most of them after very short runs or over the limit by a little. It does not mean that the player crawls back.
 
 **Critical constants.** With these, even one player ends the game out of its window at ±10%: the price growth of readers (`READER_R − 1`, −10%), the price of texts in act 2 (`a − 1` of stage 1, −10%), the exponent of Vellum (+10%). At ±20% the effect reaches Active too. All the others can move by 10% in both directions and the game still ends on time for everybody.
 
 **Without consequences at ±20%.** The price of texts after the third New Edition. The minimum gain of 50 Vellum only moves R1.
 
-In 42 variants out of 132 every check passes. The checks that fail in the others measure comfort (when a Scrape comes, how two choices compare), not walls: no variant within ±20% leaves a player stuck. **After any change to a constant the simulation has to be run again.**
+In 40 variants out of 132 every check passes. The checks that fail in the others measure comfort (when a Scrape comes, how two choices compare), not walls: no variant within ±20% leaves a player stuck. **After any change to a constant the simulation has to be run again.**
 
-### 12.13 What changed from phase 3
+### 12.13 Other hours
+
+The thresholds are written for the hours of section 2. This is the same Active player with other hours, reported and not judged.
+
+| Hours | Days (hours online) | First Scrape, online | Longest silence (S1) | Longest wait (P2) | Slowest return (R1) |
+|---|---|---|---|---|---|
+| As in section 2, 3 h a day | 8.2 (24.8) | 69:40 | 41:40 | 2:00 | 0.16 |
+| One session of 3 h | 10.0 (30.5) | 108:55 | 47:35 | 4:15 | 0.22 |
+| Two sessions of 90 min | 9.0 (27.6) | 90:05 | 46:55 | 1:50 | 0.25 |
+| Six sessions of 30 min | 7.6 (23.5) | 60:05 | 34:30 | 2:05 | 0.32 |
+| 45 min a day, two sessions of 3 h on two days out of seven | 13.0 (26.0) | 45:05 | 45:00 | 7:25 | 0.41 |
+| One session of 1 h | 24.0 (24.0) | 60:05 | 44:40 | 6:00 | 0.19 |
+
+The game takes 23 to 31 hours online whatever the hours. Long sessions are the weak case: the longest silence passes 45 minutes by 2 or 3. R1 breaks once, at a New Edition with a night in the middle.
+
+### 12.14 What changed from phase 3
 
 No threshold changed. Act 1 is the same.
 
@@ -1234,7 +1273,7 @@ No threshold changed. Act 1 is the same.
 | Readers 7 to 10 have slightly different numbers | First check of these readers in play |
 | Act 2 has 9 leaf texts and act 3 has 10 | Act 2 reads under-texts 1–6 and top texts 6–8, act 3 the rest |
 
-### 12.14 What changed from phase 4
+### 12.15 What changed from phase 4
 
 No threshold changed. The first run is the same.
 
@@ -1245,6 +1284,17 @@ No threshold changed. The first run is the same.
 | "Most possible" and "all upgrades" buttons from the first Scrape, used by the bots | Purchases after act 1 went from about 4,200 to 2,100 for Active, from 4,400 to 2,250 for the Optimizer |
 | Small changes to the text ladder and to the Correspondents (output 1.6e7 instead of 1.4e7) | New balance with the new listening. The Optimizer now takes 80% of Active's time instead of 73%, closer to the target of 3.4 |
 | The Optimizer starts the last two New Editions only with 40 minutes ahead | A choice any careful player makes |
+
+### 12.16 What changed in the final review
+
+No threshold changed. The results of the three profiles are the same to the last digit.
+
+| Change | Why |
+|---|---|
+| In act 1 listening starts after 20 minutes read aloud | A first session of 3 hours had 70 minutes of silence (12.5). It also brings the two ways of reading Twin words from 17% to 3% apart at the first Scrape |
+| A leaf can be swapped, not taken away | Emptying a place and filling it again made every move free |
+| `LEAF2_WORDS`, `DESK_WORDS`, `METHOD_COST` and `LEAVES_EDITION` are in the table of constants | They were numbers inside the formulas |
+| Headwords and labels in both languages (13.6) | Italian names were missing for words, families and Hands |
 
 ## 13. The text of the book
 
@@ -1333,21 +1383,194 @@ L2, checked by a test: what can be read is always one sign less than what the pe
 | Spare sign | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
 | **Counted by the pen** | 45 | 61 | 71 | 79 | 57 | 71 | 53 | 46 | 53 | 44 | 43 | 67 |
 
-## 14. Sources
+### 13.6 Names in the two languages
+
+Readers are in 11.3, permanent upgrades in 12.2 and 12.3.
+
+| Kind | English: Italian |
+|---|---|
+| Terms and actions | Signs: Segni; Vellum: Pergamena; Notes: Appunti; Lexicon: Lessico; Book: Libro; Desk: Leggio; Top text: Testo di sopra; Under-text: Testo di sotto; Margin note: Nota a margine; Twin word: Parola doppia; Reading aloud: Lettura ad alta voce; Listening: Ascolto; Method: Metodo; Scrape: Raschia; New Edition: Nuova edizione; The last sentence: L’ultima frase; Write it down: Trascrivila; Erase it: Cancellala |
+| Families | Water and bread: Acqua e pane; People: Persone; Work and trade: Lavoro e commercio; Speech: Parola; Endings: Fine |
+| Hands | The Keeper: Il Custode; The Merchant: Chi vendeva stoffe; The Teacher: La Maestra; The Surveyor: Chi misurò il muro; The Doubter: Chi dubitava; The Saver: Chi conservava; The Choir: Il Coro |
+
+In Italian the Hands who never say who they are get a name without a gender. The headwords of the Lexicon, one reading and then the other for Twin words:
+
+| English | Italian | English | Italian | English | Italian |
+|---|---|---|---|---|---|
+| river | fiume | valley | valle | come | venire |
+| empty | vuoto | year | anno | keep / close | custodire / chiudere |
+| give | dare | bread | pane | choose | scegliere |
+| child | figlio | name | nome | guest / enemy | ospite / nemico |
+| dawn | alba | leave | lasciare | summer / drought | estate / siccità |
+| gift / debt | dono / debito | remember | ricordare | all | tutti |
+| mother | madre | sister / neighbour | sorella / vicina | night | notte |
+| door | porta | open | aprire | sing | cantare |
+| rest / silence | riposo / silenzio | star | stella | stay | restare |
+| return | rendere | full | pieno | house | casa |
+| below | sotto | they | loro | show | mostrare |
+| ask | chiedere | build | costruire | wall | muro |
+| water | acqua | seed | seme | eye | occhio |
+| teach / warn | istruire / avvertire | word | parola | count | contare |
+| fire | fuoco | one | uno | call | chiamare |
+| other | altro | answer | rispondere | descend | scendere |
+| again | di nuovo | break | rompere | swear | giurare |
+| last | ultimo | sign | segno | leaf | foglia |
+| first | primo | stop | smettere | tongue | lingua |
+| end | finire | say | dire | read | leggere |
+| forgive / forget | perdonare / dimenticare |  |  |  |  |
+
+## 14. States and actions to implement
+
+`core.mjs` already holds the rules below. The page draws the state, calls the actions and keeps the time. Only two rules are left to it: when the ×10, most and all-upgrades buttons appear, and the final choice.
+
+### 14.1 State
+
+| Field | Meaning | Start | Goes back to the start at |
+|---|---|---|---|
+| `signs`, `earned` | Signs held, Signs earned in this run | 0 | Scrape, New Edition |
+| `readers`, `ups` | Units of each reader. Upgrades and Methods bought | None | Scrape, New Edition. Then Quires give their units |
+| `fresh` | Texts read since the last reset | 0 | Scrape, New Edition |
+| `line`, `recent` | Line being read (leaf, line, end). The last two lines read | None | Scrape, New Edition |
+| `freeDesk` | The Desk can be arranged for free | No | Yes at every reset, no when the player hires a reader |
+| `pulp` | Signs of the edition, weighted by the Endings words (`S` in 12.2) | 0 | New Edition |
+| `vellum`, `vellumTotal`, `shop` | Vellum held, Vellum earned in the edition, levels bought | 0 | New Edition |
+| `heard` | Seconds of listening | 0 | Every text, first Scrape |
+| `hand` | Hand followed in this edition | None | Chosen at every New Edition |
+| `t`, `total` | Seconds since the beginning, absences included. Signs earned in the whole game | 0 | Never |
+| `traced`, `trace` | Signs traced by hand, tracing upgrade bought | 0, no | Never |
+| `words`, `order` | Words known with the reading chosen, and the order in which they were deciphered | "River" | Never |
+| `settled`, `notes` | Twin words settled, margin notes read | None | Never |
+| `leaves`, `scraped` | Highest top text available, leaves scraped | 1, none | Never |
+| `desk` | Texts open: 1–12 are top texts, 13–24 the under-texts of the same leaves | Leaf 1 | Never. A Scrape turns its leaf over |
+| `scrapes`, `editions`, `hands` | Counters, Hands followed so far | 0, none | Never |
+| `note`, `noteTotal`, `study` | Notes held, Notes ever earned, levels bought | 0 | Never |
+| `done` | The last word has been read | No | Never |
+
+The page adds five fields of its own: the ending chosen (`write` or `erase`), the endings seen, the language, whether ×10 is unlocked, and the time of the last save. Everything else is derived.
+
+### 14.2 Actions
+
+| Action | Function | Allowed when |
+|---|---|---|
+| Trace signs | `advance(s, dt, traces per second)` | Always, up to 8 per second. Holding gives 4 |
+| Hire 1, 10 or the most readers | `buyReader` | The reader is unlocked (11.3) and there are enough Signs. 10 and the most from the first Collator on |
+| Buy one upgrade, one Method, all of them | `buyUpgrade`, `buyAllUpgrades` | It has appeared and there are enough Signs. All of them from the first Scrape on |
+| Decipher a word | `buyWord(s, word, reading)` | The word is a candidate (5.3) and there are enough Signs. A Twin word asks for a reading first |
+| Read a margin note | `buyNote` | Its leaf is scraped, the under-text is legible, the notes before it on the same leaf are read |
+| Read a line aloud | `startLine` | No line is being read, the line is legible, its leaf is open, it is not resting (5.6) |
+| Arrange the Desk | `setDesk` | From the 11th word on. One side for each leaf, no place emptied, and enough Signs for the swaps |
+| Scrape | `scrape(s, leaf)` | 12.2. The leaf is chosen in the same step |
+| New Edition | `newEdition(s, hand)` | 12.1. The Hand is chosen in the same step |
+| Buy with Vellum, with Notes | `buyShop`, `buyStudy` | At any time, up to the highest level |
+| Read the last word | `buyWord(s, 'forgive', reading)` | 12.7 |
+| Write it down, erase it | Page only | The last word has been read |
+
+Scrape, New Edition and the final choice ask for a confirmation that shows what is lost, what stays and the new multiplier. Every other action is immediate. An action that is not allowed changes nothing.
+
+### 14.3 When each text of the story appears
+
+| Text | When | What it must say |
+|---|---|---|
+| Beat 1 | The game starts | A book nobody can read, and one word already glossed in the margin by someone |
+| Beat 2 | The second word is deciphered | The pen has finished counting, and the count is higher than what can be read |
+| Beat 3 | The first Copyist is hired | Someone has joined the player. The work is no longer solitary |
+| Beat 4 | Leaf 5 is legible, before the first Scrape | The five leaves are read and still do not add up. There are grooves under the ink |
+| Beat 5 | The first Scrape | The page opens on another text in the same hand, and it begins with the same words |
+| Beat 6 | The first New Edition | All seven Hands stopped at the same point. The player starts again with the method of one of them |
+| Lexicon entry | Its word is deciphered | What the word means, and one detail of how the player got there. For a Twin word it carries the reading chosen |
+| Settlement line | The under-text that settles the word becomes legible (5.5) | The reading held, or the other one was right and the player's own is now in the margin |
+| Margin note, ending | 5.3, 12.7 | Their text is in 13.3 and 13.4 |
+
+### 14.4 Time and saving
+
+1. **While open:** steps of 0.25 s with `advance`.
+2. **On loading, or when the page is shown again:** find the seconds since the page was last saved or visible, then call `offline`. If the clock has gone back, the absence counts as 0. A hidden page does not play.
+3. **After an absence of a minute or more:** a card lists the Signs earned and the readers hired by the scriptorium. It does not cover the leaves.
+4. **Saving:** JSON in `localStorage` with a format version, every 10 s, after every reset and when the page is hidden. The settings have export and import as text, and a full reset with a confirmation. Sets and maps of the state have to be written as lists.
+
+The minute and the 10 s belong to the page. They do not touch the balance.
+
+## 15. Sources
+
+"This session" is the one that wrote this document, over the six phases. Nothing here is quoted from memory.
 
 | Source | Status | Used for |
 |---|---|---|
 | Pecorella, [The Math of Idle Games, Part I](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i) | Read in this session | Geometric cost, closed form for bulk buying, multipliers at thresholds, the problem of the newest generator that dominates (11.3) |
-| Pecorella, [Part II](https://www.gamedeveloper.com/game-platforms/the-math-of-idle-games-part-ii) | Read in this session | Generators that produce generators. Considered, not adopted so far |
+| Pecorella, [Part II](https://www.gamedeveloper.com/game-platforms/the-math-of-idle-games-part-ii) | Read in this session | Generators that produce generators. Considered, not adopted |
 | Pecorella, [Part III](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-iii) | Read in this session | Fractional-power prestige formulas, lifetime against per-run currency (12.2) |
 | Kittens Game, [buildings.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/buildings.js) | Read in this session | Order of magnitude for `r`: 29 of the 44 `priceRatio` values are 1.15, and the others go from 1.10 to 2.5 (11.3) |
 | Inkle on [the language of Heaven's Vault](https://www.gamedeveloper.com/design/how-inkle-developed-its-own-ancient-language-for-i-heaven-s-vault-i-) | Read in this session | Precedent for Twin words: a translation can be wrong, there is no fail state, and it feeds the story |
 
-## 15. Open points for the next phase
+## 16. Review against the criteria
 
-- **Choices with little weight.** See the end of 12.9.
+| Criterion of the brief | Result | Evidence |
+|---|---|---|
+| Active finishes in 7–14 days | Met, near the lower limit | 8.2 days. Optimizer 6.6 (6–12), Idle 20.3 (14–28) |
+| Next purchase within 30 s in the first 10 minutes | Met | Longest waits 25, 22 and 27 s |
+| Never more than 10 minutes online without a purchase | Met | Longest waits 2:00 and 5:02 |
+| Idle finds a meaningful decision at every check | Met | 60 of 60 |
+| No empty clicks | Met | 7.0, 9.5 and 7.6 purchases per minute in the first 10 minutes. The Optimizer is near the limit of 10 |
+| Back to the peak within 1/3 of the time | Met | Slowest return 0.16 for Active, 0.32 for the Optimizer. Idle 0.33, reported |
+| Attended output 1.5–3 times unattended | Met | 2.07–2.31 for Active, 2.39–2.67 for the Optimizer |
+| The story keeps moving | Met | Longest time online without a text 41:40 and 37:20. 97% of idle checks find one |
+| Alternatives within 15% | Met | Largest gap 6% for Active, 10% for Idle |
+| Concrete values everywhere | Met | One table of constants (11.1), states and actions in section 14 |
+| Robustness at ±20% | Met by documenting it | 40 variants of 132 pass every check. The critical constants and their range are in 12.12 |
+| Two languages | Met for the book | All 24 leaf texts pass L1 and L2. The texts still to write are in 17.4 |
+
+**What the review found.** Two rules let the player down and were corrected: the silence of a long first session, and the free moves of the Desk (12.16). Some rules were in the code and not in this document: the four cases of a Scrape, when the Desk stops being free, what the Work words do not discount, the order of the notes. They are now written. Six story beats had no trigger, and now have one (14.3). A test compares this document with the code, so a number can no longer change in one place only.
+
+## 17. Limits and playtest hypotheses
+
+The simulation checks the mathematics. It cannot say whether deciphering is a pleasure, whether anyone wants to know what is underneath, or whether a choice feels like one.
+
+### 17.1 What the simulation does not cover
+
+- **Choices weigh little on the duration.** The gaps in 12.9 are small because listening absorbs part of every advantage. For Idle the order of the Hands changes nothing in the date of the end. The choices change what the player reads and builds.
+- **Bots are not people.** They read nothing, never forget to read aloud and never leave for a week. Only Active was tested with other hours (12.13).
+- **The constants were searched for.** Many sets were tried against the thresholds, so passing them is weaker evidence than it looks. The sensitivity analysis moves one constant at a time, never two.
+- **The opening is fragile.** Its windows hold with the current constants and little else (11.9). A real player who taps more slowly than 4 signs per second will miss some of them.
 - **Long stretches of small purchases.** The longest time between two purchases that raise output by 1% or more is 40 minutes for Active and 25 for the Optimizer, late in an edition. Something is bought every minute or two, but it changes little.
-- **The opening is fragile.** Its windows hold with the current constants and little else (11.9).
 - **Very short runs.** Two of the Optimizer's Scrapes come 2 and 5 minutes after the reset before. They respect the rules, but may feel hurried.
-- **Texts still to write:** 60 Lexicon entries, 14 settlement lines and 6 act beats. They can be written during development within the limits in 1.7: they do not touch the numbers.
-- **Checks no simulation can make:** the name Nevori read by native speakers, the texts read by someone who does not know the story, the published games in 10.2 tried by hand.
+- **No screen exists yet.** Reading on a phone was measured with one font on one width (6.3), not tried by hand.
+
+### 17.2 Where the constants leave the usual ranges
+
+"Usual" refers only to the sources in section 15.
+
+| Constant | Here | In the sources | Risk |
+|---|---|---|---|
+| Price growth of readers | 1.16 | 1.07 for the first business of AdVenture Capitalist, 1.15 for most buildings of Kittens Game | Little: just above the range. Critical in the simulation |
+| Price growth of texts | From ×1.8 to about ×8 per word in act 1, up to ×33 after a New Edition | Not found | Numbers look absurd next to an upgrade that doubles a reader. The game should show the time left, not only the price |
+| Listening | The price falls by itself, 86 billion times in 40 minutes of reading | Not found | Players may stop trusting prices, or wait on purpose |
+| Exponent of Vellum | 0.1792 | 0.14 in Egg, Inc., 1/3 in Cookie Clicker, 1/2 in AdVenture Capitalist and Realm Grinder | Inside the range, but critical: ±10% moves the end of the game |
+| Base of Vellum and `K` of Notes | A new value in every edition | One formula for the whole game | The same Signs give less Vellum after a New Edition. The game must show the gain before the reset and never the formula |
+| Active / idle ratio | 2.25 to 2.75 while reading, 2.2 on average | Not found: chosen inside the 1.5–3 of the brief | Being present may feel like a duty |
+| Offline production | 100% for 24 hours | Not found | Little reason to stay, apart from reading aloud |
+
+### 17.3 Hypotheses to test with real players
+
+First the ten minutes that decide whether people stay, then the story, then the long game. Five to eight people are enough for H1 to H4, about ten who play for two weeks for the others.
+
+| # | Hypothesis | How to test it | It is wrong if | Then change |
+|---|---|---|---|---|
+| H1 | The first 10 minutes work without instructions | Watch, without helping | Anyone waits more than 30 s without knowing what to do, or never reads a line aloud | The tutorial of leaf 1, the first beats |
+| H2 | Players notice by themselves that the count does not add up | Ask what they want to find out, before the first Scrape | Fewer than half mention the count or what is under the text | Beats 2 and 4, how large the two numbers are |
+| H3 | A word that lights up on many leaves is the best moment of the game | Ask which moment they remember | They name buying readers, or nothing | The animation, the line "5 places on 3 leaves", fewer purchases near a word |
+| H4 | The first Scrape is a discovery and not a loss | Ask right after it | More than a quarter call it a punishment | The confirmation, beat 5 |
+| H5 | A wrong reading of a Twin word is a pleasure and not a mistake | Ask after the first settlement | People feel punished, or look up the answers | The settlement line. Show that the bonus has grown |
+| H6 | The choices count even if they do not change the duration | Ask people to explain their Desk and their Hand | Nobody can, or more than 70% keep the same kind of Desk | First the texts of the rules, then lower `soft` or weaken listening. Both need a new simulation |
+| H7 | Reading aloud is pleasant and makes people look at the text again | Measure the share of time with a line active, ask what the last line said | Less than 50% of the time online, or nobody remembers | `LINE_SECONDS`, the size of the lines on a phone |
+| H8 | People understand that listening lowers prices | Ask why the price has fallen | Fewer than half know | The label next to the price. Then a longer `HEARD_TURN` |
+| H9 | Late in an edition people feel free to look away | Watch for sessions left with nothing to do | People leave for good within a day of a New Edition | Automatic hiring of more readers (`AUTO_KEEP` 2), a stronger Method |
+| H10 | The text is readable on a phone, in both languages | Two people for each language, on their own phone | Lines wrap, or people skip the leaves | Size of the type, line breaks in `texts.mjs` |
+| H11 | The final choice is a real one | Ask which ending they chose and why | One of the two takes more than 80% | Beat 6, the notes of leaves 7–12, the endings |
+
+### 17.4 Still to do before release
+
+None of these touches the numbers.
+
+- **Texts to write:** 60 Lexicon entries, 14 settlement lines and 6 act beats, within the limits of 1.7 and with the content of 14.3. Then the short descriptions of the readers and of the 7 Hands.
+- **Checks by people:** the name Nevori read by native speakers of the languages closest to it (6.2), the Italian and the English read by someone who does not know the story, the published games of 10.2 tried by hand.
+- **If a constant changes,** run `run.mjs` and both tests again before anything else.
