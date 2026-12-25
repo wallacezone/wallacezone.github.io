@@ -8,9 +8,10 @@ export function simulate(name, opt = {}) {
   const log = [], ev = {}, series = [], ratio = [], checks = [], resets = [], reads = [];
   let online = 0, lineReady = 0, last = null, share = 0, free = -1;
   let run = { t: 0, online: 0, peak: 0 }, edition = { t: 0, online: 0, peak: 0 }, runStart = 0, track = { best: 0 }, session = 0;
+  const events = []; // what happened since the last row of the series
   const pending = []; // resets waiting for the return to the peak
   const mark = k => { if (!ev[k]) ev[k] = { online, t: s.t }; };
-  const text = k => reads.push({ online, t: s.t, id: k });
+  const text = k => { reads.push({ online, t: s.t, id: k }); events.push(k); };
   const peak = () => {
     const u = E.unattended(s);
     run.peak = Math.max(run.peak, u); edition.peak = Math.max(edition.peak, u);
@@ -18,7 +19,7 @@ export function simulate(name, opt = {}) {
   };
   const line = () => {
     if (idle && session > 1 && free === session) return; // one line per check
-    const l = E.readableLines(s).length && p.line(s);
+    const l = !(p.mute && s.scrapes) && E.readableLines(s).length && p.line(s); // mute: never reads aloud after act 1
     if (!l) return;
     E.startLine(s, l.leaf, l.i); if (idle) free = session;
     lineReady = s.line.end + C.LINE_SECONDS[E.act(s)] * (1 - p.uptime) / p.uptime;
@@ -45,7 +46,7 @@ export function simulate(name, opt = {}) {
           resets.push(r); pending.push(r);
           if (kind === 'edition') edition = { t: s.t, online, peak: 0 };
           run = { t: s.t, online, peak: 0 }; runStart = s.t; track = { best: 0 }; lineReady = s.t;
-          mark(`${kind} ${r.n}`); last = s.t; check.first ??= s.t - a; check.reset++; check.choices++;
+          mark(`${kind} ${r.n}`); events.push(`${kind} ${r.n}${leaf ? ` leaf ${leaf}` : kind === 'edition' ? ` hand ${s.hand}` : ''}`); last = s.t; check.first ??= s.t - a; check.reset++; check.choices++;
           if (r.n === 1) text(`beat ${kind}`);
           spend(s, p.spend);
         }
@@ -62,6 +63,7 @@ export function simulate(name, opt = {}) {
         const leaves = s.leaves, had = x.kind === 'reader' ? s.readers[x.id] : 1, legible = E.LEAF.map(l => E.isLegible(s, l.id));
         const before = E.unattended(s);
         if (!apply(s, x, reading)) throw new Error(`purchase refused: ${x.kind} ${x.id}`);
+        if (x.kind === 'upgrade' && s.scrapes) E.buyAllUpgrades(s); // same button
         log.push({ online, t: s.t, kind: x.kind, id: x.kind === 'reader' ? READERS[x.id].id : x.id, n: x.n ?? 1, cost: x.cost, big: x.kind === 'word' || x.kind === 'note' || E.unattended(s) >= 1.01 * before, gap: last === null ? s.t - a : s.t - last,
           prestige: s.scrapes > 0 && (E.canScrape(s) || E.editionReady(s)) });
         last = s.t; check.buys++; check.first ??= s.t - a;
@@ -83,7 +85,7 @@ export function simulate(name, opt = {}) {
         }
         if (E.editionReady(s)) mark(`edition ${s.editions + 1} available`);
       }
-      if (E.deskUnlocked(s) && (!s.scrapes || s.freeDesk || k % Math.ceil(30 / p.look) === 0)) { const d = p.desk(s); if (d) E.setDesk(s, d); }
+      if (E.deskUnlocked(s) && !(p.still && s.scrapes && s.desk.length === E.slots(s)) && (!s.scrapes || s.freeDesk || k % Math.ceil(30 / p.look) === 0)) { const d = p.desk(s, p); if (d) E.setDesk(s, d); }
       if (!s.line && s.t >= lineReady - 1e-9) line();
       // advance to the next look, stopping where a new line can start
       let left = Math.min(p.look, b - s.t);
@@ -96,7 +98,7 @@ export function simulate(name, opt = {}) {
         if (!s.line && s.t >= lineReady - 1e-9) line();
       }
       peak();
-      if (k % Math.round((p.stop === 'end' ? 60 : 10) / p.look) === 0) series.push([s.t, online, s.signs, E.unattended(s), s.order.length, ...s.readers]);
+      if (k % Math.round((p.stop === 'end' ? 60 : 10) / p.look) === 0) { series.push([s.t, online, s.signs, E.unattended(s), s.order.length, ...s.readers, s.vellumTotal, s.noteTotal, s.notes.size, last === null ? s.t - a : s.t - last, events.join(' + ')]); events.length = 0; }
     }
     if (una) ratio.push(att / una);
     check.after = E.unattended(s);

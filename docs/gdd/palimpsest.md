@@ -1,17 +1,17 @@
 # Palimpsest: Game Design Document
 
-Working title. Status: **Phase 4 of 6, progression and prestige (awaiting approval)**.
+Working title. Status: **Phase 5 of 6, full simulation (awaiting approval)**.
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Concept | Approved |
 | 2 | Pacing curve, thresholds, story, core loop | Approved |
 | 3 | Economy: formulas, constants, tick, offline | Approved |
-| 4 | Progression, prestige, gimmick numbers, all leaf texts, ending | Awaiting approval |
-| 5 | Full simulation, strategies, sensitivity | Not started |
+| 4 | Progression, prestige, gimmick numbers, all leaf texts, ending | Approved |
+| 5 | Full simulation, strategies, sensitivity | Awaiting approval |
 | 6 | Final review, limits and playtest hypotheses | Not started |
 
-Times and thresholds in sections 3 and 4 are **design targets**, set before the formulas and approved in phase 2. They change only with the owner's consent. Section 11 holds the economy, section 12 the prestige layers and the results on the whole game, section 13 the complete text of the book. What changed from one phase to the next is listed in 11.10 and 12.12.
+Times and thresholds in sections 3 and 4 are **design targets**, set before the formulas and approved in phase 2. They change only with the owner's consent. Section 11 holds the economy, section 12 the prestige layers and the results on the whole game, section 13 the complete text of the book. What changed from one phase to the next is listed in 11.10, 12.13 and 12.14.
 
 ## 1. Concept
 
@@ -144,8 +144,8 @@ Holding the button traces 4 signs per second, so fast clicking is never needed. 
 
 ### 2.1 Purchase rules
 
-- **Active.** Order of preference: a word it can afford, then an upgrade, then the most expensive reader it can afford. It saves only when the next new reader, upgrade or word is less than 45 s away at the current rate (10 s in the first 10 minutes). Once ×10 is unlocked, it buys ten at a time any reader it owns at least 10 of, and goes back to single units after 60 s without a purchase. A margin note counts as a word.
-- **Optimizer.** Always goes for the lowest payback (cost / increase in current output) among everything visible, and waits for it if needed. A word needed to finish an act, or one that does not raise output, is bought when it costs less than 10 minutes of current production or less than half of the Signs held. After minute 10 it saves for the next word when that is less than 120 s away. From act 2 on, after 60 s without a purchase it stops waiting for the best payback and buys a reader that costs up to 10% of its Signs, after 5 minutes any reader it can afford.
+- **Active.** Order of preference: a word it can afford, then an upgrade, then the most expensive reader it can afford. It saves only when the next new reader, upgrade or word is less than 45 s away at the current rate (10 s in the first 10 minutes). Once ×10 is unlocked, it buys ten at a time any reader it owns at least 10 of, and goes back to single units after 60 s without a purchase. A margin note counts as a word. From act 2 on it buys as many units as it can when that is at least 20, and uses the button that buys every upgrade it can afford.
+- **Optimizer.** Always goes for the lowest payback (cost / increase in current output) among everything visible, and waits for it if needed. A word needed to finish an act, or one that does not raise output, is bought when it costs less than 10 minutes of current production or less than half of the Signs held. After minute 10 it saves for the next word when that is less than 120 s away. From act 2 on, after 60 s without a purchase it stops waiting for the best payback and buys a reader that costs up to 10% of its Signs, after 5 minutes any reader it can afford. From act 2 on it buys packs of 10 or more, never worth more than a minute of output or 1% of its Signs.
 - **Idle.** Plays the first 10 minutes like Active. In a check it has the same preferences but never saves, and buys the largest quantity it can once bulk buying is unlocked. It stops when the check ends or when nothing is affordable.
 
 After minute 10, Active and Optimizer ignore readers that raise output by less than 1%: a player does not feel them. From act 2 on they still buy one when it costs less than 1% of the Signs they hold.
@@ -155,7 +155,7 @@ After minute 10, Active and Optimizer ignore readers that raise output by less t
 `M` is the permanent multiplier after the reset divided by the one before it. Each layer has its own `M`. The first reset of a layer happens as soon as it is unlocked, if the session has enough time left.
 
 - **Active.** Resets when the game allows it (12.2), there has been no purchase for 60 s, and at least 20 min of the session are left.
-- **Optimizer.** Resets when `log(M) / elapsed run time` starts to fall, with at least 20 min of the session left.
+- **Optimizer.** Resets when `log(M) / elapsed run time` starts to fall, with at least 20 min of the session left. For the second and third New Edition it waits for 40 min, to start with a whole session ahead.
 - **Idle.** Resets at the start of a check as soon as it can, and spends the rest of the check rebuilding.
 - **All three.** When no leaf is left to uncover, they scrape only for `M ≥ 3`. While a New Edition is within reach but gives less than ×1.5, they go on scraping.
 
@@ -164,7 +164,7 @@ After minute 10, Active and Optimizer ignore readers that raise output by less t
 | Hand to follow | The first offered | The second | The third |
 | Vellum and Notes | The cheapest level | The cheapest level | The cheapest level |
 
-Section 12.9 replaces these rules one at a time to compare the alternatives.
+Section 12.9 replaces these rules, and those in 2.3, one at a time to compare the alternatives.
 
 ### 2.3 Lexicon and Desk rules
 
@@ -241,7 +241,7 @@ Days elapsed from the start. The window in brackets is pass/fail.
 - **Optimizer:** about 17% faster than Active. A larger gap would mean that playing by instinct is punished.
 - **Idle:** 20 days are 60 checks and a little over 2 hours of play in total, with almost 2 new texts per check. Below 14 days, playing actively would not matter. Above 28 days, some checks would find nothing to read.
 
-**Scrapes.** Every leaf must be scraped once, so no player finishes with fewer than 12 Scrapes. The target for Active was 14: 7 before the first New Edition, then 4 and 3. In the simulation it is 17: 7, 3, 4 and 3 after the third. Each one must be worth it on its own (`M ≥ 1.5`), so that the 12 never feel like a toll. The lowest `M` measured is 2.0.
+**Scrapes.** Every leaf must be scraped once, so no player finishes with fewer than 12 Scrapes. The target for Active was 14: 7 before the first New Edition, then 4 and 3. In the simulation it is 16: 6, 4, 3 and 3 after the third. Each one must be worth it on its own (`M ≥ 1.5`), so that the 12 never feel like a toll. The lowest `M` measured is 1.74.
 
 ## 4. Pass/fail thresholds
 
@@ -340,7 +340,7 @@ Every word appears on at least 2 texts of the book. Words cost more as the game 
 
 **From act 2 on, two rules tie reading and output together:**
 - Every text read, word or margin note, raises all output by 10% for good, wherever it is. So a text is always a purchase the player feels.
-- **Listening.** Every minute read aloud since the last text lowers the price of the next one by 27%. Quiet minutes, online or away, count 7.7% as much. The discount starts again with every text. So reading aloud does not only produce: it makes the next word readable, and no player can stay stuck in front of a price (12.5).
+- **Listening.** Every minute read aloud since the last text lowers the price of the next one by 27%, and after 20 minutes faster and faster. Quiet minutes, online or away, count 7% as much. The discount starts again with every text. So reading aloud does not only produce: it makes the next word readable, and no player can stay stuck in front of a price (12.5).
 
 ### 5.4 The Desk
 
@@ -406,7 +406,7 @@ The player taps a fully legible line on an open leaf and the scriptorium follows
 | 50% (distracted) | 1.63–1.88 |
 | 40% | 1.5–1.7 |
 
-**Why about 2.2 for Active.** It sits in the middle of the 1.5–3 band, and the band holds even for a player who misses half of the lines. In the simulated first run the average is 2.25, on the whole game 2.18. At 2.2, 3 hours online add 3.6 hours of production to a 24-hour day (+15%). The main advantage of active play is buying, choosing and scraping more often.
+**Why about 2.2 for Active.** It sits in the middle of the 1.5–3 band, and the band holds even for a player who misses half of the lines. In the simulated first run the average is 2.25, on the whole game 2.17. At 2.2, 3 hours online add 3.6 hours of production to a 24-hour day (+15%). The main advantage of active play is buying, choosing and scraping more often.
 
 Reading aloud is never automated. It also makes the player look at the text again just after it has changed.
 
@@ -501,8 +501,8 @@ Two layers and a final act. A third layer would add another set of permanent upg
 | Gives | Vellum | Notes | One of 4 endings |
 | New beyond speed | One under-text of the player's choice, a different Desk, automatic hiring | A larger Desk, leaves can be turned back, a Hand to follow, a new reader | The last Twin word and the final choice |
 | Choice inside the layer | Which leaf to scrape, and what to buy with Vellum | Which Hand to follow for the whole edition, out of 3 offered, and what to buy with Notes | Write or erase |
-| First time, Active | Day 1, after 70 minutes online | Day 3.4 | Day 9 |
-| Times, Active | 17 | 3 | 1 |
+| First time, Active | Day 1, after 70 minutes online | Day 3.4 | Day 8.2 |
+| Times, Active | 16 | 3 | 1 |
 
 - A leaf can be scraped only when its top text is fully legible. The first Scrape always takes leaf 1. From the second on, the player chooses among the legible leaves.
 - Leaves 7–12 belong to a second gathering, bound separately. They can be scraped only after the first New Edition: up to leaf 8, then 11, then 12. So act 2 always uncovers leaves 1–6, in the order the player prefers.
@@ -564,8 +564,17 @@ Everything here is in code, in one place: `sim/palimpsest/data.mjs` holds the co
 
 | Command | Result |
 |---|---|
-| `node sim/palimpsest/run.mjs` | Simulates the first run and the whole game for the 3 profiles, checks the thresholds, compares the main choices, runs the sensitivity analysis of the first run. Writes `first-run.md`, `game.md` and the CSV files in `sim/palimpsest/out/`. It takes about 30 s |
-| `node --test sim/palimpsest/core.test.mjs` | 16 tests on formulas, offline, prestige and texts |
+| `node sim/palimpsest/run.mjs` | Simulates the first run and the whole game for the 3 profiles, checks the thresholds, compares 80 alternatives of the main choices, moves every important constant by up to ±20%. Writes 3 reports, 3 charts and the CSV files in `sim/palimpsest/out/`. It takes about 2 minutes and a half on 4 cores |
+| `node sim/palimpsest/run.mjs --fast` | The same without the sensitivity analysis: about 15 s |
+| `node --test sim/palimpsest/core.test.mjs` | 18 tests on formulas, offline, prestige and texts |
+
+| File in `sim/palimpsest/out/` | Content |
+|---|---|
+| `first-run.md`, `game.md`, `sensitivity.md` | Results and pass/fail checks |
+| `*-series.csv` | One row per minute (every 10 s in the first run): time, Signs, output, words, readers, Vellum, Notes, time since the last purchase, events |
+| `*-purchases.csv` | Every purchase, with the seconds online since the one before (`gap`) |
+| `*-resets.csv` | Every Scrape and New Edition |
+| `chart-*.svg` | Output, texts read, longest waits |
 
 The texts are in `sim/palimpsest/texts.mjs`.
 
@@ -595,16 +604,17 @@ The texts are in `sim/palimpsest/texts.mjs`.
 | `MOVE_SECONDS` | 300 s | Price of moving a leaf, in unattended output |
 | Bonus of a word, by family | ×1.10 output of all readers, ×1.35 one reader, ×0.94 price of readers, ×0.90 price of texts, ×1.10 Vellum | In the order of 5.4 |
 | Full weight of a family (`soft`) | 14, 3, 8, 8, 12 | Same order. Above it, the weight grows by a logarithm (11.5) |
-| `WORD_STAGES` | 36 texts: 9.38, 0.936<br>11 texts: 33, 0.795<br>11 texts: 23, 0.768<br>7 texts: 2.23, 1 | Price of texts from the 17th on: first growth `a`, change of the growth `b` (12.5) |
+| `WORD_STAGES` | 36 texts: 9.68, 0.936<br>11 texts: 33, 0.795<br>11 texts: 21.3, 0.762<br>7 texts: 2.23, 1 | Price of texts from the 17th on: first growth `a`, change of the growth `b` (12.5) |
 | `NOTE_SIGNS` | 12 | Signs of a margin note with a length factor of 1 |
 | `TEXT_BONUS` | 1.10 | Output, for every text read from the 17th on |
-| `HEARD`, `HEARD_QUIET` | 0.73 per minute, 0.077 | Listening: price of the next text, weight of quiet time |
+| `HEARD`, `HEARD_TURN`, `HEARD_QUIET` | 0.73 per minute, 20 minutes, 0.07 | Listening: price of the next text, when the discount speeds up, weight of quiet time (12.5) |
 | `AUTO_SHARE` | 1% | Largest part of the Signs held that an automatic purchase may cost |
 | `AUTO_ACT2`, `AUTO_KEEP` | 3, 3 | Readers hired automatically in act 2, highest readers left to the player in act 3 |
 | `VELLUM_K`, `VELLUM_EXP` | 20, 0.1792 | Vellum formula (12.2) |
 | `VELLUM_BASE` | 1e11, 1e18, 1e24, 6e29 | Signs that give 20 Vellum, after 0, 1, 2, 3 New Editions |
 | `VELLUM_BONUS` | 0.10 | Output for every Vellum earned in the edition |
 | `SCRAPE_MIN`, `SCRAPE_SHEETS`, `SCRAPE_TEXTS` | ×2, 50, 1 | What a Scrape needs from the second on (12.2) |
+| `SCRAPE_BARE` | ×1.5 | The same, when nothing is left to read and a leaf can be uncovered |
 | `LEAF_BONUS` | 1.25 | Output for every leaf scraped |
 | `NOTE_K` | 25, 280, 3300 | Notes of the 1st, 2nd, 3rd New Edition for 1,000 Vellum |
 | `NOTE_BASE`, `NOTE_EXP`, `NOTE_BONUS` | 1,000, 0.5, 1 | Notes formula (12.3), output for every Note ever earned |
@@ -656,13 +666,13 @@ work                   = 0.94 ^ soft(sum of the weights of the Work words on the
 | 5 | Concordance | Concordanza | 1.1e6 | 1,500 | 733 s | 11 words deciphered |
 | 6 | Rubricator | Rubricatore | 2.4e7 | 31,000 | 774 s | 15 words deciphered |
 | 7 | Raking Lamp | Luce radente | 7e8 | 630,000 | 1,111 s | 1 Scrape |
-| 8 | Correspondents | Corrispondenti | 1.4e10 | 1.4e7 | 1,000 s | 1 Scrape |
+| 8 | Correspondents | Corrispondenti | 1.4e10 | 1.6e7 | 875 s | 1 Scrape |
 | 9 | School | Scuola | 3.3e11 | 3.5e8 | 943 s | 1 New Edition |
 | 10 | Press | Stamperia | 1e13 | 7.6e9 | 1,316 s | 2 New Editions |
 
 **Why r = 1.16.** The sources give the range: 1.07 for the first business of AdVenture Capitalist, 1.15 for most buildings of Kittens Game. At 1.16, twenty units multiply the price by 19 while a milestone and an upgrade multiply output by 4. So one reader alone always slows down, and a new one, a word or a Method has to restart it. A lower value asked for too many purchases per minute in the opening (limit P3).
 
-**Buying ×10** unlocks with the first Collator. Buying the most possible unlocks at the same time.
+**Buying ×10** unlocks with the first Collator. Buying the most possible unlocks at the same time. From the first Scrape there is also a button that buys every upgrade the player can afford, the cheapest first. Without these two buttons, the bots made twice as many purchases after act 1, one every 2–5 s.
 
 **The next reader** is always visible as an outline. If it needs words, a Scrape or a New Edition, the outline says so.
 
@@ -870,7 +880,7 @@ All 66 checks still pass with the final constants. Full report in `sim/palimpses
 
 **Points close to a limit.** Leaf 1 is legible at 9:10 for Active (limit 9:30) and 7:26 for Optimizer (limit 7:00). The two bots trace at 4 and 6 signs per second, so the window is almost as wide as the distance between them. The Optimizer is also close on purchases per minute (9.5 of 10) and on the first Scrape (48:06, limit 45:00).
 
-**Sensitivity.** Each parameter was moved alone by ±5, ±10 and ±20%. The full table is in the report.
+**Sensitivity.** Each parameter was moved alone by ±5, ±10 and ±20%. The full table is in `sim/palimpsest/out/sensitivity.md`.
 
 | Group | Failed checks, out of 66 |
 |---|---|
@@ -924,10 +934,10 @@ Everything in this section comes from `sim/palimpsest/out/game.md`, which the co
 | Event | Active | Optimizer | Idle |
 |---|---|---|---|
 | First Scrape | day 0.2 | day 0.2 | day 1.0 |
-| First New Edition | day 3.4 | day 3.0 | day 9.3 |
-| Second New Edition | day 5.2 | day 4.2 | day 13.0 |
-| Third New Edition | day 7.6 | day 6.0 | day 17.7 |
-| **Last sentence** | day 9.0 | day 6.6 | day 20.7 |
+| First New Edition | day 3.4 | day 3.2 | day 10.0 |
+| Second New Edition | day 5.2 | day 4.4 | day 13.7 |
+| Third New Edition | day 7.2 | day 6.0 | day 17.7 |
+| **Last sentence** | day 8.2 | day 6.6 | day 20.3 |
 
 After an ending the player can go back to the moment of the choice and see the others. The game asks for nothing more: a completed book has no further layer.
 
@@ -943,7 +953,11 @@ gain   = total − Vellum already earned in this edition
 M      = (1 + 0.10 × total) / (1 + 0.10 × Vellum already earned)
 ```
 
-**A Scrape is possible** when `M ≥ 2`, the gain is at least 50 Vellum and at least one text has been read since the last reset. The first Scrape of the game only asks for the five leaves of act 1. The button shows what is missing.
+**A Scrape is possible** when `M ≥ 2`, the gain is at least 50 Vellum and at least one text has been read since the last reset. Two exceptions:
+- The first Scrape of the game only asks for the five leaves of act 1.
+- When no text is left to read and a leaf can be uncovered, `M ≥ 1.5` is enough and no new text is needed. The wait would have nothing to offer.
+
+The button shows what is missing. When nothing is left to read, the game says it plainly: "Nothing more to read here. Scrape a leaf to go on." / "Qui non c'è altro da leggere. Raschia una foglia per andare avanti." It matters: a simulated player who refused every Scrape below `M` 4 stopped at 48 texts and was still there after 30 days.
 
 - **Why a power of 0.1792.** Doubling the Vellum takes about 48 times the Signs. A run of an hour gives several times more Signs than the one before, so each Scrape is worth making and none makes the next one trivial. With a square root 4 times would be enough, and Scrapes would follow each other within minutes.
 - **Why the whole edition counts, not the run.** With Vellum counted run by run, the best play was to repeat the same short run: the Optimizer made 66 Scrapes. Now repeating a run gives almost nothing.
@@ -980,7 +994,7 @@ V    = Vellum of this edition, including what a Scrape would give now
 ```
 
 - **Why a square root.** Vellum is already a power of the Signs. In terms of Signs this is a power of about 0.09, so a long wait before a New Edition is worth little and the right moment is when the texts are read.
-- **Why `K` grows.** Notes are never reset, so each New Edition has to compete with all the earlier ones. With a constant `K` of 25 the third would multiply the Notes factor by about 1.6 instead of 13, not enough to make up for the lost Vellum.
+- **Why `K` grows.** Notes are never reset, so each New Edition has to compete with all the earlier ones. With a constant `K` of 25 the third would multiply the Notes factor by about 1.6 instead of 14, not enough to make up for the lost Vellum.
 
 **What Notes buy.** It lasts forever.
 
@@ -1020,30 +1034,35 @@ Words and margin notes share one ladder: `k` is the number of texts already read
 base(k)       = base(k − 1) × a × b^(texts already read in the stage)     from the 17th text on
 price(word)   = base × length × context × speech × 0.4^Glosses × 0.3^Glossary × listening
 price(note)   = base × signs / 12 × speech × 0.4^Glosses × 0.3^Glossary × listening
-listening     = 0.73 ^ (minutes read aloud + 0.077 × quiet minutes, since the last text)
+m             = minutes read aloud + 0.07 × quiet minutes, since the last text
+listening     = 0.73 ^ (m × max(1, m / 20))
 ```
 
 | Stage | Texts | `a` | `b` |
 |---|---|---|---|
-| Act 2 | 17–52: 22 words, 14 notes | 9.38 | 0.936 |
+| Act 2 | 17–52: 22 words, 14 notes | 9.68 | 0.936 |
 | After the first New Edition | 53–63: 9 words, 2 notes | 33 | 0.795 |
-| After the second | 64–74: 8 words, 3 notes | 23 | 0.768 |
+| After the second | 64–74: 8 words, 3 notes | 21.3 | 0.762 |
 | After the third | 75–81: 5 words, 2 notes | 2.23 | 1 |
 
 | Text number | 17 | 26 | 35 | 44 | 52 | 53 | 63 | 64 | 74 | 75 | 81 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Base price | 2.5e11 | 7.2e18 | 9.8e23 | 6.2e26 | 2.2e27 | 7.1e28 | 3.6e38 | 8.3e39 | 1.7e47 | 3.8e47 | 4.7e49 |
+| Base price | 2.6e11 | 9.9e18 | 1.8e24 | 1.5e27 | 6.7e27 | 2.2e29 | 1.1e39 | 2.4e40 | 1.5e47 | 3.3e47 | 4e49 |
 
 The counts of words and notes in the table are those of a player who completes each edition. The stage depends only on the number of texts, so reading ahead changes nothing.
 
 - **Why growth slows down inside a stage.** Output grows fast at the start of an edition and slowly at the end. A constant ratio gave bursts of texts and then hours of silence.
 - **Why listening.** With a fixed ladder, a long search found no set of constants that kept the longest silence under 45 minutes (S1) and let Idle finish on time. Listening corrects itself. If a price is too high for the player, it falls until it is not. If the player is rich, the text is bought before the discount matters.
+- **Why it speeds up after 20 minutes.** With a constant discount the longest silence was exactly at the limit, and small changes to other constants pushed it to 60 or 90 minutes. Now the price falls 540 times in the first 20 minutes and 160 million times in the next 20. A silence has an end by construction: S1 fails in 1 of the 132 variants of 12.12.
 
 | Time without a new text | Price of the next one |
 |---|---|
-| One session of 45 minutes, reading aloud 80% of the time | ×0.00001 |
-| 1 hour away | ×0.23 |
-| 8 hours away | ×0.000009 |
+| 10 minutes read aloud | ×0.043 |
+| 20 minutes | ×0.0018 |
+| 40 minutes | ×0.00000000001 |
+| 1 hour away | ×0.27 |
+| 4 hours away | ×0.005 |
+| 8 hours away | ×0.00000002 |
 
 One night opens one text cheaply, not ten: the discount starts again at every purchase.
 
@@ -1071,48 +1090,54 @@ The name takes 3 signs and needs no price: it can be read as soon as the last wo
 
 ### 12.8 Results: the whole game
 
-All thresholds of section 4 that apply to phase 4 pass for the three profiles.
+All thresholds of section 4 pass for the three profiles.
 
 | Threshold | Active | Optimizer | Idle |
 |---|---|---|---|
-| Completion (T1–T3) | 9.0 days (7–14) | 6.6 days (6–12), 73% of Active's time | 20.7 days (14–28) |
-| New Editions (T4) | 3.4, 5.2, 7.6 | 3.0, 4.2, 6.0 | 9.3, 13.0, 17.7 |
+| Completion (T1–T3) | 8.2 days (7–14) | 6.6 days (6–12), 80% of Active's time | 20.3 days (14–28) |
+| New Editions (T4) | 3.4, 5.2, 7.2 | 3.2, 4.4, 6.0 | 10.0, 13.7, 17.7 |
 | Scrapes on day 1 | 3 (2–3) | 3 (2–4) | 0 (0–1) |
-| Scrapes in all | 17 | 17 | 18 |
-| Longest share of a run to return to its peak (R1, ≤ 1/3) | 0.19 | 0.26 | 0.33, reported only |
-| Longest wait for a purchase (P2, ≤ 10 min) | 5:40 | 5:02 | – |
-| Attended / unattended (A1) | 2.06–2.58, average 2.18 | 2.43–2.67 | – |
-| Longest time online without a new text (S1, ≤ 45 min) | **45:00** | 41:42 | – |
-| Checks with a meaningful decision (P4) | – | – | 61 of 61 |
-| Checks with a new text (S2, ≥ 65%) | – | – | 56 of 61, 92% |
-| Time online | 27.0 h | 20.7 h | 2.2 h |
+| Scrapes in all | 16 | 18 | 18 |
+| Longest share of a run to return to its peak (R1, ≤ 1/3) | 0.16 | 0.32 | 0.33, reported only |
+| Longest wait for a purchase (P2, ≤ 10 min) | 2:00 | 5:02 | – |
+| Attended / unattended (A1) | 2.07–2.31, average 2.17 | 2.39–2.67 | – |
+| Longest time online without a new text (S1, ≤ 45 min) | 41:40 | 37:20 | – |
+| Checks with a meaningful decision (P4) | – | – | 60 of 60 |
+| Checks with a new text (S2, ≥ 65%) | – | – | 58 of 60, 97% |
+| Median and mean time to the next purchase after act 1 | 60 s, 40 s | 18 s, 31 s | – |
+| Time online | 24.8 h | 20.3 h | 2.2 h |
 
-**How much each reset speeds up the next run,** for Active. "Share" is the time to return to the previous peak, divided by the length of the run before it, measured as in 4.1. A Scrape brings the player back in 1 to 11 minutes, a New Edition in one session.
+![Output over the whole game, logarithmic scale](../../sim/palimpsest/out/chart-output.svg)
+
+![Texts read over time](../../sim/palimpsest/out/chart-texts.svg)
+
+![Longest wait for a purchase, by hour of play](../../sim/palimpsest/out/chart-waits.svg)
+
+**How much each reset speeds up the next run,** for Active. "Share" is the time to return to the previous peak, divided by the length of the run before it, measured as in 4.1. A Scrape brings the player back in 11 minutes at most, a New Edition in 22 to 46 minutes online.
 
 | Reset | Day | Leaf or Hand | M | Gain | Run before, online | Return to peak, online | Share |
 |---|---|---|---|---|---|---|---|
 | Scrape 1 | 0.23 | Leaf 1 | 3.5 | 25 Vellum | 69:40 | 11:10 | 0.16 |
-| Scrape 2 | 0.44 | Leaf 2 | 3.31 | 81 Vellum | 22:10 | 2:50 | 0.13 |
-| Scrape 3 | 0.56 | Leaf 3 | 3.39 | 277 Vellum | 44:15 | 1:30 | 0.03 |
-| Scrape 4 | 1.00 | Leaf 4 | 2.36 | 534 Vellum | 45:15 | 4:30 | 0.10 |
-| Scrape 5 | 1.44 | Leaf 5 | 2.04 | 965 Vellum | 93:40 | 4:10 | 0.04 |
-| Scrape 6 | 2.21 | None left | 3.24 | 4,236 Vellum | 131:05 | 3:35 | 0.03 |
-| Scrape 7 | 3.21 | Leaf 6 | 2.04 | 6,374 Vellum | 180:00 | 4:55 | 0.03 |
-| **New Edition 1** | 3.44 | Hand 1 | 94 | 93 Notes | 630:05 | 47:00 (elapsed 3.0 h of 82.5) | 0.04 |
-| Scrape 8 | 3.56 | Leaf 7 | 69.5 | 685 Vellum | 46:00 | 0:40 | 0.01 |
-| Scrape 9 | 3.57 | Leaf 8 | 2.18 | 823 Vellum | 11:25 | 1:45 | 0.15 |
-| Scrape 10 | 4.00 | None left | 3.77 | 4,211 Vellum | 33:35 | 2:45 | 0.08 |
-| **New Edition 2** | 5.21 | Hand 2 | 12.2 | 1,054 Notes | 315:55 | 47:25 (elapsed 5.5 h of 42.5) | 0.13 |
-| Scrape 11 | 5.44 | Leaf 9 | 52.8 | 518 Vellum | 45:10 | 0:45 | 0.02 |
-| Scrape 12 | 5.56 | Leaf 10 | 2.96 | 1,035 Vellum | 45:00 | 2:15 | 0.05 |
-| Scrape 13 | 6.01 | None left | 3 | 3,133 Vellum | 61:00 | 2:45 | 0.05 |
-| Scrape 14 | 6.44 | Leaf 11 | 2.07 | 5,019 Vellum | 73:50 | 5:30 | 0.07 |
-| **New Edition 3** | 7.56 | Hand 3 | 13.3 | 14,095 Notes | 450:00 | 48:10 (elapsed 10.6 h of 56.5) | 0.19 |
-| Scrape 15 | 8.00 | None left | 70.7 | 697 Vellum | 45:10 | 1:20 | 0.03 |
-| Scrape 16 | 8.21 | None left | 3.12 | 1,498 Vellum | 44:55 | 2:45 | 0.06 |
-| Scrape 17 | 8.56 | Leaf 12 | 2.08 | 2,379 Vellum | 89:55 | 4:30 | 0.05 |
+| Scrape 2 | 0.44 | Leaf 2 | 3.37 | 83 Vellum | 22:15 | 2:45 | 0.12 |
+| Scrape 3 | 0.56 | Leaf 3 | 3.38 | 281 Vellum | 44:10 | 1:05 | 0.02 |
+| Scrape 4 | 1.00 | Leaf 4 | 2.35 | 539 Vellum | 45:00 | 4:25 | 0.10 |
+| Scrape 5 | 1.56 | Leaf 5 | 3.22 | 2,079 Vellum | 134:55 | 0:45 | 0.01 |
+| Scrape 6 | 3.00 | Leaf 6 | 3.05 | 6,174 Vellum | 225:05 | 2:45 | 0.01 |
+| **New Edition 1** | 3.44 | Hand 1 | 83 | 82 Notes | 630:05 | 46:10 (elapsed 3.0 h of 82.5) | 0.04 |
+| Scrape 7 | 3.56 | None | 51.7 | 507 Vellum | 45:55 | 0:10 | 0.00 |
+| Scrape 8 | 3.58 | Leaf 7 | 2.15 | 592 Vellum | 18:30 | 0:25 | 0.02 |
+| Scrape 9 | 4.00 | Leaf 8 | 3.08 | 2,303 Vellum | 26:45 | 0:25 | 0.02 |
+| Scrape 10 | 5.21 | None | 3.01 | 6,860 Vellum | 224:45 | 1:00 | 0.00 |
+| **New Edition 2** | 5.22 | Hand 2 | 12 | 910 Notes | 327:15 | 34:15 (elapsed 5.3 h of 42.7) | 0.12 |
+| Scrape 11 | 5.44 | Leaf 9 | 51.5 | 505 Vellum | 33:45 | 0:10 | 0.00 |
+| Scrape 12 | 5.56 | Leaf 10 | 3.78 | 1,430 Vellum | 44:55 | 0:25 | 0.01 |
+| Scrape 13 | 6.21 | Leaf 11 | 3.42 | 4,704 Vellum | 90:00 | 0:40 | 0.01 |
+| **New Edition 3** | 7.21 | Hand 3 | 14.2 | 13,066 Notes | 348:40 | 21:55 | 0.06 |
+| Scrape 14 | 7.22 | None | 39 | 380 Vellum | 19:05 | 0:20 | 0.02 |
+| Scrape 15 | 7.44 | None | 4.12 | 1,218 Vellum | 26:00 | 0:25 | 0.02 |
+| Scrape 16 | 7.57 | Leaf 12 | 1.74 | 1,192 Vellum | 59:25 | 6:55 | 0.12 |
 
-`M` after a New Edition is high because Notes start from zero and because the first Scrape of an edition starts from an empty Vellum. The factor that a New Edition really gives is what is left after losing the Vellum: that is why the return takes 47 minutes and not one.
+`M` after a New Edition is high because Notes start from zero and because the first Scrape of an edition starts from an empty Vellum. The factor that a New Edition really gives is what is left after losing the Vellum: that is why the first return takes 46 minutes and not one.
 
 ### 12.9 Results: are the choices balanced?
 
@@ -1120,18 +1145,33 @@ One rule changed at a time, against the bot's own rule. Hours online for Active,
 
 | Choice | Alternatives | Largest gap |
 |---|---|---|
-| Hand, Active | Six sequences out of the possible ones: 27.0 to 28.5 h | 6% |
-| Vellum and Notes, Active | Cheapest 27.0 h, output first 28.3, texts first 27.8, fast starts first 29.4 | 9% |
-| Leaf to scrape, Active | Lowest 27.0 h, highest 27.8, most known words 30.8 | 14% |
-| Twin words, Active (W2, ≤ 5%) | Always first 27.0 h, always second 27.8 | 3% |
-| Desk, Active | Newest texts 27.0 h, highest output 27.0 | 0% |
-| Hand, Idle | 20.7 days with the first, second or third Hand offered | 0% |
-| Vellum and Notes, Idle | 20.7 to 22.0 days | 6% |
-| Leaf to scrape, Idle | Highest 20.7 days, lowest 21.7 | 5% |
+| Hand, Active | All 27 orders: 23.4 to 24.8 h | 6% |
+| Vellum and Notes, Active | Cheapest 24.8 h, output first 24.5, texts first 24.6, fast starts first 24.6 | 1% |
+| Leaf to scrape, Active | Lowest 24.8 h, highest 24.0, most known words 24.8 | 3% |
+| When to scrape, Active | As soon as allowed 24.8 h, waiting for `M` 2.5 24.8, waiting for `M` 3 25.5 | 3% |
+| Text to read first, Active | Cheapest 24.8 h, dearest affordable 23.9, most output 23.4 | 6% |
+| Twin words, Active (W2, ≤ 5%) | Always first 24.8 h, always second 24.0 | 3% |
+| Desk, Active | Newest texts 24.8 h, highest output 23.3, most known words 23.3 | 6% |
+| Hand, Idle | All 27 orders: 20.3 days | 0% |
+| Vellum and Notes, Idle | Cheapest 20.3 days, output or texts first 21.7, fast starts first 22.3 | 10% |
+| Leaf to scrape, Idle | Highest 20.3 days, lowest 21.0 | 3% |
+| Twin words, Idle | Always first 20.7 days, always second 20.3 | 2% |
 
-No choice dominates. Before the correction of the Desk (`soft`, 11.5), choosing it by output finished the game with 19% fewer hours online.
+**No choice dominates.** All gaps are below the 15% of C1. Without the limit on each family of the Desk (`soft`, 11.5), choosing the Desk by output would finish the game with 17% fewer hours online.
 
-**The other side of this result.** Some choices are balanced because they weigh little. Listening absorbs part of every advantage: a player with twice the output reads the next text about 2 minutes sooner. For Idle, the choice of Hand moves nothing that a check every 8 hours can show. Phase 5 has to test whether the Hands can be made stronger without breaking the balance.
+**No Hand is always the best.** The average of the 9 orders with each pick stays within 2.5% at every New Edition.
+
+**What bad habits cost.** These are not alternatives of equal value. They show how much each part of the game is worth.
+
+| Habit | Result | Cost |
+|---|---|---|
+| Active never reads aloud after act 1 | 21.0 days, 63.0 h | ×2.5 hours online |
+| Active keeps the oldest texts on the Desk | 10.0 days, 30.7 h | +24% hours online |
+| Active changes the Desk only when a place is free | 8.2 days, 24.8 h | None |
+| Idle never reads aloud after act 1 | 21.0 days | +3% days |
+| Active refuses every Scrape below `M` 4 | Not finished after 30 days, 48 texts of 81 | The game stops (12.2) |
+
+**The other side of this result.** Several choices are balanced because they weigh little. Listening absorbs part of every advantage: a player with twice the output reads the next text about 2 minutes sooner at most. For Idle the 27 orders of Hands change the Signs earned up to 8 times, but not the day of the end: Idle reads about one text per check, and output cannot add a second one. So the choices of this game change what the player reads, builds and looks at, more than how soon they finish. This is a limit of the design, and the first thing to observe in playtests.
 
 ### 12.10 Milestones
 
@@ -1148,14 +1188,38 @@ No choice dominates. Before the correction of the Desk (`soft`, 11.5), choosing 
 
 | | Active | Optimizer | Idle |
 |---|---|---|---|
-| Signs earned in the whole game | 7.1e39 | 3.3e39 | 1.8e40 |
-| Highest output per second | 1.7e35 | 2.2e35 | 4.7e35 |
+| Signs earned in the whole game | 2.7e39 | 2.6e39 | 1.0e40 |
+| Highest output per second | 7.7e34 | 2.0e35 | 2.3e35 |
 
-The highest price of a text is 4.7e49 before discounts. An Optimizer who goes on scraping after the end reaches 5.8e42 Signs by day 29: without new texts, three weeks add three zeros.
+The highest price of a text is 4.0e49 before discounts. An Optimizer who goes on scraping after the end reaches 6.1e42 Signs by day 29: without new texts, three weeks add three zeros.
 
 **No library is needed.** The largest value stays 250 orders of magnitude below 1e308, the limit of the numbers of JavaScript. Their 15–16 digits are enough, because every price is compared with an amount of similar size. From 1e6 on the game shows three digits and an exponent, or the short scale if the player prefers it.
 
-### 12.12 What changed from phase 3
+### 12.12 Robustness: what happens when a constant is wrong
+
+`sensitivity.md` moves 33 constants of the whole game one at a time by ±10% and ±20%: 132 variants, for the three profiles and for the two ways of reading Twin words. Bonuses vary in the part above 1, discounts in the part below 1.
+
+| Check | Variants that fail, of 132 | What happens |
+|---|---|---|
+| P2, P4, P5, S2, T2 | **0** | |
+| S1, longest silence | 1 | 46:05 instead of 45:00, with `HEARD_TURN` +20% |
+| A1, reading aloud | 1 | Average below 2.0, with `READ_MULT` −20% |
+| Third and second New Edition | 3, 5 | See the critical constants |
+| Days to the end | 13 | In 10 cases only the Optimizer, in 5.5–5.6 days instead of 6. In the other 3 Active too |
+| First New Edition | 31 | Idle needs more than 11 days instead of 10. It is one or more checks later |
+| W2, Twin words | 31 | The two ways of reading are 5–10% apart instead of 3% |
+| Scrapes on day 1 | 32 | Almost always 4 instead of 3 for Active |
+| R1, return to the peak | 45 | See below |
+
+**R1.** 41 of the 54 resets over the limit are New Editions where a night falls before the return is complete. Time online is 32 to 90 minutes, but the rule in 4.1 then counts elapsed time, night included. The other 13 are Scrapes, most of them after very short runs or over the limit by a little. It does not mean that the player crawls back.
+
+**Critical constants.** With these, even one player ends the game out of its window at ±10%: the price growth of readers (`READER_R − 1`, −10%), the price of texts in act 2 (`a − 1` of stage 1, −10%), the exponent of Vellum (+10%). At ±20% the effect reaches Active too. All the others can move by 10% in both directions and the game still ends on time for everybody.
+
+**Without consequences at ±20%.** The price of texts after the third New Edition. The minimum gain of 50 Vellum only moves R1.
+
+In 42 variants out of 132 every check passes. The checks that fail in the others measure comfort (when a Scrape comes, how two choices compare), not walls: no variant within ±20% leaves a player stuck. **After any change to a constant the simulation has to be run again.**
+
+### 12.13 What changed from phase 3
 
 No threshold changed. Act 1 is the same.
 
@@ -1167,8 +1231,20 @@ No threshold changed. Act 1 is the same.
 | Under-texts weigh 2.4 times a top text | Newer leaves were worth less than old ones, and playing by the story was punished |
 | Limit on each family of the Desk | One stack of the same family always won |
 | Vellum counts the whole edition, and a Scrape has three conditions | Short repeated runs were the best strategy |
-| Readers 7, 9 and 10 have slightly different numbers | First check of these readers in play |
+| Readers 7 to 10 have slightly different numbers | First check of these readers in play |
 | Act 2 has 9 leaf texts and act 3 has 10 | Act 2 reads under-texts 1–6 and top texts 6–8, act 3 the rest |
+
+### 12.14 What changed from phase 4
+
+No threshold changed. The first run is the same.
+
+| Change | Why |
+|---|---|
+| Listening speeds up after 20 minutes. Quiet minutes count 7% instead of 7.7% | The longest silence was exactly at its limit and broke with almost any change (12.5) |
+| With nothing left to read, a Scrape needs `M ≥ 1.5` instead of 2 | It was the cause of the longest silences: up to 91 minutes with no text on offer |
+| "Most possible" and "all upgrades" buttons from the first Scrape, used by the bots | Purchases after act 1 went from about 4,200 to 2,100 for Active, from 4,400 to 2,250 for the Optimizer |
+| Small changes to the text ladder and to the Correspondents (output 1.6e7 instead of 1.4e7) | New balance with the new listening. The Optimizer now takes 80% of Active's time instead of 73%, closer to the target of 3.4 |
+| The Optimizer starts the last two New Editions only with 40 minutes ahead | A choice any careful player makes |
 
 ## 13. The text of the book
 
@@ -1267,13 +1343,11 @@ L2, checked by a test: what can be read is always one sign less than what the pe
 | Kittens Game, [buildings.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/buildings.js) | Read in this session | Order of magnitude for `r`: 29 of the 44 `priceRatio` values are 1.15, and the others go from 1.10 to 2.5 (11.3) |
 | Inkle on [the language of Heaven's Vault](https://www.gamedeveloper.com/design/how-inkle-developed-its-own-ancient-language-for-i-heaven-s-vault-i-) | Read in this session | Precedent for Twin words: a translation can be wrong, there is no fail state, and it feeds the story |
 
-## 15. Open points for the next phases
+## 15. Open points for the next phase
 
-- **Fine tuning is tight.** Completion times and the dates of the New Editions hold when the constants of acts 2 and 3 move by a few percent. S1, P4, W2 and R1 do not always: small changes often push one of them a little over its limit. Active's longest silence is exactly 45:00, the limit of S1. Phase 5 measures the safe ranges.
-- **Many small purchases.** In acts 2 and 3 the median time between two purchases is 5 s for Active and 2 s for the Optimizer, below the 30–180 s of 3.1, which is a target and not a limit. The mean is 15–22 s. The bots buy ten at a time even when they own hundreds of units. A button to buy up to the next milestone would remove most of these taps. The opposite problem also exists: the longest wait for a purchase that raises output by 1% or more is 33 minutes for Active and 35 for the Optimizer. Both are to be worked on in phase 5.
-- **The Optimizer is further ahead than planned.** It finishes in 27% fewer days than Active, inside T2, but 3.4 aimed at 17%. In hours online the gap is 23%.
 - **Choices with little weight.** See the end of 12.9.
+- **Long stretches of small purchases.** The longest time between two purchases that raise output by 1% or more is 40 minutes for Active and 25 for the Optimizer, late in an edition. Something is bought every minute or two, but it changes little.
 - **The opening is fragile.** Its windows hold with the current constants and little else (11.9).
-- **Two short runs.** Scrapes 9 for Active and Optimizer come 11 and 6 minutes after the one before. They respect the rules, but may feel hurried.
+- **Very short runs.** Two of the Optimizer's Scrapes come 2 and 5 minutes after the reset before. They respect the rules, but may feel hurried.
 - **Texts still to write:** 60 Lexicon entries, 14 settlement lines and 6 act beats. They can be written during development within the limits in 1.7: they do not touch the numbers.
 - **Checks no simulation can make:** the name Nevori read by native speakers, the texts read by someone who does not know the story, the published games in 10.2 tried by hand.

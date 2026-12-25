@@ -31,7 +31,7 @@ export function newState() {
     trace: new Set(),               // tracing upgrades, never lost
     words: new Map([['river', 0]]), // word -> index of the reading the player chose
     order: [],                      // words deciphered, in order
-    heard: 0,                       // seconds read aloud since the last text, from act 2 on (quiet time counts a little)
+    heard: 0,                       // seconds of listening since the last text, from act 2 on: reading aloud, plus a little of the quiet time
     fresh: 0,                       // texts read since the last reset
     settled: new Set(),             // Twin words settled
     notes: new Set(),               // margin notes read, as indexes
@@ -149,7 +149,8 @@ export const geomMax = (b, r, k, c) => {
   return geomCost(b, r, k, n) <= c ? n : n - 1;
 };
 export const readerCost = (s, i, n = 1) => geomCost(readerPrice(s, i), growth(s), s.readers[i], n);
-export const readerMax = (s, i) => geomMax(readerPrice(s, i), growth(s), s.readers[i], s.signs);
+export const readerFor = (s, i, signs) => geomMax(readerPrice(s, i), growth(s), s.readers[i], signs);
+export const readerMax = (s, i) => readerFor(s, i, s.signs);
 
 export function wordContext(s, w) { // best share of known pieces around the word
   let best = 0;
@@ -168,7 +169,7 @@ export function wordBase(k) {
   for (const st of C.WORD_STAGES) { const n = Math.min(left, st.texts); v *= st.a ** n * st.b ** (n * (n - 1) / 2); left -= n; }
   return v;
 }
-export const heardFactor = s => C.HEARD ** (s.heard / 60);
+export const heardFactor = s => { const m = s.heard / 60; return C.HEARD ** (m * Math.max(1, m / C.HEARD_TURN)); };
 // Discount that changes only with a purchase; heardFactor also changes while a line is read.
 export const wordDiscount = s => heardFactor(s) * bonuses(s).speech * VELLUM_SHOP.glosses.mult ** s.shop.glosses * NOTES_SHOP.glossary.mult ** s.study.glossary;
 export const textCount = s => s.order.length + s.notes.size;
@@ -224,6 +225,10 @@ export function buyUpgrade(s, id) {
   if (!u || !pay(s, u.cost)) return false;
   (u.trace ? s.trace : s.ups).add(id);
   return true;
+}
+export function buyAllUpgrades(s) { // one button: the cheapest first, as long as it can pay
+  let n = 0;
+  for (;;) { const u = visibleUpgrades(s).sort((a, b) => a.cost - b.cost)[0]; if (!u || u.cost > s.signs || !buyUpgrade(s, u.id)) return n; n++; }
 }
 export function buyWord(s, w, reading = 0) {
   if (!candidates(s).includes(w) || !pay(s, wordCost(s, w))) return false;
@@ -341,8 +346,9 @@ export const actOneDone = s => LEAF.slice(0, 5).every(l => isLegible(s, l.id));
 export const vellumOf = s => Math.floor(C.VELLUM_K * (s.pulp / C.VELLUM_BASE[Math.min(s.editions, 3)]) ** C.VELLUM_EXP * (s.hand === 6 ? HANDS[6].mult : 1));
 export const vellumGain = s => Math.max(0, vellumOf(s) - s.vellumTotal);
 export const scrapeM = s => vellumMult(s, s.vellumTotal + vellumGain(s)) / vellumMult(s);
-export const newTexts = s => s.fresh >= C.SCRAPE_TEXTS || (!candidates(s).length && !readableNotes(s).length);
-export const canScrape = s => (s.scrapes ? vellumGain(s) >= C.SCRAPE_SHEETS && scrapeM(s) >= C.SCRAPE_MIN - 1e-12 && newTexts(s) : actOneDone(s));
+export const nothingToRead = s => s.bm.none ??= !candidates(s).length && !readableNotes(s).length;
+export const scrapeNeeds = s => (nothingToRead(s) && scrapable(s).length ? C.SCRAPE_BARE : C.SCRAPE_MIN);
+export const canScrape = s => (s.scrapes ? vellumGain(s) >= C.SCRAPE_SHEETS && scrapeM(s) >= scrapeNeeds(s) - 1e-12 && (s.fresh >= C.SCRAPE_TEXTS || nothingToRead(s)) : actOneDone(s));
 export const scrapable = s => { // leaves that can be scraped now
   if (!s.scrapes) return actOneDone(s) ? [1] : [];
   return LEAF.slice(0, C.LEAVES_SCRAPE[Math.min(3, s.editions)]).map(l => l.id).filter(id => id <= s.leaves && !s.scraped.has(id) && isLegible(s, id));

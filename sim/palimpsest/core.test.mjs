@@ -112,3 +112,20 @@ test('nothing overflows: the largest number stays far below 1e308', () => {
   const r = simulate('idle', { stop: 'end' });
   assert.ok(r.s.done); assert.ok(r.s.total < 1e100);
 });
+test('listening: the price of the next text falls faster and faster, the same online and offline', () => {
+  const s = lateGame(2); s.line = null; s.heard = 0;
+  const at = m => { const z = E.clone(s); z.heard = 60 * m; return E.heardFactor(z); };
+  near(at(10), C.HEARD ** 10); near(at(2 * C.HEARD_TURN), C.HEARD ** (4 * C.HEARD_TURN));
+  for (let m = 1; m < 60; m++) assert.ok(at(m) < at(m - 1));
+  const a = E.clone(s), b = E.clone(s);
+  E.offline(a, 5000); for (let i = 0; i < 5000; i++) E.advance(b, 1);
+  near(a.heard, b.heard, 1e-7); near(a.heard, 5000 * C.HEARD_QUIET, 1e-7);
+  const w = E.candidates(a)[0] ?? null; if (w) { a.signs = 1e200; assert.ok(E.buyWord(a, w)); assert.equal(a.heard, 0); }
+});
+test('the button for all upgrades buys the same as one tap at a time, and nothing it cannot pay', () => {
+  const a = lateGame(5); a.ups.clear(); E.dirty(a); a.signs = 1e200; const b = E.clone(a);
+  const n = E.buyAllUpgrades(a); let k = 0;
+  for (let u; (u = E.visibleUpgrades(b).sort((x, y) => x.cost - y.cost)[0]); k++) assert.ok(E.buyUpgrade(b, u.id));
+  assert.equal(n, k); assert.deepEqual([...a.ups].sort(), [...b.ups].sort()); near(a.signs, b.signs);
+  const c = lateGame(5); c.ups.clear(); E.dirty(c); c.signs = 0; assert.equal(E.buyAllUpgrades(c), 0);
+});

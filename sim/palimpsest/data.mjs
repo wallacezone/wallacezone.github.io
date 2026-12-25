@@ -21,10 +21,11 @@ export const C = {
   WORD_B: 1.11,           // how much that growth itself grows at every word
   WORD_CTX: 3.1,          // price factor with no context (1 with full context)
   WORD_STAGES: [          // from the 17th text on: words and margin notes of the stage, first growth, change of the growth
-    { texts: 36, a: 9.38, b: 0.936 }, { texts: 11, a: 33, b: 0.795 }, { texts: 11, a: 23, b: 0.768 }, { texts: 7, a: 2.23, b: 1 },
+    { texts: 36, a: 9.68, b: 0.936 }, { texts: 11, a: 33, b: 0.795 }, { texts: 11, a: 21.3, b: 0.762 }, { texts: 7, a: 2.23, b: 1 },
   ],
-  HEARD: 0.73,            // from act 2 on: price factor of the next text for every minute read aloud since the last one
-  HEARD_QUIET: 0.077,     // weight of the time when nothing is read aloud, online or offline
+  HEARD: 0.73,            // from act 2 on: price factor of the next text for every minute of listening since the last one
+  HEARD_TURN: 20,         // minutes of listening after which the discount speeds up
+  HEARD_QUIET: 0.07,      // weight of the time when nothing is read aloud, online or offline
   NOTE_SIGNS: 12,         // a margin note of this length costs as much as a word of 2 signs
 
   READ_MULT: 2.25,        // reading aloud
@@ -52,6 +53,7 @@ export const C = {
   NOTE_BONUS: 1,          // output per Note ever earned
 
   SCRAPE_MIN: 2,          // a Scrape is possible when it raises the Vellum bonus by this factor
+  SCRAPE_BARE: 1.5,       // the same, when no text is left to read and a leaf can be uncovered
   SCRAPE_SHEETS: 50,      // and brings at least this much Vellum (from the second Scrape on)
   SCRAPE_TEXTS: 1,        // new texts read since the last reset, unless none is left to read
   LEAF_BONUS: 1.25,       // output for every leaf scraped, never lost
@@ -72,7 +74,7 @@ export const READERS = [
   { id: 'concordance',    en: 'Concordance',    it: 'Concordanza',     words: 11, cost: 1.1e6, out: 1500 },
   { id: 'rubricator',     en: 'Rubricator',     it: 'Rubricatore',     words: 15, cost: 2.4e7, out: 31000 },
   { id: 'raking-lamp',    en: 'Raking Lamp',    it: 'Luce radente',    scrapes: 1, cost: 7e8, out: 630000 },
-  { id: 'correspondents', en: 'Correspondents', it: 'Corrispondenti',  scrapes: 1, cost: 1.4e10, out: 1.4e7 },
+  { id: 'correspondents', en: 'Correspondents', it: 'Corrispondenti',  scrapes: 1, cost: 1.4e10, out: 1.6e7 },
   { id: 'school',         en: 'School',         it: 'Scuola',          editions: 1, cost: 3.3e11, out: 3.5e8 },
   { id: 'press',          en: 'Press',          it: 'Stamperia',       editions: 2, cost: 1e13, out: 7.6e9 },
 ];

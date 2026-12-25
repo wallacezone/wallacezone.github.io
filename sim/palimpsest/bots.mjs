@@ -43,11 +43,26 @@ const gainOf = (s, x) => (x.kind === 'reader' ? E.gainReader(s, x.id, x.n ?? 1) 
 const petty = (s, x) => s.scrapes > 0 && x.cost <= 0.01 * s.signs;
 const worth = (s, x, ctx) => ctx.online < 600 || petty(s, x) || gainOf(s, x) >= 0.01 * E.unattended(s);
 // Once x10 is unlocked, a reader already owned 10 times is bought ten at a time.
-const pack = (s, x) => (bulkUnlocked(s) && s.readers[x.id] >= 10 ? { ...x, n: 10, cost: E.readerCost(s, x.id, 10) } : x);
+// From act 2 on a rebuilding player buys as many as possible, when that is at least 20 units.
+const pack = (s, x) => {
+  if (s.scrapes && bulkUnlocked(s)) { const n = E.readerMax(s, x.id); if (n >= 20) return { ...x, n, cost: E.readerCost(s, x.id, n) }; }
+  return bulkUnlocked(s) && s.readers[x.id] >= 10 ? { ...x, n: 10, cost: E.readerCost(s, x.id, 10) } : x;
+};
+// The Optimizer never spends more than a minute of output, or 1% of its Signs, on a pack.
+const packBest = (s, x, rate) => {
+  if (s.scrapes && bulkUnlocked(s)) { const n = E.readerFor(s, x.id, Math.max(0.01 * s.signs, Math.min(s.signs, 60 * rate))); if (n >= 10) return { ...x, n, cost: E.readerCost(s, x.id, n) }; }
+  const y = pack(s, x); return y.cost > 60 * rate ? x : y;
+};
 
+// Alternatives to the cheapest text: the dearest it can pay, or the one that raises output most.
+function otherWord(s, w, how) {
+  if (how === 'dearest') return w.at(-1);
+  const out = x => { if (x.kind === 'note') return 0; const z = E.clone(s); z.signs = Infinity; apply(z, x, 0); return E.unattended(z); };
+  const v = w.map(out); return w[v.indexOf(Math.max(...v))];
+}
 function shopActive(s, p, ctx) {
   const w = words(s), u = ups(s).sort(by(x => x.cost)), r = readers(s);
-  if (w[0]?.cost <= s.signs) return w[0];
+  if (w[0]?.cost <= s.signs) return p.word ? otherWord(s, w.filter(x => x.cost <= s.signs), p.word) : w[0];
   const uu = u.find(x => x.cost <= s.signs);
   if (uu) return uu;
   const limit = p.save[ctx.online < 600 ? 0 : 1];
@@ -85,7 +100,7 @@ export function bestReading(s, w) {
 const SAVE_FOR_WORD = 120; // s
 function shopOptimizer(s, p, ctx) {
   // The gain of each purchase changes only when something is bought, so it is kept in the state memo.
-  const gains = s.memo.gains ??= [...words(s).filter(x => x.kind === 'word'), ...ups(s), ...readers(s).map(x => { const y = pack(s, x); return y.cost > 60 * ctx.rate ? x : y; })].map(x => {
+  const gains = s.memo.gains ??= [...words(s).filter(x => x.kind === 'word'), ...ups(s), ...readers(s).map(x => packBest(s, x, ctx.rate))].map(x => {
     if (x.kind !== 'word') return { ...x, out: gainOf(s, x), hand: x.trace ? E.traceValue(s) : 0 };
     const z = E.clone(s); z.signs = Infinity; apply(z, x, bestReading(s, x.id));
     return { ...x, out: E.unattended(z) - E.unattended(s), hand: E.traceValue(z) - E.traceValue(s) };
@@ -121,8 +136,8 @@ function pick(s, ids) { // one side per leaf
   const out = []; for (const id of ids) if (out.length < E.slots(s) && !out.some(x => E.leafOf(x) === E.leafOf(id))) out.push(id);
   return out;
 }
-function deskActive(s) {
-  const want = pick(s, newest(s));
+function deskActive(s, p) { // `oldest`: a bad Desk on purpose, to measure what the Desk is worth
+  const want = pick(s, p?.oldest ? newest(s).reverse() : newest(s));
   return want.length === E.slots(s) && want.some(x => !s.desk.includes(x)) ? want : null;
 }
 function deskIdle(s) {
@@ -169,32 +184,33 @@ function deskFree(s) {
 const ready = s => (E.editionReady(s) ? 'edition' : E.actOneDone(s) ? 'scrape' : null);
 const gainM = (s, k) => (k === 'edition' ? E.editionM(s) : E.scrapeM(s));
 // With a leaf to uncover every possible Scrape is worth it; without one they wait for a larger gain.
-const goodScrape = s => E.canScrape(s) && (E.scrapable(s).length > 0 || E.scrapeM(s) >= BARE_M);
+// `minM` is for the comparison of the choices: a player who waits longer before each Scrape.
+const goodScrape = (s, p) => E.canScrape(s) && E.scrapeM(s) >= (p.minM ?? 0) && (E.scrapable(s).length > 0 || E.scrapeM(s) >= (p.bareM ?? BARE_M));
 const BARE_M = 3;
-const good = (s, k) => (k === 'edition' ? E.editionM(s) >= 1.5 : goodScrape(s));
+const good = (s, k, p) => (k === 'edition' ? E.editionM(s) >= 1.5 : goodScrape(s, p));
 function resetActive(s, p, ctx) {
   const k = ready(s);
   if (!k || ctx.left < 1200) return null;
   if (k === 'scrape' && !s.scrapes) return k;
   if (k === 'edition' && !s.editions) return k;
-  if (good(s, k) && ctx.waited >= 60) return k;
-  return k === 'edition' && goodScrape(s) && ctx.waited >= 60 ? 'scrape' : null;
+  if (good(s, k, p) && ctx.waited >= 60) return k;
+  return k === 'edition' && goodScrape(s, p) && ctx.waited >= 60 ? 'scrape' : null;
 }
 function resetOptimizer(s, p, ctx) {
   const k = ready(s);
   if (!k) return null;
   const m = gainM(s, k), v = Math.log(m) / Math.max(1, s.t - ctx.runStart);
   s.memo.bestV = 0; ctx.track.best = ctx.track.kind === k ? Math.max(ctx.track.best, v) : v; ctx.track.kind = k;
-  if (ctx.left < 1200) return null;
+  if (ctx.left < (k === 'edition' && s.editions ? 2400 : 1200)) return null; // a New Edition only with a whole session ahead
   if ((k === 'scrape' && !s.scrapes) || (k === 'edition' && !s.editions)) return k;
-  if (good(s, k)) return v < ctx.track.best * 0.999 ? k : null;
-  return k === 'edition' && goodScrape(s) && ctx.waited >= 60 ? 'scrape' : null;
+  if (good(s, k, p)) return v < ctx.track.best * 0.999 ? k : null;
+  return k === 'edition' && goodScrape(s, p) && ctx.waited >= 60 ? 'scrape' : null;
 }
 function resetIdle(s, p, ctx) {
   const k = ready(s);
   if (!k || ctx.since > p.look) return null;
   if ((k === 'scrape' && !s.scrapes) || (k === 'edition' && !s.editions)) return k;
-  return good(s, k) ? k : k === 'edition' && goodScrape(s) ? 'scrape' : null;
+  return good(s, k, p) ? k : k === 'edition' && goodScrape(s, p) ? 'scrape' : null;
 }
 export function chooseLeaf(s, how) {
   const l = E.scrapable(s);
