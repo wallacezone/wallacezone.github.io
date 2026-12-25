@@ -110,7 +110,7 @@ function lineRules(cfg, s, bot, story, first, arriving, left, prizes) {
 
 /** What happens to each prize from the moment the player first sees it ready. */
 function ledger(cfg, log, now) {
-  const seen = {}; const settle = (id, closed) => { log.prizes.push({ id, act: seen[id].act, held: now() - seen[id].t, closed }); delete seen[id]; };
+  const seen = {}; const settle = (id, closed) => { log.prizes.push({ id, t: seen[id].t, act: seen[id].act, held: now() - seen[id].t, closed }); delete seen[id]; };
   return {
     look(s) {
       for (const id of Object.keys(seen)) if (!s.lines.some((l) => l.id === id)) settle(id, true);
@@ -205,6 +205,7 @@ export function play(cfg, name, { until = 'end', maxDays = 40, series = 0, coars
         const g = ratioShift(c, s); const rate = Math.log(g) / (t - run.t0); let go = first;
         if (bot.buys === 'payback') { go ||= g >= bot.worth && rate < 0.995 * bestRate; bestRate = Math.max(bestRate, rate); } else go ||= g >= bot.worth;
         if (!go) continue;
+        if (first) log.before = structuredClone(s);
         reset('shift', E.seniorityGain(c, s), g); E.shiftChange(c, s, planFor(bot, false));
         if (first) { ses.out1 = b; log.shift = { t, online }; event('shiftChange', true); story.beat('turn1'); if (until === 'shift') { log.end = { t, online }; return log; } c = { ...cfg, tick: coarse }; k = 0; }
       }

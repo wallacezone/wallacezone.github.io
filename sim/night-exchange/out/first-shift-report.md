@@ -7,10 +7,10 @@
 | Purchases | 219 | 166 | 84 |
 | Calls connected | 1.00e8 | 2.80e8 | 1.62e8 |
 | Waiting | 9.02e8 | 2.52e9 | 1.46e9 |
-| Unattended output at the end, calls/s | 3,901 | 4,464 | 1,430 |
+| Unattended output at the end, calls/s | 41,230 | 183,600 | 6,301 |
 | Address Book entries | 0 | 1 | 2 |
 | Texts heard | 9 | 9 | 9 |
-| Equipment owned (1 to 6) | 48, 45, 35, 18, 0, 0 | 43, 40, 37, 15, 0, 0 | 23, 23, 13, 6, 0, 0 |
+| Equipment owned (1 to 6) | 64, 60, 47, 24, 12, 1 | 58, 54, 50, 21, 14, 10 | 31, 31, 18, 9, 5, 0 |
 
 | ID | Profile | Check | Value | Limits | Result |
 | --- | --- | --- | --- | --- | --- |
@@ -97,4 +97,3 @@
 | P5 | idle | slowest first purchase or reset in a check | 0 s | 0 to 10 | pass |
 | S2 | idle | checks with a new text | 1 share | at least 0.75 | pass |
 | S3 | idle | texts heard by minute 10 | 6 | at least 5 | pass |
-| B1 | active / optimizer | different purchases in the first 166 | 0.741 share | 0.2 to 1 | pass |

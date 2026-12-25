@@ -91,6 +91,7 @@ export function checkGame(cfg, log) {
   for (const [id, [, lo, hi]] of Object.entries(GAME[name])) add(id === 'end' ? { active: 'T1', optimizer: 'T2', idle: 'T3' }[name] : 'T4', id === 'end' ? 'game complete' : `Transfer ${id.at(-1)}`, at(log, id, 't') / DAY, lo, hi, 'days');
   add('T4', 'Shift Changes by the end of day 1', log.resets.filter((r) => r.kind === 'shift' && r.day < 1).length, ...DAY1[name]);
   const online = [...log.texts.map((x) => x.online), log.release?.on0 ?? log.end.online];
+  add('S4', 'most texts in the first 5 min of a session', Math.max(...log.sessions.slice(1).map((c, k) => log.texts.filter((x) => x.session === k + 1 && x.t - c.from <= 5 * M).length)), 0, cfg.text.onArrival);
   if (name !== 'idle') {
     const g = gaps(log).filter((x) => x.online > 10 * M); const turn = at(log, 'transfer1'); const first = at(log, 'shiftChange');
     add('P2', 'longest wait, no prestige available', Math.max(...g.map((x) => x.blocked)), 0, 600, 's');

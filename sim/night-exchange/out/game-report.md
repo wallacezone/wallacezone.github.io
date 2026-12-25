@@ -72,6 +72,15 @@
 | 8.0 | Shift Change | 968 Seniority | x49.4 | 44.8 min | 0.1 min | 0.00 |
 | 8.5 | Shift Change | 7,044 Seniority | x8.1 | 1 h 00 min | 0.5 min | 0.01 |
 
+|  | Active | Optimizer | Idle |
+| --- | --- | --- | --- |
+| Resets | 15 | 12 | 26 |
+| Back at the peak in the same session | 13 | 10 | 8 |
+| Median ratio, online time | 0.08 | 0.07 | 0.50 |
+| Slowest ratio, online time | 0.29 | 0.25 | 1.00 |
+| Median ratio, elapsed time | 0.01 | 0.01 | 0.50 |
+| Slowest ratio, elapsed time | 0.23 | 0.14 | 1.00 |
+
 | ID | Profile | Check | Value | Limits | Result |
 | --- | --- | --- | --- | --- | --- |
 | T4 | active | Transfer 1 | 3 days | 2 to 4.5 | pass |
@@ -79,6 +88,7 @@
 | T4 | active | Transfer 3 | 8 days | 5.5 to 11 | pass |
 | T1 | active | game complete | 9.04 days | 7 to 14 | pass |
 | T4 | active | Shift Changes by the end of day 1 | 2 | 2 to 3 | pass, near limit |
+| S4 | active | most texts in the first 5 min of a session | 2 | 0 to 2 | pass, near limit |
 | P2 | active | longest wait, no prestige available | 420 s | 0 to 600 | pass |
 | target | active | median wait, act 2 | 16 s | 30 to 120 | off target |
 | target | active | median wait, act 3 | 24 s | 60 to 180 | off target |
@@ -96,6 +106,7 @@
 | T4 | optimizer | Transfer 3 | 6 days | 4.5 to 9 | pass |
 | T2 | optimizer | game complete | 7 days | 5.5 to 11.5 | pass |
 | T4 | optimizer | Shift Changes by the end of day 1 | 2 | 2 to 4 | pass, near limit |
+| S4 | optimizer | most texts in the first 5 min of a session | 2 | 0 to 2 | pass, near limit |
 | P2 | optimizer | longest wait, no prestige available | 372 s | 0 to 600 | pass |
 | target | optimizer | median wait, act 2 | 6 s | 15 to 150 | off target |
 | target | optimizer | median wait, act 3 | 14 s | 30 to 240 | off target |
@@ -115,6 +126,7 @@
 | T4 | idle | Transfer 3 | 14.3 days | 10 to 20 | pass |
 | T3 | idle | game complete | 16.7 days | 13 to 24 | pass |
 | T4 | idle | Shift Changes by the end of day 1 | 1 | 0 to 1 | pass, near limit |
+| S4 | idle | most texts in the first 5 min of a session | 2 | 0 to 2 | pass, near limit |
 | P4 | idle | checks with a meaningful decision | 1 share | 1 to 1 | pass |
 | P5 | idle | slowest first purchase or reset in a check | 0 s | 0 to 10 | pass |
 | S2 | idle | checks with a new text | 1 share | at least 0.75 | pass |
@@ -124,3 +136,4 @@
 | F2 | idle | Waiting at the end | 0 | 0 to 0 | pass |
 | F3 | idle | length of the Release | 4 min | 3 to 6 | pass |
 | T2 | optimizer | days sooner than Active | 0.226 share | at least 0.1 | pass |
+| B1 | active / optimizer | different purchases in the first 200 | 0.77 share | 0.2 to 1 | pass |

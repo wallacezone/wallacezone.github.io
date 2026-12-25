@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG as cfg } from './config.mjs';
 import * as E from './economy.mjs';
 import { play } from './bots.mjs';
+import { constants } from './constants.mjs';
 import { playAll } from './pool.mjs';
 import { game } from './variants.mjs';
 
@@ -162,4 +163,13 @@ test('the standing order rebuys what an earlier shift had, within its share, and
 test('games are the same in a worker and in the main thread, and twice in a row', async () => {
   const jobs = [{ bot: 'idle' }, { bot: 'idle', param: 'price', factor: 1.1 }]; const a = await playAll(cfg, jobs); const b = await playAll(cfg, jobs);
   assert.deepEqual(a, b); assert.deepEqual(a, jobs.map((j) => copy(game(cfg, j))));
+});
+test('the GDD table of constants covers every value of the configuration', () => {
+  const names = constants(cfg).flatMap((r) => r[0]); const missing = [];
+  const walk = (v, path) => {
+    if (Array.isArray(v) && v[0]?.id) v.forEach((x) => walk(x, `${path}.${x.id}`));
+    else if (v && typeof v === 'object' && !Array.isArray(v)) for (const k in v) walk(v[k], path ? `${path}.${k}` : k);
+    else if (!names.some((n) => (n.endsWith('.*') ? path.startsWith(n.slice(0, -1)) : n === path))) missing.push(path);
+  };
+  walk(cfg, ''); assert.deepEqual(missing, []);
 });
