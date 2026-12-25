@@ -20,10 +20,10 @@ export const CONFIG = {
     { id: 'selector', name: 'Selector', price: 60e3, output: 55, needs: 6 },
     { id: 'relay', name: 'Relay Rack', price: 520e3, output: 280, needs: 8 },
     { id: 'repeater', name: 'Repeater', price: 3.5e6, output: 2000, needs: 10 },
-    { id: 'trunk', name: 'Trunk Route', price: 70e6, output: 25e3, needs: 12 },
-    { id: 'hall', name: 'Switch Hall', price: 1.6e9, output: 330e3, needs: 12 },
-    { id: 'radio', name: 'Radio Link', price: 40e9, output: 4.8e6, needs: 12 },
-    { id: 'automatic', name: 'Automatic Exchange', price: 1.2e12, output: 80e6, needs: 12 },
+    { id: 'trunk', name: 'Trunk Route', price: 150e6, output: 27e3, needs: 12 },
+    { id: 'hall', name: 'Switch Hall', price: 8e9, output: 400e3, needs: 12 },
+    { id: 'radio', name: 'Radio Link', price: 500e9, output: 7.5e6, needs: 12 },
+    { id: 'automatic', name: 'Automatic Exchange', price: 40e12, output: 180e6, needs: 12 },
   ],
   // An item upgrade doubles one item. Price: `units` times the price of the unit number `at`.
   itemUpgrades: { at: [10, 35, 70, 110, 160, 210, 260], units: 3.5, mult: 2 },
@@ -46,19 +46,51 @@ export const CONFIG = {
     long: { half: 5 * HOUR, ready: 10 * HOUR, names: 6 },
   },
   familyCap: { nights: 0.30, hands: 0.45 },
-  // Callers of act 1. The other eight are set in phase 4 and follow the same rules.
+  // `ring`: when the caller appears, as a story position (see `position` in economy.mjs). `late`: positions that open instalments 4 and 5.
   callers: [
-    { id: 'ada', name: 'Ada', side: 'hill', temper: 'steady', family: 'traffic', ceiling: 0.40 },
-    { id: 'teo', name: 'Teo', side: 'shore', temper: 'brief', family: 'hands', ceiling: 0.15 },
-    { id: 'bruna', name: 'Bruna', side: 'hill', temper: 'long', family: 'nights', ceiling: 0.20 },
-    { id: 'ivo', name: 'Ivo', side: 'shore', temper: 'steady', family: 'trust', ceiling: 0.40 },
+    { id: 'ada', name: 'Ada', side: 'hill', seeks: 'teo', temper: 'steady', family: 'traffic', ceiling: 0.30, ring: -1, late: [0.05, 1.03] },
+    { id: 'teo', name: 'Teo', side: 'shore', seeks: 'ada', temper: 'brief', family: 'hands', ceiling: 0.15, ring: -1, late: [0.15, 1.3] },
+    { id: 'bruna', name: 'Bruna', side: 'hill', seeks: 'ivo', temper: 'long', family: 'nights', ceiling: 0.20, ring: -1, late: [0.35, 2.05] },
+    { id: 'ivo', name: 'Ivo', side: 'shore', seeks: 'bruna', temper: 'steady', family: 'trust', ceiling: 0.40, ring: -1, late: [0.6, 2.4] },
+    { id: 'marta', name: 'Marta', side: 'hill', seeks: 'nino', temper: 'steady', family: 'ledger', ceiling: 0.08, ring: 0, late: [1.08, 2.15] },
+    { id: 'nino', name: 'Nino', side: 'shore', seeks: 'marta', temper: 'brief', family: 'traffic', ceiling: 0.15, ring: 0.08, late: [1.2, 2.6] },
+    { id: 'oto', name: 'Oto', side: 'hill', seeks: 'irma', temper: 'long', family: 'trust', ceiling: 0.60, ring: 0.25, late: [1.45, 3.05] },
+    { id: 'irma', name: 'Irma', side: 'shore', seeks: 'oto', temper: 'steady', family: 'hands', ceiling: 0.30, ring: 0.5, late: [1.7, 3.3] },
+    { id: 'lea', name: 'Lea', side: 'hill', seeks: 'vera', temper: 'steady', family: 'nights', ceiling: 0.15, ring: 1, late: [2, 3] },
+    { id: 'vera', name: 'Vera', side: 'shore', seeks: 'lea', temper: 'long', family: 'traffic', ceiling: 0.40, ring: 1.35, late: [2, 3.1] },
+    { id: 'elsa', name: 'Elsa', side: 'hill', seeks: 'office', temper: 'brief', family: 'ledger', ceiling: 0.05, ring: 2, late: [2.3, 3.2] },
+    { id: 'office', name: 'The Office', side: 'shore', seeks: 'elsa', temper: 'long', family: 'ledger', ceiling: 0.15, ring: 2.25, late: [3, 3.45] },
   ],
-  book: { perEntry: 0.05, price: 1, growth: 1.6 }, // Address Book: all output +5% for each entry
+  book: { perEntry: 0.2, price: 1, growth: 1.6 }, // Address Book: all output +20% for each entry
   instalments: [2 * MIN, 25 * MIN, 4 * HOUR, 8 * HOUR, 12 * HOUR],
-  text: { onArrival: 2, spacing: 20 * MIN, drip: 40 * MIN, scripted: 10 * MIN },
+  text: { onArrival: 2, spacing: 20 * MIN, drip: 40 * MIN, notes: [10, 14], scripted: 10 * MIN },
 
   // Lifetime calls that show each new thing, first shift only.
   unlocks: { question: 610, report: 1200, lamps: 2900, cord1: 15000, cord2: 34000, quotaBar: 62000, caller3: 570000, caller4: 5500000 },
-  quota: 100e6, // calls connected in the first shift
+  quota: [100e6, 1e11, 1e13, 1e13], // calls connected in a shift before the Register can be signed, by post
   minShift: 65 * MIN, // shortest first shift, counted from the second cord
+  laterShift: 45 * MIN, // shortest later shift. Both clocks also run while the game is closed
+
+  // Layer 1. Total Seniority of a post: scale * (calls connected in the post / quota)^power. A shift pays the difference it makes,
+  // times the Ledger lines and the plan.
+  seniority: { scale: 10, power: 0.25, perPoint: 0.05 },
+  plans: [ // one for each shift, chosen when signing
+    { id: 'staff', name: 'Full Staff', output: 1.4 },
+    { id: 'watch', name: 'Long Watch', growth: 2, ceiling: 1.6 },
+    { id: 'overtime', name: 'Overtime', seniority: 1.25 },
+  ],
+  // Layer 2. Seniority earned in a post that opens each Transfer, and at last the Release.
+  required: [3200, 4600, 6600, 14e3],
+  pace: 0.5, // story position inside an act = (Seniority / required)^pace
+  clearance: { scale: 10, unit: 1e17, power: 0.3, perPoint: 1 },
+  posts: [ // the first post is the Night Desk, with no rule
+    { id: 'listening', name: 'Listening Room', ceiling: 1.5 },
+    { id: 'directory', name: 'Directory', names: 3 },
+    { id: 'machine', name: 'Machine Hall', output: 1.25 },
+  ],
+  pairPrize: 1.5, // two ready lines of a pair closed together, from the first Transfer
+  cords: { shift: 3, transfers: [3, 4, 5, 5] },
+  opens: { trunk: [1, 0], hall: [2, 0], radio: [0, 1], automatic: [0, 2] }, // shifts and transfers made
+  automatic: { items: [0, 4, 7, 8, 9], handover: 0.75, handoverTransfer: 0.3, budget: 0.02 }, // cheapest items bought alone: act 1, act 2, after each Transfer
+  release: { seconds: 240, power: 3 },
 };

@@ -6,14 +6,16 @@ const M = 60; const H = 3600;
 const at = (log, id, clock = 'online') => log.events.find((e) => e.id === id)?.[clock] ?? Infinity;
 const median = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? (b[(b.length - 1) >> 1] + b[b.length >> 1]) / 2 : NaN; };
 
+/** The part of a wait in which no prestige was available. */
+const blocked = (log, a, z) => (log.signable ?? []).reduce((w, [x, y]) => w - Math.max(0, Math.min(z, y) - Math.max(a, x)), z - a);
 /** Waits between purchases while online. Each session starts and ends one. */
 export function gaps(log) {
   const out = [];
   log.sessions.forEach((ses, n) => {
     let last = ses.online0;
-    for (const p of log.purchases) if (p.session === n) { out.push({ gap: p.online - last, online: p.online }); last = p.online; }
+    for (const p of log.purchases) if (p.session === n) { out.push({ gap: p.online - last, blocked: blocked(log, last, p.online), online: p.online }); last = p.online; }
     const end = log.sessions[n + 1]?.online0 ?? log.end.online;
-    if (end > last) out.push({ gap: end - last, online: end, open: true });
+    if (end > last) out.push({ gap: end - last, blocked: blocked(log, last, end), online: end, open: true });
   });
   return out;
 }
@@ -64,6 +66,59 @@ export function check(cfg, log) {
     add('S2', 'checks with a new text', has.filter(Boolean).length / checks.length, 0.75, Infinity, undefined, 'share');
   }
   add('S3', 'texts heard by minute 10', log.texts.filter((x) => x.online <= 10 * M).length, 5, Infinity);
+  return rows;
+}
+
+const DAY = 24 * H;
+export const GAME = { // days elapsed: [aim, lo, hi]
+  active: { transfer1: [3, 2, 4.5], transfer2: [5.5, 4, 8], transfer3: [7.5, 5.5, 11], end: [9, 7, 14] },
+  optimizer: { transfer1: [2.5, 1.5, 4], transfer2: [4.5, 3, 6.5], transfer3: [6.2, 4.5, 9], end: [7.5, 5.5, 11.5] },
+  idle: { transfer1: [6, 4, 8.5], transfer2: [10.5, 7, 14.5], transfer3: [14.5, 10, 20], end: [18, 13, 24] },
+};
+const DAY1 = { active: [2, 3], optimizer: [2, 4], idle: [0, 1] };
+const BAND = { active: [[30, 120], [60, 180]], optimizer: [[15, 150], [30, 240]] };
+export const back = (r) => (r.done ? r.on / r.was.on : Infinity);
+
+/** The thresholds that need the whole game. */
+export function checkGame(cfg, log) {
+  const rows = []; const { name } = log;
+  const add = (id, what, value, lo, hi, unit = '') => {
+    const pass = value >= lo && value <= hi; const span = Number.isFinite(hi) ? hi - Math.max(lo, 0) : lo;
+    const near = pass && lo !== hi && ((Number.isFinite(hi) && value > hi - 0.2 * span) || (lo > 0 && value < lo + 0.2 * span));
+    rows.push({ id, profile: name, what, value, lo, hi, unit, pass, near });
+  };
+  const warn = (what, value, lo, hi) => rows.push({ id: 'target', profile: name, what, value, lo, hi, unit: 's', pass: true, near: value < lo || value > hi });
+  for (const [id, [, lo, hi]] of Object.entries(GAME[name])) add(id === 'end' ? { active: 'T1', optimizer: 'T2', idle: 'T3' }[name] : 'T4', id === 'end' ? 'game complete' : `Transfer ${id.at(-1)}`, at(log, id, 't') / DAY, lo, hi, 'days');
+  add('T4', 'Shift Changes by the end of day 1', log.resets.filter((r) => r.kind === 'shift' && r.day < 1).length, ...DAY1[name]);
+  const online = [...log.texts.map((x) => x.online), log.release?.on0 ?? log.end.online];
+  if (name !== 'idle') {
+    const g = gaps(log).filter((x) => x.online > 10 * M); const turn = at(log, 'transfer1'); const first = at(log, 'shiftChange');
+    add('P2', 'longest wait, no prestige available', Math.max(...g.map((x) => x.blocked)), 0, 600, 's');
+    const band = (a, z) => median(g.filter((x) => !x.open && x.online > a && x.online <= z).map((x) => x.gap));
+    warn('median wait, act 2', band(first, turn), ...BAND[name][0]); warn('median wait, act 3', band(turn, Infinity), ...BAND[name][1]);
+    add('R1', 'slowest return to the peak / time it took before', Math.max(...log.resets.map(back)), 0, 1 / 3, 'x');
+    const r = log.ratio.map((x) => x.value);
+    add('A1', 'attended / unattended, lowest minute', Math.min(...r), 1.5, 3, 'x'); add('A1', 'attended / unattended, highest minute', Math.max(...r), 1.5, 3, 'x');
+    if (name === 'active') add('A1', 'attended / unattended, average', r.reduce((x, y) => x + y, 0) / r.length, 1.9, 2.3, 'x');
+    add('S1', 'longest time online without a new text', Math.max(...online.slice(1).map((x, i) => x - online[i])) / M, 0, 45, 'min');
+  } else {
+    const checks = log.sessions.slice(1); const inside = (c, e) => e.t >= c.from && e.t <= c.to; const worth = (r, c) => r.t0 >= c.from && r.t0 <= c.to && r.g >= 1.5;
+    add('P4', 'checks with a meaningful decision', checks.filter((c) => c.out1 >= 1.1 * c.out0 || log.resets.some((r) => worth(r, c)) || log.events.some((e) => e.choice && inside(c, e))).length / checks.length, 1, 1, 'share');
+    add('P5', 'slowest first purchase or reset in a check', Math.max(...checks.map((c) => Math.min(c.first ?? Infinity, ...log.resets.filter((r) => r.t0 >= c.from && r.t0 <= c.to).map((r) => r.t0 - c.from)))), 0, 10, 's');
+    const has = checks.map((c, k) => log.texts.some((x) => x.session === k + 1)); let dry = 0; let most = 0; for (const h of has) { dry = h ? 0 : dry + 1; most = Math.max(most, dry); }
+    add('S2', 'checks with a new text', has.filter(Boolean).length / checks.length, 0.75, Infinity, 'share'); add('S2', 'most checks in a row without one', most, 0, 1);
+  }
+  if (name === 'optimizer') {
+    add('L2', 'ready prizes left for another hour', log.prizes.filter((p) => p.held >= H).length / log.prizes.length, 0.25, 0.75, 'share');
+    add('L2', 'acts 2 and 3 with both choices made', [2, 3].filter((a) => [true, false].every((h) => log.prizes.some((p) => p.act === a && (p.held >= H) === h))).length, 2, 2);
+    const all = Object.values(log.cordTime); add('L3', 'largest share of cord time for one caller', Math.max(...all) / all.reduce((a, b) => a + b, 0), 0, 0.35, 'share');
+  }
+  if (log.release?.seconds) {
+    const { release: r } = log;
+    add('F1', 'peak output in the Release / attended output before', r.peak / r.output, 100, Infinity, 'x');
+    add('F2', 'calls released / Waiting at the start', log.state.released / r.waiting0, 1 - 1e-9, 1 + 1e-9); add('F2', 'Waiting at the end', r.waiting, 0, 0);
+    add('F3', 'length of the Release', r.seconds / M, 3, 6, 'min');
+  }
   return rows;
 }
 

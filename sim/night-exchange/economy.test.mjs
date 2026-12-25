@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as cfg } from './config.mjs';
 import * as E from './economy.mjs';
+import { play } from './bots.mjs';
 
 const close = (a, b, rel = 1e-9) => assert.ok(Math.abs(a - b) <= rel * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
 /** A mid-game state with the given callers on the line. */
@@ -74,10 +75,64 @@ test('lamps: the board holds 6, and answering all gives the intended ratio', () 
   close((s.life - from) / idle, 1 + cfg.lamps.share, 1e-6);
 });
 test('the first shift cannot end before its minimum time', () => {
-  const s = E.newGame(cfg); s.run = s.life = cfg.quota * 2; E.unlock(cfg, s); assert.ok(!s.seen.quota);
+  const s = E.newGame(cfg); s.run = s.life = cfg.quota[0] * 2; E.unlock(cfg, s); assert.ok(!s.seen.quota);
   E.offline(cfg, s, cfg.minShift - 1); assert.ok(!s.seen.quota); E.offline(cfg, s, 1); assert.ok(s.seen.quota);
 });
 test('cannot buy what is not on sale or not affordable, nor open more lines than cords', () => {
   const s = E.newGame(cfg); s.calls = 1e9; assert.ok(!E.buy(cfg, s, 1)); assert.ok(E.buy(cfg, s, 0, 3)); assert.ok(E.buy(cfg, s, 1));
   s.calls = 1; assert.ok(!E.buy(cfg, s, 0)); assert.ok(!E.openLine(cfg, s, 'ada'));
+});
+
+/** A late state: third post, a plan, a post, and lines of every family. */
+function late(plan = 'watch', post = 'listening', ids = ['ada', 'marta', 'oto', 'irma', 'lea']) {
+  const s = state([], [120, 110, 100, 90, 80, 70, 60, 40, 20, 5]); s.shifts = 9; s.transfers = 2; s.life = 1e19; s.run = s.held = 1e18;
+  s.seniority = 500; s.clearance = 100; s.plan = plan; s.post = post; s.known = 12; s.cords = 5; ids.forEach((id) => assert.ok(E.openLine(cfg, s, id))); return s;
+}
+test('time away equals time open with a plan, a post and Trust lines too', () => {
+  for (const [plan, post] of [['watch', 'listening'], ['staff', 'machine'], ['overtime', 'directory']]) {
+    const a = late(plan, post); const b = copy(a); const c = { ...cfg, tick: 1 }; const base = E.base(cfg, b); let calls = 0;
+    for (let k = 0; k < 8 * 3600; k += 1) { calls += E.away(c, b, base); E.step(c, b, 0, base); }
+    close(E.offline(cfg, a, 8 * 3600), calls, 2e-4); a.lines.forEach((l, k) => close(l.age, b.lines[k].age, 2e-4));
+  }
+});
+test('one long shift or two short ones with the same calls pay the same Seniority', () => {
+  const q = cfg.quota[2]; const a = late('staff', 'machine', []); a.held = 0; a.run = 50 * q; a.seen.quota = true; const b = copy(a); b.run = 20 * q;
+  const one = E.shiftChange(cfg, a, 'staff'); let two = E.shiftChange(cfg, b, 'staff'); b.run = 30 * q; b.seen.quota = true; two += E.shiftChange(cfg, b, 'staff');
+  assert.ok(one - two >= 0 && one - two <= 1, `${one} and ${two}`); // rounding down, once or twice
+});
+test('a Shift Change keeps lines, Names and part of the cheap equipment, and takes the rest', () => {
+  const s = late(); s.names = 7; s.entries = 3; s.seen.quota = true; const before = copy(s); const gain = E.shiftChange(cfg, s, 'staff');
+  assert.ok(gain > 0); assert.equal(s.seniority, before.seniority + gain); assert.equal(s.calls, 0); assert.deepEqual(s.upgrades, {});
+  assert.deepEqual(s.lines, before.lines); assert.equal(s.names, 7); assert.equal(s.entries, 3); assert.equal(s.life, before.life);
+  const n = cfg.automatic.items[3]; s.owned.forEach((k, i) => assert.equal(k, i < n ? Math.floor(before.owned[i] * cfg.automatic.handover) : 0));
+});
+test('a later shift lasts at least its minimum time', () => {
+  const s = late(); s.seen.quota = true; E.shiftChange(cfg, s, 'staff'); s.run = cfg.quota[2] * 9;
+  E.offline(cfg, s, cfg.laterShift - 1); assert.ok(!s.seen.quota); assert.equal(E.shiftChange(cfg, s, 'staff'), 0); E.offline(cfg, s, 1); assert.ok(s.seen.quota);
+});
+test('a Transfer pays Clearance from lifetime calls and the prizes that are ready', () => {
+  const s = late('staff', 'machine', ['ada', 'marta', 'oto']); s.lines[0].open = 5 * 3600; s.clearance = 5; s.seniority = cfg.required[2]; s.seen.quota = true;
+  const total = Math.floor(cfg.clearance.scale * (s.life / cfg.clearance.unit) ** cfg.clearance.power);
+  E.transfer(cfg, s, 'directory', 'staff'); assert.equal(s.clearance, total); assert.equal(s.names, 3); assert.equal(s.seniority, 0); assert.equal(s.entries, 0);
+  assert.equal(s.lines.length, 0); assert.equal(s.transfers, 3); assert.equal(s.post, 'directory'); assert.equal(E.clearanceGain(cfg, s), 0);
+});
+test('Ten seconds pays half as much again, for a ready pair only', () => {
+  const s = late('staff', 'machine', ['oto', 'irma']); assert.equal(E.closePair(cfg, s, 'oto'), 0); s.lines.forEach((l) => { l.open = 11 * 3600; });
+  assert.equal(E.closePair(cfg, s, 'oto'), Math.ceil(1.5 * (6 + 3))); assert.equal(s.lines.length, 0);
+});
+test('automatic buying never spends more than its share at once and leaves the dear items alone', () => {
+  const s = late(); s.calls = 1e18; const n = E.automated(cfg, s); const owned = s.owned.slice(); E.autoBuy(cfg, s);
+  s.owned.forEach((k, i) => (i < n ? assert.ok(k > owned[i]) : assert.equal(k, owned[i])));
+  const spent = 1 - s.calls / 1e18; assert.ok(spent > 0 && spent <= cfg.automatic.budget * (n + 2 * n * cfg.itemUpgrades.at.length), String(spent)); s.calls = 1; assert.ok(!E.autoBuy(cfg, s));
+});
+test('the Release pays exactly what was waiting and ends at zero', () => {
+  const s = late('staff', 'machine', []); s.transfers = 3; s.seniority = cfg.required[3]; s.seen.quota = true; const held = E.waiting(cfg, s); const { life } = s;
+  assert.ok(E.refuse(cfg, s)); assert.equal(s.lines.length, 12); let made = 0; let k = 0;
+  while (E.waiting(cfg, s) > 0) { assert.ok(!E.directDialling(cfg, s)); made += E.step(cfg, s); k += 1; }
+  assert.ok(Math.abs(k * cfg.tick - cfg.release.seconds) <= cfg.tick * 1.01); assert.equal(s.released, held); close(s.life, life + held + made); assert.equal(held, 9 * life);
+  s.lines.length = 12; assert.ok(E.directDialling(cfg, s)); assert.ok(s.ended); assert.equal(s.calls, 0);
+});
+test('Idle finishes the game, and every number stays far from the limits of a double', () => {
+  const l = play(cfg, 'idle'); assert.ok(l.state.ended); assert.ok(l.state.life < 1e40 && Number.isFinite(l.state.life));
+  assert.ok(Math.max(...E.upgrades(cfg).map((u) => u.price)) < 1e40);
 });
