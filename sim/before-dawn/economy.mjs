@@ -359,16 +359,19 @@ export function tell(cfg, s) {
   const say = (id) => { if (!s.told.includes(id)) { s.told.push(id); now.push(id); } };
   say('opening');
   if (s.meterSeen) say('meter');
+  if (s.dialOn) say('dial');
+  if (s.beamOn) say('beam');
   if (s.blackouts) say('blackout');
   for (let i = 2; i <= Math.min(s.blackouts, cfg.logLines + 1); i += 1) say(`log:${i - 1}`);
   for (let i = 1; i <= s.courses; i += 1) say(`course${i}`);
-  for (const id of s.revealed) if (!placeById(cfg, id).ending) say(`place:${id}`);
+  for (const id of s.revealed) say(placeById(cfg, id).ending ? id : `place:${id}`);
+  if (mayDawn(cfg, s)) say('choice');
   s.owned.forEach((n, i) => cfg.resident.at.forEach((need, part) => {
     const id = `resident:${cfg.sources[i].id}:${part + 1}`;
     if (n < need || s.told.includes(id) || s.letters.includes(id)) return;
     if (s.act === 1 || part === 0) say(id); else s.letters.push(id);
   }));
-  if (s.dawn) say('dawn');
+  if (s.dawn) say(`ending:${s.dawn}`);
   if (!now.length && s.letters.length && s.quiet >= cfg.letters.quiet) say(s.letters.shift());
   if (now.length) s.quiet = 0;
   return now;

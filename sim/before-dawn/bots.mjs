@@ -165,8 +165,8 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
   };
 
   const { tick } = cfg; const every = Math.max(1, Math.round(bot.shop / tick)); const minute = Math.round(M / tick); let count = 0;
-  let over = false;
-  for (let d = 0; d < maxDays && !over; d += 1) for (const [a, b] of bot.sessions(d)) {
+  let over = false; const sessions = plan.sessions ?? bot.sessions; const habit = plan.buys ? { ...bot, buys: plan.buys } : bot;
+  for (let d = 0; d < maxDays && !over; d += 1) for (const [a, b] of sessions(d)) {
     const from = d * DAY + a; const to = d * DAY + b;
     if (from > t) {
       const before = E.mayDawn(cfg, s) || s.target !== 'horizon' ? null : structuredClone(s);
@@ -188,17 +188,21 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
       if (s.dialOn && online < (bot.tuneUntil ?? Infinity) && s.needle >= cfg.dial.hold[s.act - 1] / bot.tune) E.tapDial(s);
       if (s.beamOn && !s.target) { const id = chooseTarget(cfg, s, name === 'idle' && online < 8 * M ? 'active' : name, E.beamRate(cfg, s, base)); if (id) E.aim(cfg, s, id); }
       if (s.blackouts && s.target && !s.queue && k % every === 0) { const id = chooseTarget(cfg, s, name, E.beamRate(cfg, s, base)); if (id) E.setQueue(cfg, s, id); }
-      if (k % every === 0) {
+      // A relaxed plan opens the shop only every plan.look[act] seconds, except in the first 2 minutes of a run, and then buys all it can.
+      const relaxed = plan.look && s.act > 1 && online - resetOnline > 2 * M; const look = relaxed ? Math.round(plan.look[s.act - 2] / tick) : every;
+      if (k % look === 0) {
         if (E.mayDawn(cfg, s)) {
           log.horizon ??= t;  E.endGame(cfg, s, 'stop'); log.dawn = { t, online }; watch(); over = true; break; }
-        if (k % (every * 5) === 0 && s.act + s.blackouts > 0 && stop !== 'blackout' && tryReset(to - t, k === 0)) { base = E.output(cfg, s); session.resets += 1; watch(); units = E.sum(s.owned); }
+        if ((relaxed || k % (every * 5) === 0) && s.act + s.blackouts > 0 && stop !== 'blackout' && tryReset(to - t, k === 0)) { base = E.output(cfg, s); session.resets += 1; watch(); units = E.sum(s.owned); }
+        for (let press = 0; press < (relaxed ? 20 : 1); press += 1) {
         const act = name === 'optimizer' ? payback(cfg, s, bot, turns)
-          : instinct(cfg, s, bot, base * (s.dialOn ? 2 : 1) + turns * E.crankValue(cfg, s), online < 10 * M);
+          : instinct(cfg, s, s.act > 1 ? habit : bot, base * (s.dialOn ? 2 : 1) + turns * E.crankValue(cfg, s), online < 10 * M);
         if (act && (act.type === 'source' ? E.buySource(cfg, s, act.i, act.k) : E.buyUpgrade(cfg, s, act.id))) {
           log.purchases.push({ t, online, session: log.sessions.length - 1, what: act.id ?? cfg.sources[act.i].id, k: act.k ?? 1 });
           log.waits.push({ gap: wait, online }); wait = 0;
           session.buys += 1; const next = E.output(cfg, s); if (next > base * 1.02) lastBuy = online;
           base = next; units = E.sum(s.owned); peaks(base);
+        } else break;
         }
       }
       const gain = E.step(cfg, s, turns, base);
@@ -241,4 +245,17 @@ export const strategies = (cfg) => [
   ...cfg.blackout.promises.map((p) => ({ choice: 'First promise', name: p.name, plan: { promise: p.id } })),
   ...cfg.course.headings.map((h) => ({ choice: 'Heading', name: h.name, plan: { heading: () => h.id } })),
   ...cfg.course.lever.map((x) => ({ choice: 'Engine lever', name: `${x * 100}%`, plan: { lever: () => x } })),
+];
+
+/** Active players with other habits. Reported, not judged. */
+const hours = (...list) => () => list.map(([a, b]) => [a * H, b * H]);
+export const habits = [
+  { name: 'Active, as in section 2', plan: {} },
+  { name: 'The same, buying Max instead of x10 from act 2', plan: { buys: 'max' } },
+  { name: 'Relaxed: looks at the shop every 2 min in act 2 and every 5 min in act 3, buys Max', plan: { buys: 'max', look: [2 * M, 5 * M] } },
+  { name: 'Six sessions of 30 min', plan: { sessions: hours([0, 0.5], [2.5, 3], [5, 5.5], [7.5, 8], [10, 10.5], [13, 13.5]) } },
+  { name: 'Two sessions of 90 min', plan: { sessions: hours([0, 1.5], [12, 13.5]) } },
+  { name: 'One session of 3 h', plan: { sessions: hours([12, 15]) } },
+  { name: 'One session of 1 h', plan: { sessions: hours([12, 13]) } },
+  { name: 'Two days off every week', plan: { sessions: (d) => (d % 7 === 4 || d % 7 === 5 ? [] : three) } },
 ];

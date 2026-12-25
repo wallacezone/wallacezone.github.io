@@ -188,3 +188,12 @@ test('Promises: one for each Blackout, and Neighbours only in act 2', () => {
   assert.ok(E.makePromise(cfg, s, 'openDoor')); assert.equal(E.slots(cfg, s), before + 1);
   assert.equal(E.makePromise(cfg, s, 'spareKeys'), false);
 });
+
+test('Story: exactly 142 fragments exist, and each one is told once', () => {
+  const s = E.newGame(cfg); const seen = [...E.tell(cfg, s)];
+  Object.assign(s, { meterSeen: true, dialOn: true, beamOn: true }); seen.push(...E.tell(cfg, s));
+  Object.assign(s, { act: 3, blackouts: 40, courses: 3, revealed: cfg.places.map((p) => p.id), owned: cfg.sources.map(() => 250) });
+  for (let i = 0; i < 200; i += 1) { s.quiet = cfg.letters.quiet; seen.push(...E.tell(cfg, s)); }
+  assert.ok(E.endGame(cfg, s, 'stop')); seen.push(...E.tell(cfg, s)); s.dawn = 'run'; seen.push(...E.tell(cfg, s));
+  assert.equal(seen.length, 142); assert.equal(new Set(seen).size, 142);
+});

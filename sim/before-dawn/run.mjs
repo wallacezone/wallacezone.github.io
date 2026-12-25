@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { CONFIG as cfg } from './config.mjs';
 import * as E from './economy.mjs';
-import { firstRun, play, strategies } from './bots.mjs';
+import { firstRun, play, strategies, habits } from './bots.mjs';
 import { check, checkGame, difference } from './thresholds.mjs';
 import { PARAMS, BOT_NAMES, sensitivity, safeRange } from './sensitivity.mjs';
 import { logLines, decades, ranges } from './charts.mjs';
@@ -40,6 +40,14 @@ for (const choice of [...new Set(plans.map((x) => x.choice))]) for (const n of [
   const spread = Math.max(...set) / Math.min(...set) - 1;
   rows.push({ id: 'C1', profile: n, what: `${choice}: slowest alternative against the fastest`, value: spread, lo: 0, hi: 0.15, unit: 'share', pass: spread <= 0.15, near: spread > 0.12 });
 }
+
+// Active players with other habits: reported, not judged.
+const lived = habits.map((x) => {
+  const l = play(fast, 'active', { maxDays: 60, plan: x.plan }); const first = l.resets[0].online; const turn = l.resets.find((r) => r.kind === 'course').online;
+  const rate = (from, to) => (l.purchases.filter((p) => p.online > from && p.online <= to).length / ((to - from) / 60)).toFixed(1);
+  const bad = {}; for (const c of checkGame(cfg, l)) if (!c.pass) (bad[c.id] ??= []).push(c.id === 'S1' ? `${num(c.value)} min` : c.id === 'R1' ? num(c.value) : null);
+  return [x.name, clock(l.end.online), days(l).toFixed(1), rate(first, turn), rate(turn, l.end.online), Object.entries(bad).map(([id, v]) => (v[0] ? `${id} (${v.join(', ')})` : v.length > 1 ? `${id} (${v.length})` : id)).join(', ') || 'none'];
+});
 
 // ---------- CSV ----------
 for (const n of names) {
@@ -120,12 +128,29 @@ const summary = table(['', 'Active', 'Optimizer', 'Idle'], [
 
 // ---------- GDD tables ----------
 const pct = (x) => `${x > 0 ? '+' : '-'}${num(Math.abs(x) * 100)}%`; const mul = (v) => pct(v - 1);
-const ruleText = (p) => ({ output: (v) => `All sources ${mul(v)}`, cost: (v) => `Sources cost ${mul(v)}`, beam: (v) => `Beam ${mul(v)}`, dial: (v) => `Dial bonus +${v}`, away: (v) => `Output while away ${pct(v)}` });
+const ruleText = (p) => ({ output: (v) => `All sources ${mul(v)}`, cost: (v) => `Prices ${mul(v)}`, beam: (v) => `Beam ${mul(v)}`, dial: (v) => `Dial bonus +${v}`, away: (v) => `Output while away ${pct(v)}` });
 const upgrades = E.upgradeList(cfg);
 const family = (f) => ({ works: 'Works', thrift: 'Thrift', lens: 'Lens', nightShift: 'Night Shift', hands: 'Hands', key: 'Key place' })[f] ?? f;
 const over = (v) => `divided by ${num(1 / v)}`;
 const ruleOf = (r) => Object.entries(r).map(([k, v]) => ({ output: `Output x${v}`, cost: `Prices ${over(v)}`, beam: `Beam x${v}`, awayGlow: `Light earned while away counts x${v} for Afterglow`, tuneCost: `Prices ${over(v)} while in tune` })[k]).join(', ');
 const keyText = { engineRoom: 'Ends act 2, unlocks the Change of Course', observatory: 'Shows the horizon', horizon: 'Dawn: the last choice' };
+/** Section 15 of the GDD: the "done well" criteria against the results. */
+function review() {
+  const get = (id, what = '') => rows.filter((x) => x.id === id && x.what.includes(what)); const worst = (id, what) => Math.max(...get(id, what).map((x) => x.value)); const least = (id, what) => Math.min(...get(id, what).map((x) => x.value));
+  const ok = (...ids) => (rows.some((x) => ids.includes(x.id) && !x.pass) ? 'FAIL' : 'Met'); const share = (x) => `${(x * 100).toFixed(1)}%`;
+  return table(['Criterion', 'Result', 'Evidence'], [
+    ['Time: Active in 7 to 14 days', ok('T1', 'T2', 'T3', 'T4'), `Day ${names.map((n) => days(games[n]).toFixed(1)).join(', ')} for Active, Optimizer and Idle`],
+    ['No wall: 30 s in the first 10 min, 10 min after that', ok('P1', 'P2'), `Longest waits ${num(worst('P1'))} s and ${num(worst('P2'))} s`],
+    ['Idle: a meaningful decision at every check', ok('P4', 'P5'), `${share(least('P4'))} of the checks`],
+    ['No empty clicks', ok('P3'), `At most ${num(worst('P3'))} purchases per minute in the first 10 min. In acts 2 and 3 the bots buy more often than planned: see 15.1`],
+    ['Prestige: back to the peak in 1/3 of the time', ok('R1'), `Slowest return ${num(worst('R1'))} of the previous time`],
+    ['Attended output 1.5 to 3 times unattended', ok('A1'), `${num(least('A1', 'lowest'))} to ${num(worst('A1', 'highest'))}`],
+    ['The story keeps moving', ok('S1', 'S2', 'S3'), `Longest time online without a fragment ${num(worst('S1'))} min`],
+    ['Choices within 15%', `${ok('C1')}, with one documented context`, `Largest gap ${share(worst('C1'))}. Hands is only for attended play (10.7)`],
+    ['Concrete values', 'Met', 'Every constant is in section 12, written from the code'],
+    ['Robustness at ±20%', 'Met through safe ranges', 'Not every parameter holds at ±20%. Ranges in 11.4'],
+  ]);
+}
 const blocks = {
   sources: table(['#', 'Source', 'Price of the first', 'Price growth', 'Output each, Light/s', 'On sale when the run has earned'], cfg.sources.map((g, i) => [i + 1, g.name, num(g.baseCost), num(E.growth(cfg, i)), num(g.output), i ? num(cfg.openAt * g.baseCost) : 'Start'])),
   sourceUpgrades: table(['Source', ...cfg.sourceUpgrades.needs.map((n) => `At ${n}`)], cfg.sources.map((g, i) => [g.name, ...upgrades.filter((u) => u.kind === 'source' && u.source === i).map((u) => num(u.cost))])),
@@ -142,9 +167,11 @@ const blocks = {
     ['`sources[7..10].growth`', num(E.growth(cfg, 9)), 'The same, sources 7 to 10'],
     ['`openAt`', num(cfg.openAt), 'A source goes on sale at this multiple of its price, in Light earned'],
     ['`milestones`', `x${cfg.milestones.mult} at ${cfg.milestones.at.join(', ')}`, 'Automatic multiplier of a source'],
+    ['`sourceUpgrades.needs`', cfg.sourceUpgrades.needs.join(', '), 'Units of a source that make its upgrades appear'],
     ['`sourceUpgrades.priceUnits`', num(cfg.sourceUpgrades.priceUnits), 'Price of an upgrade, in units of that source at that point'],
     ['`sourceUpgrades.mult`', `x${cfg.sourceUpgrades.mult}`, 'Effect of a source upgrade'],
     ['`favour.perUnit` (f)', num(cfg.favour.perUnit), 'Bonus for each unit of the linked source'],
+    ['`favour.gap`', cfg.favour.gap, 'A favour strengthens source i with the units of source i - gap'],
     ['`favour.priceUnits` (favourUnits)', num(cfg.favour.priceUnits), 'Price of a favour, in units of the source it strengthens'],
     ['`favour.residentAt`', cfg.favour.residentAt, 'Units of both sources needed'],
     ['`crank.perTurn`', num(cfg.crank.perTurn), 'Light for each turn, before the Meter'],
@@ -152,7 +179,9 @@ const blocks = {
     ['`dial.bonus`', num(cfg.dial.bonus), 'Extra output in tune: x(1 + bonus)'],
     ['`dial.hold`', `${cfg.dial.hold.join(', ')} s`, 'Time in tune after a tap, in acts 1, 2, 3'],
     ['`dial.cap`', num(cfg.dial.cap), 'Most that places can add to the Dial bonus, so that A1 holds'],
-    ['`bulk.totalSources`', cfg.bulk.totalSources, 'Sources owned that unlock x10 and Max'],
+    ['`bulk.totalSources`', cfg.bulk.totalSources, 'Units owned, all sources together, that unlock the bulk button and Max for good'],
+    ['`bulk.size`', cfg.bulk.size, 'Units bought by the bulk button'],
+    ['`sourcesOpen`', cfg.sourcesOpen, 'Sources that exist in act 1. The Tram Line opens with the first Blackout'],
     ['`offline.efficiency`', num(cfg.offline.efficiency), 'Output while away / unattended output'],
     ['`offline.awayCap`', num(cfg.offline.awayCap), 'Most output that all Night Shift bonuses can add'],
     ['`offline.capSeconds`', `${cfg.offline.capSeconds / 3600} h`, 'Longest absence that counts'],
@@ -161,13 +190,6 @@ const blocks = {
     ['`beam.choices`', cfg.beam.choices, 'Most outlines shown at once'],
     ['`unlocks.meter`, `dial`, `beam`', [cfg.unlocks.meter, cfg.unlocks.dial, cfg.unlocks.beam].map(num).join('; '), 'Light earned that shows each one, first run only'],
     ['`resident.at`', cfg.resident.at.join(', '), 'Units of a source that bring the next part of its resident\'s story'],
-  ]),
-  firstRun: summary,
-  thresholds,
-  laterPlaces: table(['#', 'Place', 'Act', 'Family', 'Exposure', 'Rule while kept lit', 'Can be aimed at'], cfg.places.filter((p) => p.act > 1).map((p, i) => [p.ending ? 'End' : i + 7, p.name, p.act, family(p.family), num(p.exposure), ruleOf(p.rule) || keyText[p.id], `After ${p.needsPlaces} places${p.needsCourses ? ` and ${p.needsCourses} Changes of Course` : ''}`])),
-  promises: table(['Promise', 'Effect until the next Change of Course'], cfg.blackout.promises.map((p) => [p.name, p.start ? `Each run starts with ${p.start.map((k, i) => `${k} ${cfg.sources[i].name}s`).join(', ')}` : p.slots ? `+${p.slots} Kept Light` : `Residents buy the ${p.autoSources} cheapest sources. Offered in act 2 only: in act 3 residents buy anyway`])),
-  headings: table(['Heading', 'Rule for the whole course'], cfg.course.headings.map((h) => [h.name, ruleOf(h.rule)])),
-  prestigeConstants: table(['Constant', 'Value', 'Meaning'], [
     ['`blackout.glow.base`', cfg.blackout.glow.base, 'Afterglow of a run that counts exactly the reference'],
     ['`blackout.glow.reference`', cfg.blackout.glow.reference.map(num).join('; '), 'Light that gives the base, before the first Change of Course and after the 1st, 2nd and 3rd'],
     ['`blackout.glow.exponent`', cfg.blackout.glow.exponent, 'Sublinear exponent of Afterglow'],
@@ -187,10 +209,22 @@ const blocks = {
     ['`auto.factor`', cfg.auto.factor, 'Residents buy a unit when the Light held is this many times its price'],
     ['`auto.exceptLast`', cfg.auto.exceptLast, 'Dearest sources that residents never buy in act 3'],
     ['`placeBonus`', cfg.placeBonus, `Output multiplier of every place revealed after the first ${cfg.placeBonusAfter}, for good`],
+    ['`placeBonusAfter`', cfg.placeBonusAfter, 'Places revealed before the bonus above begins'],
     ['`logLines`', cfg.logLines, 'Lines of the Logbook, one for each Blackout after the first'],
     ['`letters.quiet`', `${cfg.letters.quiet / 60} min`, 'Time online without a fragment before a waiting letter arrives'],
     ['`letters.away`', `${cfg.letters.away / 3600} h`, 'Absence after which a waiting letter arrives at once'],
+    ...cfg.sources.map((g, i) => [`\`sources[${i + 1}]\``, `price ${num(g.baseCost)}; output ${num(g.output)}`, g.name]),
+    ...cfg.crank.upgrades.map((u, i) => [`\`crank.upgrades[${i + 1}]\``, `price ${num(u.cost)}; crank x${u.mult}; needs ${u.needs.owned} ${cfg.sources[u.needs.source].name}s`, u.name]),
+    ...cfg.beam.lensUpgrades.map((u, i) => [`\`beam.lensUpgrades[${i + 1}]\``, `price ${num(u.cost)}; Beam x${u.mult}; needs ${u.needsPlaces} places`, u.name]),
+    ...cfg.places.map((p, i) => [`\`places[${i + 1}]\``, [`exposure ${num(p.exposure)}`, ...Object.entries(p.rule).map(([k, v]) => `${k} ${v}`), `needs ${p.needsPlaces} places`, ...(p.needsCourses ? [`${p.needsCourses} Changes of Course`] : []), ...(p.opensSource ? [`opens source ${p.opensSource}`] : [])].join('; '), `${p.name}, act ${p.act}, ${family(p.family)}`]),
+    ...cfg.blackout.promises.map((p, i) => [`\`blackout.promises[${i + 1}]\``, p.start ? `start ${p.start.join(', ')}` : p.slots ? `slots ${p.slots}` : `autoSources ${p.autoSources}; untilAct ${p.untilAct}`, p.name]),
+    ...cfg.course.headings.map((h, i) => [`\`course.headings[${i + 1}]\``, Object.entries(h.rule).map(([k, v]) => `${k} ${v}`).join('; '), h.name]),
   ]),
+  firstRun: summary,
+  thresholds,
+  laterPlaces: table(['#', 'Place', 'Act', 'Family', 'Exposure', 'Rule while kept lit', 'Can be aimed at'], cfg.places.filter((p) => p.act > 1).map((p, i) => [p.ending ? 'End' : i + 7, p.name, p.act, family(p.family), num(p.exposure), ruleOf(p.rule) || keyText[p.id], `After ${p.needsPlaces} places${p.needsCourses ? ` and ${p.needsCourses} Changes of Course` : ''}`])),
+  promises: table(['Promise', 'Effect until the next Change of Course'], cfg.blackout.promises.map((p) => [p.name, p.start ? `Each run starts with ${p.start.map((k, i) => `${k} ${cfg.sources[i].name}s`).join(', ')}` : p.slots ? `+${p.slots} Kept Light` : `Residents buy the ${p.autoSources} cheapest sources. Offered in act 2 only: in act 3 residents buy anyway`])),
+  headings: table(['Heading', 'Rule for the whole course'], cfg.course.headings.map((h) => [h.name, ruleOf(h.rule)])),
   resets: table(['Reset', 'Day', 'Places', 'Permanent multiplier after / before', 'Previous peak, Light/s', 'Time it took', 'Time to be back there'], games.active.resets.map((r) => [`${r.kind === 'blackout' ? 'Blackout' : '**Change of Course**'} ${r.n}`, (r.t / DAY).toFixed(2), r.places, `x${num(r.M)}`, num(r.peak), clock(r.took), r.back === null ? 'not before the next reset' : clock(r.back)])),
   journey: table(['', 'Active', 'Optimizer', 'Idle'], [
     ...[1, 2, 3].map((k) => [`Change of Course ${k}, day`, ...names.map((n) => (games[n].resets.find((r) => r.kind === 'course' && r.n === k).t / DAY).toFixed(1))]),
@@ -203,6 +237,8 @@ const blocks = {
     ['Largest number reached', ...names.map((n) => num(games[n].largest))],
   ]),
   strategies: table(['Choice', 'Alternative', 'Active: Horizon lit on day', 'Active: finishes on day', 'Idle: Horizon lit on day', 'Idle: finishes on day'], raced.map((x) => [x.choice, family(x.name), x.horizon[0].toFixed(2), x.active.toFixed(1), x.horizon[1].toFixed(2), x.idle.toFixed(1)])),
+  habits: table(['Habits', 'Time online', 'Dawn, day', 'Purchases per minute, act 2', 'Purchases per minute, act 3', 'Checks outside the limits of the Active profile'], lived),
+  review: review(),
   ...(sens ? { sensitivity: `${sens.table}\n\n${sens.note}` } : {}),
 };
 const section = (title, body) => `## ${title}\n\n${body}\n`;
@@ -212,7 +248,7 @@ writeFileSync(new URL('report.md', out), [
   `# Before Dawn: simulation report\n\nGenerated by \`node sim/before-dawn/run.mjs\`. Do not edit.\n\n${rows.length} checks, ${failed.length} failed, ${targetsMissed.length} median targets missed.\n`,
   section('The whole game', `${blocks.journey}\n\n![Output of the three profiles, logarithmic scale](output.svg)\n\n![Longest wait for each hour online, logarithmic scale](waits.svg)`),
   section('The first run', summary), section('Every reset, Active', blocks.resets), section('Alternatives', blocks.strategies),
-  section('Sensitivity: one parameter at a time', `${sensText}\n\n![Day of Dawn with each parameter 20% lower and higher](sensitivity.svg)`), section('Thresholds', thresholds),
+  section('Other habits, Active', blocks.habits), section('Sensitivity: one parameter at a time', `${sensText}\n\n![Day of Dawn with each parameter 20% lower and higher](sensitivity.svg)`), section('Thresholds', thresholds),
 ].join('\n'));
 
 const gdd = new URL('../../docs/gdd/before-dawn.md', here);

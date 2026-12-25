@@ -87,6 +87,11 @@ export function checkGame(cfg, log) {
   if (!idle) {
     add('P2', 'longest wait after minute 10', Math.max(...log.waits.filter((x) => x.online > 10 * M + 0.05).map((x) => x.gap)), 0, 600, undefined, 's');
     add('S1', 'longest time online without a fragment', Math.max(...f.slice(1).map((x, i) => x - f[i])) / M, 0, 45, undefined, 'min');
+    const first = log.resets[0]?.online ?? Infinity; const turn = log.resets.find((x) => x.kind === 'course')?.online ?? Infinity;
+    for (const [act, from, to, lo, hi] of [[2, first, turn, 30, 120], [3, turn, Infinity, 60, 180]]) {
+      const value = median(log.waits.filter((x) => !x.open && x.online > from && x.online <= to).map((x) => x.gap));
+      rows.push({ id: 'target', profile: name, what: `median wait, act ${act}`, value, lo, hi, aim: Math.sqrt(lo * hi), unit: 's', pass: true, near: !(value >= lo && value <= hi) });
+    }
     const r = log.ratio.map((x) => x.value);
     add('A1', 'attended / unattended, lowest minute', Math.min(...r), 1.5, 3, undefined, 'x');
     add('A1', 'attended / unattended, highest minute', Math.max(...r), 1.5, 3, undefined, 'x');

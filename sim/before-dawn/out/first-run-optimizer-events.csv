@@ -5,9 +5,9 @@ t_s,online_s,event,fragment
 102.1,102.1,resident:candle:1,1
 138.1,138.1,resident:oilLamp:1,1
 155.4,155.4,meter,1
-189.2,189.2,dial,0
+189.2,189.2,dial,1
 268.1,268.1,gasLantern,0
-316.8,316.8,beam,0
+316.8,316.8,beam,1
 422.1,422.1,resident:gasLantern:1,1
 451.9,451.9,place:clockTower,1
 451.9,451.9,places1,0

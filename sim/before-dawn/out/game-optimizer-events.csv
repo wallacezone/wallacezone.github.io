@@ -5,9 +5,9 @@ t_s,online_s,event,fragment
 102.1,102.1,resident:candle:1,1
 138.1,138.1,resident:oilLamp:1,1
 155.4,155.4,meter,1
-189.2,189.2,dial,0
+189.2,189.2,dial,1
 268.1,268.1,gasLantern,0
-316.8,316.8,beam,0
+316.8,316.8,beam,1
 422.1,422.1,resident:gasLantern:1,1
 451.9,451.9,place:clockTower,1
 451.9,451.9,places1,0
@@ -170,6 +170,7 @@ t_s,online_s,event,fragment
 622810.0,79210.0,blackout#17,0
 622810.0,79210.0,log:16,1
 624610.1,81010.1,resident:floodlight:5,1
-649800.0,82800.0,resident:gasLantern:6,1
+649800.0,82800.0,horizon,1
+649800.0,82800.0,choice,1
 649800.0,82800.0,places37,0
-649800.0,82800.0,dawn,1
+649800.0,82800.0,ending:stop,1
