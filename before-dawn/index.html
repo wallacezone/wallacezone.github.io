@@ -73,14 +73,14 @@
       <ul class="rows" id="sources"></ul>
     </section>
 
-    <section class="panel upgrades" data-panel="upgrades" aria-labelledby="upgrades-name">
+    <section class="panel upgrades" hidden data-panel="upgrades" aria-labelledby="upgrades-name">
       <h2 class="panel__name" id="upgrades-name" data-t="shop.upgrades">Migliorie</h2>
       <ul class="rows" id="upgrades"></ul>
       <p class="panel__empty" id="upgrades-empty" data-t="shop.empty"></p>
     </section>
     </div>
 
-    <section class="panel beam" data-panel="beam" aria-labelledby="beam-name">
+    <section class="panel beam" hidden data-panel="beam" aria-labelledby="beam-name">
       <h2 class="panel__name" id="beam-name">Faro</h2>
       <p class="panel__empty" id="beam-note"></p>
       <ul class="targets" id="targets"></ul>
@@ -96,8 +96,8 @@
 
   <nav class="tabs" id="tabs" aria-label="Before Dawn">
     <button type="button" data-view="sources" data-t="shop.sources">Fonti</button>
-    <button type="button" data-view="upgrades" data-t="shop.upgrades">Migliorie</button>
-    <button type="button" data-view="beam" data-t="beam.name">Faro</button>
+    <button type="button" data-view="upgrades" hidden data-t="shop.upgrades">Migliorie</button>
+    <button type="button" data-view="beam" hidden data-t="beam.name">Faro</button>
     <button type="button" data-view="log" data-t="log.name">Diario</button>
   </nav>
 

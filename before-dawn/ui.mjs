@@ -105,7 +105,7 @@ export function createUI(cfg, act) {
   const ruleText = (p) => Object.entries(p.rule).map(([k, v]) => t(`rule.${k}`, { x: digits(Math.round(Math.abs(k === 'dial' || k === 'away' ? v : v - 1) * 100), {}) })).join('. ');
   const targets = new Map();
   function drawBeam(s, rate) {
-    text($('beam-name'), s.beamOn ? t('beam.name') : '· · ·'); const open = E.targets(cfg, s); const key = `${lang}|${s.beamOn}|${open.map((p) => p.id)}|${s.target}|${s.revealed}`;
+    text($('beam-name'), t('beam.name')); const open = E.targets(cfg, s); const key = `${lang}|${s.beamOn}|${open.map((p) => p.id)}|${s.target}|${s.revealed}`;
     if (last.get('targets') !== key) {
       last.set('targets', key); const list = $('targets'); const active = document.activeElement?.dataset?.aim; targets.clear(); list.textContent = '';
       for (const p of open) {
@@ -117,7 +117,7 @@ export function createUI(cfg, act) {
       const done = $('done'); done.textContent = ''; $('done-name').hidden = !s.revealed.length;
       for (const id of s.revealed) { const p = cfg.places.find((x) => x.id === id); const li = make('li', '', done); make('strong', '', li).textContent = t(`place.${id}`); if (Object.keys(p.rule).length) li.append(` ${ruleText(p)}`); }
     }
-    text($('beam-note'), !s.beamOn ? t('unknown') : !open.length ? t('beam.none') : s.target ? '' : t('beam.choose'));
+    text($('beam-note'), !open.length ? t('beam.none') : s.target ? '' : t('beam.choose'));
     for (const p of open) {
       const r = targets.get(p.id); const left = E.exposureLeft(cfg, s, p.id); const now = p.id === s.target;
       text(r.left, `${now ? t('beam.aimed') : t('beam.need', { n: num(p.exposure) })}${rate > 0 ? `. ${t('beam.left', { t: time(left / rate) })}` : ''}`);
@@ -172,7 +172,13 @@ export function createUI(cfg, act) {
   // ---------- everything ----------
   let size = [736, 520]; const measure = () => { const b = $('city').getBoundingClientRect(); if (b.width && b.height) size = [Math.round(b.width), Math.round(b.height)]; };
   new ResizeObserver(measure).observe($('city')); measure();
+  /** Upgrades and searchlight have no panel and no tab until there is something in them. Afterwards they stay. */
+  function reveal(s) {
+    const ready = { upgrades: s.beamOn || s.dialOn || Object.keys(s.upgrades).length > 0 || E.openUpgrades(cfg, s).length > 0, beam: s.beamOn };
+    for (const [name, on] of Object.entries(ready)) for (const e of document.querySelectorAll(`[data-panel="${name}"], .tabs [data-view="${name}"]`)) if (e.hidden === on) e.hidden = !on;
+  }
   function draw(s, turns = 0, speed = null) {
+    reveal(s);
     const base = E.output(cfg, s); const out = base * (E.inTune(cfg, s) ? E.dialMult(cfg, s) : 1); const rate = E.beamRate(cfg, s, out);
     text($('light'), num(Math.floor(s.light))); text($('rate'), num(out));
     if (speed !== null) text($('crank-rate'), speed > 0 ? t('crankRate', { n: num(speed * E.crankValue(cfg, s)) }) : '');

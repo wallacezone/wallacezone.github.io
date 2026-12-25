@@ -42,7 +42,8 @@ async function follow(page, name, stops = []) {
   const marks = [...stops.map((m) => ({ t: m * 60, shot: m })), ...script].sort((a, b) => a.t - b.t);
   for (const a of marks) {
     await go(Math.round(a.t * 10) / 10);
-    if (a.shot) { await fits(page, `${name} ${a.shot} min`); await shot(page, `${name}-${String(a.shot).replace('.', '_')}min`); continue; }
+    if (a.shot) { const there = await page.evaluate(() => ['upgrades', 'beam'].map((n) => !document.querySelector(`[data-panel="${n}"]`).hidden && !document.querySelector(`.tabs [data-view="${n}"]`).hidden)); assert.deepEqual(there, [a.shot > 1, a.shot > 6.2], `${name}: panels at ${a.shot} min`);
+      await fits(page, `${name} ${a.shot} min`); await shot(page, `${name}-${String(a.shot).replace('.', '_')}min`); continue; }
     const done = await page.evaluate((x) => { const b = document.querySelector(x); if (!b || b.getAttribute('aria-disabled')) return false; b.click(); return true; }, a.what === 'dial' ? '#dial' : a.kind === 'aim' ? `[data-aim="${a.what}"]` : a.kind === 'source' ? `[data-source="${a.what}"]` : `[data-upgrade="${a.what}"]`);
     if (!done) problems.push(`${name}: could not do ${a.kind} ${a.what} at ${a.t.toFixed(1)} s`);
   }

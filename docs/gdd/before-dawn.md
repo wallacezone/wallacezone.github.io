@@ -48,7 +48,7 @@ Each clue is visible long before it is explained, and it is true from the first 
 ### 1.3 Story rules
 
 1. A question is open within the first 3 minutes.
-2. Every new thing appears as a dark outline before it can be reached.
+2. Every new thing appears as a dark outline before it can be reached. Upgrades and the Beam are the exception: their panels stay hidden until there is something in them.
 3. Each act answers its question and opens the next one.
 4. Story never blocks production. A fragment opens in a side card and stays in the Log to be read again. It never opens a window over the game, and it has no timer.
 5. A fragment has about 40 words and never more than 60.
