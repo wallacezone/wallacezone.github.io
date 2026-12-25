@@ -109,7 +109,7 @@ const buyPromises = (cfg, s) => { for (const p of cfg.blackout.promises) E.buyPr
 /** Plays from t = 0 until `stop` ('blackout' or 'dawn') or `maxDays`. */
 export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan = {} } = {}) {
   const bot = BOTS[name]; const s = E.newGame(cfg);
-  const log = { name, state: s, events: [], purchases: [], sessions: [], series: [], ratio: [], resets: [], waits: [], blackout: null, dawn: null };
+  const log = { name, state: s, events: [], purchases: [], sessions: [], series: [], ratio: [], resets: [], waits: [], blackout: null, dawn: null, largest: 0 };
   let t = 0; let online = 0; const seen = new Set(); let revealed = 0; let state = '';
   const event = (id, extra) => { if (!seen.has(id)) { seen.add(id); log.events.push({ id, t, online, ...extra }); } };
   let run = { start: 0, startOnline: 0, peak: 0, peakAt: 0, peakOnline: 0 };
@@ -142,6 +142,7 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
     event(`${kind}#${reset.n}`);
   };
   const tryReset = (left, first) => {
+    log.largest = Math.max(log.largest, s.light, s.earned, s.fed);
     const enough = name === 'idle' ? first : left >= 15 * M;
     if (E.mayChangeCourse(cfg, s) && enough) {
       const heading = plan.heading?.(s) ?? (name === 'idle' ? 'polar' : 'storm');
@@ -208,6 +209,7 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
       }
     }
     if (!over) t = to; log.waits.push({ gap: wait, online, open: true });
+    log.largest = Math.max(log.largest, s.light, s.earned, s.fed);
     session.out1 = E.output(cfg, s); session.end = t;
     if (over) break;
   }
@@ -216,3 +218,14 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
 }
 
 export const firstRun = (cfg, name, options = {}) => play(cfg, name, { maxDays: 2, ...options, stop: 'blackout' });
+
+/** One plan for each alternative of each main choice (threshold C1). A plan replaces the profile's own rule. */
+const lead = (family) => ({ kept: (cfg, s) => {
+  const p = cfg.places.filter((x) => s.revealed.includes(x.id) && !x.key).reverse();
+  return [...p.filter((x) => x.family === family), ...p.filter((x) => x.family !== family)].map((x) => x.id);
+} });
+export const strategies = (cfg) => [
+  ...['works', 'thrift', 'lens', 'nightShift', 'hands'].map((f) => ({ choice: 'Kept Lights', name: f, plan: lead(f) })),
+  ...cfg.course.headings.map((h) => ({ choice: 'Heading', name: h.name, plan: { heading: () => h.id } })),
+  ...cfg.course.lever.map((x) => ({ choice: 'Engine lever', name: `${x * 100}%`, plan: { lever: () => x } })),
+];

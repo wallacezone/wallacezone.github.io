@@ -320,7 +320,7 @@ export function blackout(cfg, s) {
 /** Bought between two runs or during one. Units promised arrive with the next run, or now if the run has just begun. */
 export function buyPromise(cfg, s, id) {
   const p = cfg.blackout.promises.find((x) => x.id === id);
-  if (!p || s.promises[id] || s.glow - s.spent < p.cost) return false;
+  if (!p || s.promises[id] || s.act > (p.untilAct ?? 3) || s.glow - s.spent < p.cost) return false;
   s.spent += p.cost; s.promises[id] = true;
   if (s.earned === 0) startRun(cfg, s);
   return true;

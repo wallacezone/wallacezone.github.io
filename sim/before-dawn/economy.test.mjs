@@ -92,3 +92,68 @@ test('the simulation is deterministic', () => {
   const [a, b] = [1, 2].map(() => firstRun(cfg, 'active', { maxDays: 1 }));
   assert.deepEqual(a.purchases, b.purchases);
 });
+
+// ---------- prestige ----------
+/** A city in act 3, after two Changes of Course, with residents that buy on their own. */
+function lateCity() {
+  const s = E.newGame(cfg);
+  Object.assign(s, { act: 3, blackouts: 9, courses: 2, sourcesOpen: 10, headway: 1e6, glow: 500, share: 0.3, heading: 'polar', dialOn: true, beamOn: true, meterSeen: true, bulkOn: true });
+  s.owned = cfg.sources.map((g, i) => 60 - 5 * i); s.earned = 1e16; s.credit = 1e16;
+  s.revealed = cfg.places.slice(0, 25).map((p) => p.id); E.keep(cfg, s, ['archive', 'telegraph', 'hospital', 'pawnshop']);
+  return s;
+}
+
+test('offline with automatic purchases and Afterglow rules: analytic equals tick by tick', () => {
+  const [a, b] = [lateCity(), lateCity()]; const seconds = 3 * 3600; const fine = { ...cfg, tick: 0.05 };
+  E.offline(cfg, a, seconds);
+  b.needle = 1e12; const counts = E.mods(cfg, b).awayGlow; assert.ok(counts > 1);
+  let counted = 0;
+  for (let i = 0; i < seconds / fine.tick; i += 1) counted += E.step(fine, b, 0) * (counts - 1);
+  const units = (s) => s.owned.reduce((x, y) => x + y, 0);
+  assert.ok(units(a) > units(lateCity()), 'residents bought something');
+  assert.ok(Math.abs(units(a) - units(b)) <= 1);
+  near(a.earned, b.earned, 2e-3); near(a.credit, b.credit + counted, 2e-3);
+});
+
+test('Afterglow: sublinear, never goes down, and spending it does not lower the multiplier', () => {
+  const s = lateCity(); const at = (x) => E.glowAfter(cfg, { ...s, glow: 0, credit: x }); const ref = cfg.blackout.glow.reference[2];
+  assert.equal(at(ref), cfg.blackout.glow.base);
+  assert.ok(at(1000 * ref) < 1000 * at(ref) && at(1000 * ref) > at(ref));
+  assert.equal(E.glowAfter(cfg, { ...s, glow: 1e6, credit: 1 }), 1e6);
+  const before = E.permanent(cfg, s); assert.ok(E.buyPromise(cfg, s, 'spareKeys')); assert.equal(E.permanent(cfg, s), before);
+});
+
+test('Blackout: what is lost, what stays, and the interval', () => {
+  const s = lateCity(); s.runTime = cfg.blackout.interval - 1; assert.equal(E.blackout(cfg, s), false);
+  s.runTime += 1; const { headway, revealed, courses } = structuredClone(s); s.exposure = { cinema: 5 };
+  assert.ok(E.blackout(cfg, s));
+  assert.deepEqual([s.light, s.earned, s.credit, s.runTime, s.owned.reduce((x, y) => x + y, 0)], [0, 0, 0, 0, 0]);
+  assert.deepEqual([s.headway, s.revealed, s.courses, s.exposure], [headway, revealed, courses, { cinema: 5 }]);
+});
+
+test('Change of Course: loses Afterglow and promises, gives Headway for the Light fed', () => {
+  const s = lateCity(); s.revealed = cfg.places.slice(0, cfg.course.needsPlaces[2]).map((p) => p.id); s.promises = { openDoor: true }; s.fed = cfg.course.headway.reference;
+  assert.ok(E.changeCourse(cfg, s, 'coast'));
+  assert.equal(s.headway, 1e6 + cfg.course.headway.base);
+  assert.deepEqual([s.glow, s.spent, s.fed, s.promises, s.heading, s.courses], [0, 0, 0, {}, 'coast', 3]);
+  assert.equal(E.mayChangeCourse(cfg, s), false, 'there are only three');
+});
+
+test('Kept Lights: free at the start of a run, only empty slots later', () => {
+  const s = lateCity(); const max = E.slots(cfg, s); s.runTime = 60;
+  E.keep(cfg, s, ['clockTower', 'bakery', 'radioShop']);
+  assert.equal(s.kept.length, max); assert.deepEqual(s.kept.slice(0, 4), ['telegraph', 'hospital', 'pawnshop', 'clockTower']);
+  s.runTime = 0; E.keep(cfg, s, ['bakery', 'engineRoom', 'bakery', 'archive']); assert.deepEqual(s.kept, ['bakery'], 'no key, unknown or repeated places');
+});
+
+test('ending: only after the horizon, both choices complete the game', () => {
+  const s = lateCity(); assert.equal(E.endGame(cfg, s, 'stop'), false);
+  s.revealed.push('horizon'); assert.equal(E.endGame(cfg, s, 'other'), false);
+  assert.ok(E.endGame(cfg, structuredClone(s), 'run')); assert.ok(E.endGame(cfg, s, 'stop')); assert.equal(s.dawn, 'stop');
+});
+
+test('a saved game continues exactly like the original', () => {
+  const a = lateCity(); E.offline(cfg, a, 5000); const b = JSON.parse(JSON.stringify(a)); assert.deepEqual(b, a);
+  for (const s of [a, b]) { E.tapDial(s); for (let i = 0; i < 500; i += 1) E.step(cfg, s, 2); E.offline(cfg, s, 40000); }
+  assert.deepEqual(b, a);
+});
