@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { CONFIG as cfg } from './config.mjs';
 import * as E from './economy.mjs';
 import { play } from './bots.mjs';
+import { playAll } from './pool.mjs';
+import { game } from './variants.mjs';
 
 const close = (a, b, rel = 1e-9) => assert.ok(Math.abs(a - b) <= rel * Math.max(1, Math.abs(b)), `${a} is not ${b}`);
 /** A mid-game state with the given callers on the line. */
@@ -135,4 +137,29 @@ test('the Release pays exactly what was waiting and ends at zero', () => {
 test('Idle finishes the game, and every number stays far from the limits of a double', () => {
   const l = play(cfg, 'idle'); assert.ok(l.state.ended); assert.ok(l.state.life < 1e40 && Number.isFinite(l.state.life));
   assert.ok(Math.max(...E.upgrades(cfg).map((u) => u.price)) < 1e40);
+});
+test('time away equals time open in every absence of the three games', () => {
+  for (const name of ['active', 'optimizer', 'idle']) {
+    const seen = []; play(cfg, name, { leave: (c, s, seconds) => seen.push([copy(s), seconds]) }); assert.ok(seen.length > 15);
+    for (const [s, seconds] of seen) {
+      const a = copy(s); const b = copy(s); const base = E.base(cfg, b); const c = { ...cfg, tick: 5 }; let calls = 0;
+      // middle of each step: twice the accuracy of the plain sum, so 5 s are enough
+      for (let k = 0; k < seconds / 5; k += 1) { const from = E.away(c, b, base); E.step(c, b, 0, base); calls += 5 * (from + E.away(c, b, base)) / 2; }
+      close(E.offline(cfg, a, seconds), calls, 1e-3); close(a.life - s.life, calls, 1e-3);
+    }
+  }
+});
+test('the Release in closed form equals the sum of its steps', () => {
+  const { seconds, power } = cfg.release; const W = 9e25; let sum = 0;
+  for (let k = 0; k < seconds * 10; k += 1) sum += W * (((k + 1) / 10 / seconds) ** power - (k / 10 / seconds) ** power);
+  close(sum, W);
+});
+test('the standing order rebuys what an earlier shift had, within its share, and nothing more', () => {
+  const s = late(); s.transfers = 0; s.order = [50, 45, 40, 30, 20, 12, 12, 2, 0, 0]; s.owned = [50, 45, 40, 30, 20, 12, 1, 0, 0, 0]; s.calls = E.price(cfg, s, 6) / cfg.automatic.standing * 1.2;
+  E.autoBuy(cfg, s); assert.equal(s.owned[6], 2); assert.equal(s.owned[7], 0);
+  s.calls = 1e14; E.autoBuy(cfg, s); E.autoBuy(cfg, s); assert.deepEqual(s.owned.slice(4), [20, 12, 12, 2, 0, 0]);
+});
+test('games are the same in a worker and in the main thread, and twice in a row', async () => {
+  const jobs = [{ bot: 'idle' }, { bot: 'idle', param: 'price', factor: 1.1 }]; const a = await playAll(cfg, jobs); const b = await playAll(cfg, jobs);
+  assert.deepEqual(a, b); assert.deepEqual(a, jobs.map((j) => copy(game(cfg, j))));
 });

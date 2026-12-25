@@ -4,7 +4,7 @@
 export const newGame = (cfg) => ({
   calls: 0, run: 0, life: 0, released: 0, toRelease: 0, releaseClock: 0, ended: false,
   shifts: 0, transfers: 0, postShifts: 0, seniority: 0, clearance: 0, held: 0, plan: null, post: null,
-  owned: cfg.equipment.map(() => 0), upgrades: {}, names: 0, entries: 0,
+  owned: cfg.equipment.map(() => 0), order: cfg.equipment.map(() => 0), upgrades: {}, orderUpgrades: {}, names: 0, entries: 0,
   cords: 0, known: 0, lines: [], // {id, age, open}: age drives the bonus, open is real time on the cord
   lamps: 0, lampClock: 0, shiftClock: 0, seen: {},
 });
@@ -58,7 +58,13 @@ export const openUpgrades = (cfg, s) => upgrades(cfg).filter((u) => !s.upgrades[
 export const entryPrice = (cfg, s) => Math.ceil(cfg.book.price * cfg.book.growth ** s.entries);
 
 // Open Lines ---------------------------------------------------------------------------------------
-export const caller = (cfg, id) => { for (const c of cfg.callers) if (c.id === id) return c; return undefined; };
+const people = new WeakMap(); // callers by id, with their `half`: read thousands of times for each game hour
+function person(cfg, id) {
+  let m = people.get(cfg.callers);
+  if (!m || m.temper !== cfg.temper) { m = { temper: cfg.temper, by: new Map(cfg.callers.map((c) => [c.id, { c, half: cfg.temper[c.temper].half, trust: c.family === 'trust' }])) }; people.set(cfg.callers, m); }
+  return m.by.get(id);
+}
+export const caller = (cfg, id) => person(cfg, id)?.c;
 /** Rule of the current plan and post: 1 when neither changes `key`. */
 export function rule(cfg, s, key) {
   let v = 1;
@@ -67,26 +73,24 @@ export function rule(cfg, s, key) {
   return v;
 }
 /** Bonus of a caller at a given age: half of the ceiling after `half`, then slower and slower. */
-export const lineBonus = (cfg, id, age, ceiling = 1) => { const c = caller(cfg, id); return ceiling * c.ceiling * age / (age + cfg.temper[c.temper].half); };
+export const lineBonus = (cfg, id, age, ceiling = 1) => { const p = person(cfg, id); return ceiling * p.c.ceiling * age / (age + p.half); };
 export const readyTime = (cfg, id) => cfg.temper[caller(cfg, id).temper].ready;
 export const ready = (cfg, s, line) => line.open >= readyTime(cfg, line.id);
 
 /** Age of a line after `t` more seconds. Trust lines age at the plan's speed; they speed up all the others. */
-export function ageAfter(cfg, s, line, t) {
-  const g = rule(cfg, s, 'growth');
-  if (caller(cfg, line.id).family === 'trust') return line.age + g * t;
-  let extra = 0; const top = rule(cfg, s, 'ceiling');
+export function ageAfter(cfg, s, line, t, g = rule(cfg, s, 'growth'), top = rule(cfg, s, 'ceiling')) {
+  if (person(cfg, line.id).trust) return line.age + g * t;
+  let extra = 0;
   for (const o of s.lines) {
-    const c = caller(cfg, o.id); if (c.family !== 'trust') continue;
-    const h = cfg.temper[c.temper].half;
-    extra += top * c.ceiling * (t - (h / g) * Math.log((o.age + g * t + h) / (o.age + h)));
+    const p = person(cfg, o.id); if (!p.trust) continue; const h = p.half;
+    extra += top * p.c.ceiling * (t - (h / g) * Math.log((o.age + g * t + h) / (o.age + h)));
   }
   return line.age + g * (t + extra);
 }
 /** Sum of the open lines' bonuses for each family, `t` seconds from now. */
 export function families(cfg, s, t = 0) {
-  const f = { traffic: 0, nights: 0, hands: 0, ledger: 0, trust: 0 }; const top = rule(cfg, s, 'ceiling');
-  for (const l of s.lines) f[caller(cfg, l.id).family] += lineBonus(cfg, l.id, t ? ageAfter(cfg, s, l, t) : l.age, top);
+  const f = { traffic: 0, nights: 0, hands: 0, ledger: 0, trust: 0 }; const top = rule(cfg, s, 'ceiling'); const g = t ? rule(cfg, s, 'growth') : 1;
+  for (const l of s.lines) { const p = person(cfg, l.id); const age = t ? ageAfter(cfg, s, l, t, g, top) : l.age; f[p.c.family] += top * p.c.ceiling * age / (age + p.half); }
   f.nights = Math.min(f.nights, cfg.familyCap.nights); f.hands = Math.min(f.hands, cfg.familyCap.hands);
   return f;
 }
@@ -181,6 +185,7 @@ export function seniorityGain(cfg, s, f = families(cfg, s)) {
  * The power spreads the story over the act, because Seniority comes mostly at its end. */
 export const position = (cfg, s) => (s.shifts ? s.transfers + Math.min(0.999, (s.seniority / cfg.required[s.transfers]) ** cfg.pace) : -1);
 function newShift(cfg, s, plan) {
+  s.order = s.owned.map((n, i) => Math.max(n, s.order[i])); Object.assign(s.orderUpgrades, s.upgrades); // best of every shift so far
   s.calls = 0; s.run = 0; s.upgrades = {}; s.lamps = 0; s.lampClock = 0; s.shiftClock = 0; s.plan = plan; s.shifts += 1;
 }
 /** Equipment left by the previous shift: a share of the units of every item that buys itself. */
@@ -220,7 +225,7 @@ export function directDialling(cfg, s) { if (!s.toRelease || s.releaseClock < cf
 function growLines(cfg, s, t) {
   if (s.seen.cord2) s.shiftClock += t; // in the first shift this clock starts at the second cord
   if (!s.lines.length) return;
-  const next = s.lines.map((l) => ageAfter(cfg, s, l, t)); // all ages first: they depend on each other
+  const g = rule(cfg, s, 'growth'); const top = rule(cfg, s, 'ceiling'); const next = s.lines.map((l) => ageAfter(cfg, s, l, t, g, top)); // all ages first: they depend on each other
   s.lines.forEach((l, k) => { l.age = next[k]; l.open += t; });
 }
 /** One fixed step with the game open. `hands` is the number of hand connections per second. */
@@ -263,11 +268,19 @@ export function offline(cfg, s, t) {
 
 /** How many items, from the cheapest, buy themselves: act 1, act 2, then after each Transfer. */
 export const automated = (cfg, s) => cfg.automatic.items[s.shifts ? 1 + s.transfers : 0];
-/** Equipment that buys itself while the game is open: the cheapest items and their upgrades, never with more than a small share of the calls. */
+/** Purchases that make themselves while the game is open: the cheapest items without limit, and the standing order,
+ * which is every item up to the units an earlier shift had, with its upgrades. Each has its own share of the calls. */
 export function autoBuy(cfg, s) {
-  const n = automated(cfg, s); let bought = false; if (!n) return false;
-  const most = s.calls * cfg.automatic.budget;
-  for (const u of upgrades(cfg)) if (u.kind === 'item' && u.i < n && u.price <= most && !s.upgrades[u.id] && u.open(s)) { s.calls -= u.price; s.upgrades[u.id] = true; bought = true; }
-  for (let i = n - 1; i >= 0; i -= 1) { const k = onSale(cfg, s, i) ? affordable(cfg, s, i, most) : 0; if (k && buy(cfg, s, i, k)) bought = true; }
+  const n = automated(cfg, s); const { budget, standing } = cfg.automatic; let bought = false; if (!s.shifts) return false;
+  for (const u of upgrades(cfg)) {
+    if (s.upgrades[u.id] || !u.open(s)) continue;
+    const share = s.orderUpgrades[u.id] ? standing : u.kind === 'item' && u.i < n ? budget : 0;
+    if (u.price <= s.calls * share) { s.calls -= u.price; s.upgrades[u.id] = true; bought = true; }
+  }
+  for (let i = s.owned.length - 1; i >= 0; i -= 1) {
+    if (!onSale(cfg, s, i)) continue;
+    const back = Math.min(s.order[i] - s.owned[i], affordable(cfg, s, i, s.calls * standing)); if (back > 0 && buy(cfg, s, i, back)) bought = true;
+    const k = i < n ? affordable(cfg, s, i, s.calls * budget) : 0; if (k && buy(cfg, s, i, k)) bought = true;
+  }
   return bought;
 }

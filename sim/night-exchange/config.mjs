@@ -63,11 +63,11 @@ export const CONFIG = {
   ],
   book: { perEntry: 0.2, price: 1, growth: 1.6 }, // Address Book: all output +20% for each entry
   instalments: [2 * MIN, 25 * MIN, 4 * HOUR, 8 * HOUR, 12 * HOUR],
-  text: { onArrival: 2, spacing: 20 * MIN, drip: 40 * MIN, notes: [10, 14], scripted: 10 * MIN },
+  text: { onArrival: 2, spacing: 20 * MIN, drip: 40 * MIN, notes: [14, 22], scripted: 10 * MIN },
 
   // Lifetime calls that show each new thing, first shift only.
   unlocks: { question: 610, report: 1200, lamps: 2900, cord1: 15000, cord2: 34000, quotaBar: 62000, caller3: 570000, caller4: 5500000 },
-  quota: [100e6, 1e11, 1e13, 1e13], // calls connected in a shift before the Register can be signed, by post
+  quota: [100e6, 1e11, 2e13, 3e12], // calls connected in a shift before the Register can be signed, by post
   minShift: 65 * MIN, // shortest first shift, counted from the second cord
   laterShift: 45 * MIN, // shortest later shift. Both clocks also run while the game is closed
 
@@ -76,21 +76,21 @@ export const CONFIG = {
   seniority: { scale: 10, power: 0.25, perPoint: 0.05 },
   plans: [ // one for each shift, chosen when signing
     { id: 'staff', name: 'Full Staff', output: 1.4 },
-    { id: 'watch', name: 'Long Watch', growth: 2, ceiling: 1.6 },
-    { id: 'overtime', name: 'Overtime', seniority: 1.25 },
+    { id: 'watch', name: 'Long Watch', growth: 2, ceiling: 1.65 },
+    { id: 'overtime', name: 'Overtime', seniority: 1.22 },
   ],
   // Layer 2. Seniority earned in a post that opens each Transfer, and at last the Release.
-  required: [3200, 4600, 6600, 14e3],
+  required: [2800, 4000, 5200, 20e3],
   pace: 0.5, // story position inside an act = (Seniority / required)^pace
   clearance: { scale: 10, unit: 1e17, power: 0.3, perPoint: 1 },
   posts: [ // the first post is the Night Desk, with no rule
-    { id: 'listening', name: 'Listening Room', ceiling: 1.5 },
-    { id: 'directory', name: 'Directory', names: 3 },
+    { id: 'listening', name: 'Listening Room', ceiling: 1.4 },
+    { id: 'directory', name: 'Directory', names: 5 },
     { id: 'machine', name: 'Machine Hall', output: 1.25 },
   ],
   pairPrize: 1.5, // two ready lines of a pair closed together, from the first Transfer
   cords: { shift: 3, transfers: [3, 4, 5, 5] },
   opens: { trunk: [1, 0], hall: [2, 0], radio: [0, 1], automatic: [0, 2] }, // shifts and transfers made
-  automatic: { items: [0, 4, 7, 8, 9], handover: 0.75, handoverTransfer: 0.3, budget: 0.02 }, // cheapest items bought alone: act 1, act 2, after each Transfer
+  automatic: { items: [0, 4, 7, 8, 9], handover: 0.75, handoverTransfer: 0.3, budget: 0.02, standing: 0.3 }, // cheapest items bought alone: act 1, act 2, after each Transfer
   release: { seconds: 240, power: 3 },
 };

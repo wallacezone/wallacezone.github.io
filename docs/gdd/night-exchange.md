@@ -1,17 +1,17 @@
 # Night Exchange: Game Design Document
 
-Working title. Status: **Phase 4 of 6, progression and prestige (awaiting approval)**.
+Working title. Status: **Phase 5 of 6, full simulation (awaiting approval)**.
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Concept | Approved |
 | 2 | Pacing curve, thresholds, core loop | Approved |
 | 3 | Economy: formulas, constants, tick, offline | Approved |
-| 4 | Progression, prestige, gimmick numbers, ending | Awaiting approval |
-| 5 | Full simulation, strategies, sensitivity | Not started |
+| 4 | Progression, prestige, gimmick numbers, ending | Approved |
+| 5 | Full simulation, strategies, sensitivity | Awaiting approval |
 | 6 | Final review, limits and playtest hypotheses | Not started |
 
-Sections 2 to 4 hold the approved **design targets**. Section 10 holds the formulas and constants that produce them, and section 11 the two layers of prestige and the ending. The tables of both are written by `node sim/night-exchange/run.mjs` from `sim/night-exchange/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
+Sections 2 to 4 hold the approved **design targets**. Section 10 holds the formulas and constants that produce them, section 11 the two layers of prestige and the ending, and section 12 the simulation that checks them. The tables of all three are written by `node sim/night-exchange/run.mjs` from `sim/night-exchange/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
 
 ## 1. Concept
 
@@ -78,17 +78,17 @@ The conversations also matter to this player as a system. Each caller has their 
 |---|---|---|---|
 | Opening beats | 5 | 40 | 200 |
 | Conversations: 12 callers, 5 instalments each | 60 | 40 | 2,400 |
-| Register notes left by earlier operators | 24 | 25 | 600 |
+| Register notes left by earlier operators | 36 | 25 | 900 |
 | Act turns | 3 | 40 | 120 |
 | Reunions during the Release, one per pair | 6 | 40 | 240 |
 | Ending | 2 | 40 | 80 |
-| **Total per language** | **100** | | **about 3,650** |
+| **Total per language** | **112** | | **about 3,950** |
 
 Farewells are one short line for each caller and are not counted. The game ships in Italian and English, with all text in one string table per language.
 
 **How much text at each return.** On arrival the player hears at most 2 texts, about 80 words or half a minute. After that, texts come at least 20 minutes of online time apart. A "Listen now" button plays the next one at once for those who want it. The first 10 minutes of the game are scripted and ignore this spacing.
 
-**Register notes fill the gaps.** From act 2, a note arrives when 40 minutes online have passed without a new text, or when a session starts with no instalment to hear. They can be read in any order inside their act: 10 belong to act 2 and 14 to act 3.
+**Register notes fill the gaps.** From act 2, a note arrives when 40 minutes online have passed without a new text, or when a session starts with no instalment to hear. They can be read in any order inside their act: 14 belong to act 2 and 22 to act 3.
 
 ## 2. Players and bots
 
@@ -109,7 +109,7 @@ Holding the button connects 4 calls/s, so no fast clicking is needed. The game a
 
 ### 2.1 Purchase rules
 
-All three leave to the automation the items that buy themselves (11.6), and the upgrades of those items.
+All three leave to the automation the items that buy themselves (11.6), and the upgrades of those items. While the Optimizer saves for something, it keeps the automation switched off.
 
 - **Active.** Buys an affordable upgrade first, then the most expensive equipment it can afford. It saves only when the next new item is less than 20 s away at the current rate. Uses ×10 as soon as it can pay for it.
 - **Optimizer.** Goes for the lowest payback among what it can pay for within 5 minutes, in quantities of 1 and 10, and waits for it. Payback is the time needed to save up, plus cost / increase in current output. Once it has chosen, it does not change its mind.
@@ -125,13 +125,13 @@ All three leave to the automation the items that buy themselves (11.6), and the 
 
 `G` is the permanent multiplier after the reset divided by the one before it. The same rules apply to both layers, each with its own `G`. The first reset of a layer is made as soon as it is unlocked, if the time left in the session allows it.
 
-- **Active.** Resets when `G ≥ 3` and at least 20 min of the session are left.
-- **Optimizer.** Resets when `G ≥ 3` and `log(G) / elapsed run time` starts to fall, with at least 20 min of the session left.
+- **Active.** Resets when `G ≥ 4` and at least 20 min of the session are left.
+- **Optimizer.** Resets when `G ≥ 4` and `log(G) / elapsed run time` starts to fall, with at least 20 min of the session left.
 - **Idle.** Resets at the start of a check when `G ≥ 1.5` and spends the rest of the check rebuilding.
 - **Transfers.** All three move as soon as the Transfer is open and its own `G ≥ 1.5`.
 - **All three** refuse to sign the first time the Release is offered.
 
-Why 3 for the two players at the screen is explained in 11.3.
+Why 4 for the two players at the screen is explained in 11.3.
 
 ### 2.4 The bots must differ
 
@@ -199,7 +199,7 @@ Days elapsed from the start. The window in brackets is pass/fail.
 | Third Transfer | 7.5 (5.5–11) | 6.2 (4.5–9) | 14.5 (10–20) |
 | **Release (game complete)** | **9 (7–14)** | **7.5 (5.5–11.5)** | **18 (13–24)** |
 
-- **Active:** 9 days are 27 hours online. Rather short inside the 1–2 weeks requested, because the 100 texts have to feed every session.
+- **Active:** 9 days are 27 hours online. Rather short inside the 1–2 weeks requested, because the 112 texts have to feed every session.
 - **Optimizer:** about 17% sooner than Active. A larger gap would mean that playing by instinct is punished.
 - **Idle:** 18 days are 54 checks and about 2 hours of play in total. Twice the time of Active is the target: if the gap were small, active play would not matter, and beyond 24 days the callers would run out of things to say.
 
@@ -418,14 +418,14 @@ F1 asks for at least 100 times normal output. With a 4-minute Release this alrea
 | Gives | Seniority | Clearance | The ending |
 | New beyond speed | Third cord, pay slip, new callers, a plan for each shift | Choice of post, one more cord each of the first two times, Ten seconds | All Lines open, Direct Dialling |
 | First time, Active | Day 1 | Day 3 | Day 9 |
-| Times, Active | 11 | 3 | 1 |
+| Times, Active | 12 | 3 | 1 |
 
 **The choice of post** changes the answer to "hold or close". The same post can be chosen again.
 
 | Post | Italian name | Favours |
 |---|---|---|
 | Listening Room | Sala d'ascolto | Holding: Lines have a higher ceiling |
-| Directory | Archivio | Closing: prizes pay three times the Names |
+| Directory | Archivio | Closing: prizes pay five times the Names |
 | Machine Hall | Sala macchine | Equipment: Lines matter less, purchases more |
 
 Numbers, formulas and the choice inside layer 1 are in section 11. Three resets of layer 2 and a finale are enough: a third layer would add upgrades but no new question.
@@ -437,7 +437,7 @@ Numbers, formulas and the choice inside layer 1 are in section 11. Three resets 
 | Minutes 0–10 | Connecting by hand, buying every 8–15 s | Constant | Nothing |
 | Minutes 10–30 | Buying, answering lamps, choosing the first callers | High | Connecting by hand stops mattering |
 | Rest of act 1 | Saving for new equipment, reaching the quota | Medium | Buying ×10 |
-| Act 2 | Holding or closing, planning Shift Changes | Medium, in short sessions | The 4 cheapest items buy themselves |
+| Act 2 | Holding or closing, planning Shift Changes | Medium, in short sessions | The 4 cheapest items buy themselves. The standing order buys back what earlier shifts had |
 | Act 3 | Choosing posts, arranging pairs | Low, few decisions with large effects | The 7 cheapest items, then 8, then 9 |
 | Release | One decision, then watching | One decision | Everything |
 
@@ -790,7 +790,7 @@ The three bots play from the start until the first Shift Change. Command: `node 
 - **Idle values on the limit.** Idle acts only every 8 hours, so its times move in steps of 8 hours. A value equal to the limit means that the event happens in the right check. The 0.04 h added to its limits is the length of a check.
 - **Optimizer median after minute 60.** This bot waits for the best purchase and then makes many in a row, so its median is short. The approved rule treats this as a warning.
 - **Optimizer and the minimum first shift.** Its first Shift Change is set by the 65 minutes, not by the quota.
-- **The opening is the fragile part.** In a preview of the sensitivity test, changing the quota, the ceilings or the Address Book by 20% breaks nothing. Changing all prices or outputs by 10%, or connecting by hand by 20%, breaks 3 to 5 checks. Almost all are in the first 10 minutes: windows missed by seconds, and the Optimizer waiting 60–70 s for one better purchase while others are affordable. Phase 5 must widen the margin or document a safe range (X1).
+- **The opening is the fragile part.** Its windows are narrow, often 15% on each side, so a parameter that moves by 20% must leave some of them. The safe ranges are in 12.4.
 - **Bots answer a share of each lamp** (80% or 95%) as it lights, instead of tapping whole lamps. The average is the same and the result does not depend on when the bot looks at the board.
 
 ## 11. Progression and prestige
@@ -804,7 +804,7 @@ The three bots play from the start until the first Shift Change. Command: `node 
 | Leaves | Lines with their bonus, Names, Address Book, Seniority, Clearance, story | Clearance, story, and the Names of the prizes that are ready | Everything |
 | Pays | Seniority: +5% to all output for each point | Clearance: +100% to all output for each point | Every call held since the start |
 | New rule | Third cord the first time. A plan for each shift (11.4) | A post with its own rule (11.5), a cord the first two times, Ten seconds | All twelve Lines at once |
-| The choice | Which plan. When to sign | Which post. Whether to stay a little longer for more Clearance | Sign or do not sign |
+| The choice | Which plan. When to sign | Which post | Sign or do not sign |
 
 ### 11.2 Formulas
 
@@ -821,12 +821,13 @@ Clearance of one Transfer    total Clearance - Clearance owned
 <!-- BEGIN ladder -->
 | Post | Quota of a shift | Seniority that opens the next step | Next step | Cords | Items bought automatically |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 1.00e8 | 3,200 | Transfer 1 | 3 | The cheapest 4 |
-| 2 | 1.00e11 | 4,600 | Transfer 2 | 4 | The cheapest 7 |
-| 3 | 1.00e13 | 6,600 | Transfer 3 | 5 | The cheapest 8 |
-| 4 | 1.00e13 | 14,000 | Release | 5 | The cheapest 9 |
+| 1 | 1.00e8 | 2,800 | Transfer 1 | 3 | The cheapest 4 |
+| 2 | 1.00e11 | 4,000 | Transfer 2 | 4 | The cheapest 7 |
+| 3 | 2.00e13 | 5,200 | Transfer 3 | 5 | The cheapest 8 |
+| 4 | 3.00e12 | 20,000 | Release | 5 | The cheapest 9 |
 <!-- END ladder -->
 
+- **Why the fourth quota is lower than the third.** The quota divides the calls in the formula of Seniority. A low one with a high total makes the last post start fast after the third Transfer, while its length stays the same.
 - **Why Seniority has power 0.25.** Doubling the total takes 16 times the calls. A shift that goes on for too long pays less and less, and this is what makes signing the better choice at some point.
 - **Why it counts the whole post.** A first version paid each shift by itself. The Optimizer then signed dozens of shifts of 1 to 5 minutes and finished in 2.7 days. Now ten short shifts pay what one long shift with the same calls pays, so only progress counts.
 - **Why Clearance has power 0.3 and counts the whole game.** Each Transfer pays only for what the player has never reached before. Counting only the last post would invite short posts, as short shifts did for Seniority. The power is higher than for Seniority because there are only three Transfers and each must be felt.
@@ -834,9 +835,11 @@ Clearance of one Transfer    total Clearance - Clearance owned
 
 ### 11.3 When to sign
 
-The Register always shows three numbers: the points it would pay now, the multiplier `G` they mean, and the time since the shift began. A stamp appears next to the signature when `G` reaches **x3**. It is advice: signing is possible from the quota on.
+The Register always shows three numbers: the points it would pay now, the multiplier `G` they mean, and the time since the shift began. A stamp appears next to the signature when `G` reaches **x4**. It is advice: signing is possible from the quota on.
 
-The advice comes from R1. Suppose output grows like `(calls spent)^a`. After a reset that multiplies everything by `G`, returning to the old peak takes about `G^(-1/a)` of the time it took before. To come back in a third of the time, `G` must be about `3^a`, which is 3 at most, because `a` is below 1 in a slowing shift. In trial runs, late shifts signed at `G = 1.5` often needed between 0.4 and 1.6 times the old time to come back. At x3 every return of the two players at the screen passes. Phase 2 had set 1.5 for all: it stays for Idle, whose returns are not judged (R2).
+The advice comes from R1. Suppose output grows like `(calls spent)^a`. After a reset that multiplies everything by `G`, returning to the old peak takes about `G^(-1/a)` of the time it took before. To come back in a third of the time, `G` must be about `3^a`, which is 3 at most, because `a` is below 1 in a slowing shift. Phase 4 used 3. In the sensitivity test that left no margin: small changes brought returns of 0.35 to 0.78 of the old time in 21 of the 36 variations of 20%, for Active alone. x4 costs little and holds much better.
+
+**The advice is for comfort, not for speed.** Signing at x2 finishes 8% to 11% sooner (12.2), with returns that feel slow. A player in a hurry can ignore the stamp. For Idle the stamp is good advice as it is: with its own rule of 1.5 it takes 16.67 days, and with 4 it would take 15.67.
 
 **A later shift lasts at least 45 minutes**, counted also while the game is closed. Without it the first minutes after a Transfer, when Seniority is near zero, invite a chain of signatures a minute apart. Idle never notices this rule, because its checks are 8 hours apart.
 
@@ -848,17 +851,17 @@ The player picks a plan with every signature. It lasts for one shift.
 | Plan | Effect |
 | --- | --- |
 | Full Staff | All output x1.4 |
-| Long Watch | Lines age x2 as fast. Line ceilings x1.6 |
-| Overtime | Seniority from this shift x1.25 |
+| Long Watch | Lines age x2 as fast. Line ceilings x1.65 |
+| Overtime | Seniority from this shift x1.22 |
 <!-- END plans -->
 
-The three plans finish within 12% of each other (11.10). Each one was best somewhere in the simulation:
+Used in every shift, the three plans finish within 8% of each other (12.2). Each one is the only best choice somewhere:
 
-| Plan | Where it won |
-|---|---|
-| Full Staff | Idle: 16.67 days against 18.00 with either of the others. Active for a whole game, tied with Overtime |
-| Long Watch | The Optimizer, which picks Lines for their bonus: 6.69 days against 7.00, and 6.46 in the Listening Room. It is the worst plan for a player who changes Lines often to hear new stories |
-| Overtime | Active, when used only in the first shift of each post and followed by Full Staff: 8.04 days against 8.46 |
+| Plan | Where it wins | Example, days |
+|---|---|---|
+| Full Staff | Idle, when it compares the two values of a Line. Active, when it follows the stories in the Machine Hall | Idle in the Directory: 14.67, against 15.00 with Long Watch and 15.34 with Overtime |
+| Long Watch | A player who picks Lines for their bonus. It is the worst plan for one who changes Lines often to hear new stories | Optimizer in any post: 6.46, against 6.69 with Overtime and 7.00 with Full Staff |
+| Overtime | Idle, when it always holds. The Optimizer, when it always holds in the Listening Room or always closes in the Machine Hall | Idle in the Listening Room: 15.34, against 16.34 with either of the others |
 
 ### 11.5 The choice in layer 2: a post
 
@@ -866,26 +869,28 @@ The three plans finish within 12% of each other (11.10). Each one was best somew
 | Post | Effect |
 | --- | --- |
 | Night Desk (the first post) | None |
-| Listening Room | Line ceilings x1.5 |
-| Directory | Prizes pay x3 Names |
+| Listening Room | Line ceilings x1.4 |
+| Directory | Prizes pay x5 Names |
 | Machine Hall | All output x1.25 |
 <!-- END posts -->
 
-The first post is the Night Desk. Each Transfer lets the player choose any of the three, also the same one again. Rules of post and plan multiply: Long Watch in the Listening Room gives ceilings x2.4. Nights and Hands still stop at their limits.
+The first post is the Night Desk. Each Transfer lets the player choose any of the three, also the same one again. Rules of post and plan multiply: Long Watch in the Listening Room gives ceilings x2.31. Nights and Hands still stop at their limits.
 
-| Post | Where it won |
-|---|---|
-| Listening Room | The Optimizer's mixed play: 6.69 days against 7.00 |
-| Directory | Active when it always closes: 8.00 days against 8.69 |
-| Machine Hall | The Optimizer when it always holds: 7.46 days against 7.69 and 8.46. Active with its own rules, 8.46 against 8.69 and 9.00 |
+| Post | Where it wins | Example, days |
+|---|---|---|
+| Listening Room | Always holding, with Overtime | Idle: 15.34, against 15.67 in either of the others |
+| Directory | Always closing, with Full Staff | Optimizer: 7.69, against 8.02 in the Machine Hall and 8.46 in the Listening Room |
+| Machine Hall | Following the stories, with Full Staff. It is also the safe choice: never more than 4% slower than the best | Active: 8.70, against 9.02 in the Directory and 9.46 in the Listening Room |
 
-**The second choice** is when to go. When the Transfer opens, staying one more shift adds Clearance, but Seniority already pays little at that point.
+**When to go is not a choice.** Phase 4 offered to stay longer for more Clearance. The simulation shows that this never pays: moving at 1.25 times the Seniority needed costs 6% to 18%, and at 1.5 times 14% to 24%. The player may still stay, but the pay slip says plainly that moving at once is better.
 
 ### 11.6 What becomes automatic
 
-- From the first Shift Change the cheapest items buy themselves while the game is open, with their upgrades. Their number is in the table of 11.2.
-- An automatic purchase never costs more than 2% of the calls the player has, so it does not eat what they are saving. The player can still buy the same items by hand, and can switch the automation off.
-- After a Shift Change the player finds 75% of the units of the automatic items already in place, and 30% after a Transfer. The first minutes of a shift start from the middle of the shop instead of the first Headset.
+- **Cheapest items.** From the first Shift Change they buy themselves while the game is open, with their upgrades. Their number is in the table of 11.2. One of these purchases never costs more than 2% of the calls the player has.
+- **Standing order.** The game remembers the most units of each item owned in any earlier shift, and the upgrades bought. After a reset it buys them back by itself, from the most valuable item down, as soon as an item on sale costs no more than 30% of the calls. It never goes beyond the units of the past: everything new is the player's decision.
+- **Why the standing order exists.** Without it the first 10 minutes after a reset asked Active for 8 purchases a minute and the Optimizer for 13, all of them things already decided once. Now they ask for 2.6 and 4.3. Buying back everything with no limit would leave Idle checks with nothing to buy.
+- **Control.** Both can be switched off with one button, "Hold orders", for a player who is saving. The player can always buy the same items by hand.
+- **Head start.** After a Shift Change the player finds 75% of the units of the cheapest items already in place, and 30% after a Transfer. The first minutes of a shift start from the middle of the shop instead of the first Headset.
 
 ### 11.7 Milestones and unlocks
 
@@ -896,18 +901,18 @@ Callers and late instalments open with the **story position**: a point between 0
 <!-- BEGIN arrivals -->
 | Caller | Rings at | Instalment 4 from | Instalment 5 from |
 | --- | --- | --- | --- |
-| Ada | First shift, 15,000 calls | Post 1, 9 | Post 2, 5 |
-| Teo | First shift, 34,000 calls | Post 1, 72 | Post 2, 415 |
-| Bruna | First shift, 570,000 calls | Post 1, 392 | Post 3, 17 |
-| Ivo | First shift, 5.50e6 calls | Post 1, 1,152 | Post 3, 1,056 |
-| Marta | Post 1, 0 | Post 2, 30 | Post 3, 149 |
-| Nino | Post 1, 21 | Post 2, 184 | Post 3, 2,377 |
-| Oto | Post 1, 200 | Post 2, 932 | Post 4, 35 |
-| Irma | Post 1, 800 | Post 2, 2,254 | Post 4, 1,260 |
+| Ada | First shift, 15,000 calls | Post 1, 8 | Post 2, 4 |
+| Teo | First shift, 34,000 calls | Post 1, 63 | Post 2, 361 |
+| Bruna | First shift, 570,000 calls | Post 1, 343 | Post 3, 13 |
+| Ivo | First shift, 5.50e6 calls | Post 1, 1,008 | Post 3, 832 |
+| Marta | Post 1, 0 | Post 2, 26 | Post 3, 117 |
+| Nino | Post 1, 18 | Post 2, 160 | Post 3, 1,873 |
+| Oto | Post 1, 175 | Post 2, 810 | Post 4, 50 |
+| Irma | Post 1, 700 | Post 2, 1,960 | Post 4, 1,800 |
 | Lea | Post 2, 0 | Post 3, 0 | Post 4, 0 |
-| Vera | Post 2, 564 | Post 3, 0 | Post 4, 141 |
-| Elsa | Post 3, 0 | Post 3, 594 | Post 4, 561 |
-| The Office | Post 3, 413 | Post 4, 0 | Post 4, 2,836 |
+| Vera | Post 2, 491 | Post 3, 0 | Post 4, 201 |
+| Elsa | Post 3, 0 | Post 3, 468 | Post 4, 801 |
+| The Office | Post 3, 325 | Post 4, 0 | Post 4, 4,051 |
 <!-- END arrivals -->
 
 When it happens, in days from the start:
@@ -921,17 +926,17 @@ When it happens, in days from the start:
 | Marta | 0.1 | 0.1 | 0.7 |
 | Nino | 0.7 | 0.7 | 1.7 |
 | Oto | 1.0 | 1.0 | 3.0 |
-| Irma | 1.5 | 1.0 | 4.7 |
-| **Transfer 1**: a post, 4 cords, Ten seconds | 3.0 | 2.5 | 7.0 |
+| Irma | 2.5 | 1.0 | 4.7 |
+| **Transfer 1**: a post, 4 cords, Ten seconds | 3.0 | 2.5 | 6.7 |
 | Radio Link | 3.0 | 2.5 | 7.3 |
-| Lea | 3.0 | 2.5 | 7.0 |
-| Vera | 3.7 | 3.0 | 8.3 |
-| **Transfer 2**: 5 cords | 5.7 | 4.5 | 11.7 |
-| Automatic Exchange | 5.7 | 4.5 | 12.0 |
-| Elsa | 5.7 | 4.5 | 11.7 |
-| The Office | 6.0 | 4.7 | 12.3 |
-| **Transfer 3** | 7.5 | 5.7 | 14.3 |
-| **Release complete** | 8.5 | 7.0 | 16.7 |
+| Lea | 3.0 | 2.5 | 6.7 |
+| Vera | 3.5 | 3.0 | 8.7 |
+| **Transfer 2**: 5 cords | 6.0 | 4.5 | 11.3 |
+| Automatic Exchange | 6.0 | 4.5 | 11.7 |
+| Elsa | 6.0 | 4.5 | 11.3 |
+| The Office | 6.5 | 4.7 | 12.3 |
+| **Transfer 3** | 8.0 | 6.0 | 14.3 |
+| **Release complete** | 9.0 | 7.0 | 16.7 |
 <!-- END timeline -->
 
 ### 11.8 Constants of the prestige
@@ -947,10 +952,11 @@ When it happens, in days from the start:
 | `pace` | 0.5 | Story position inside a post = (Seniority / required)^pace |
 | `pairPrize` | x1.5 | Names of a pair closed together, rounded up |
 | `opens` | Trunk Route: 1 shift; Switch Hall: 2 shifts; Radio Link: Transfer 1; Automatic Exchange: Transfer 2 | When the later items can go on sale, with their `needs` |
-| `automatic.budget` | 2% | Most that one automatic purchase can cost, as a share of the calls |
+| `automatic.budget` | 2% | Most that one automatic purchase of the cheapest items can cost, as a share of the calls |
+| `automatic.standing` | 30% | The same for the standing order |
 | `automatic.handover`, `handoverTransfer` | 75%, 30% | Units of the automatic items found after a Shift Change and after a Transfer |
 | `release.seconds`, `power` | 240 s, 3 | Calls released after t seconds = Waiting * (t / seconds)^power |
-| `text.notes` | 10, 14 | Register notes for act 2 and act 3 |
+| `text.notes` | 14, 22 | Register notes for act 2 and act 3 |
 <!-- END prestige -->
 
 ### 11.9 The Release and the end of the game
@@ -970,22 +976,22 @@ The cube makes the first minute release 1.6% of the total and the last minute 58
 
 ### 11.10 Results
 
-This is a first simulation of the whole game. Phase 5 adds time series, more alternatives and the full sensitivity test. Command: `node sim/night-exchange/run.mjs`, which takes about 25 seconds.
+The three bots play the whole game by their own rules. Section 12 has the time series, the other strategies and the sensitivity test.
 
 <!-- BEGIN game -->
 |  | Active | Optimizer | Idle |
 | --- | --- | --- | --- |
-| Game complete, days | 8.5 | 7.0 | 16.7 |
-| Hours online | 25.8 | 21.1 | 1.9 |
-| Shift Changes in posts 1, 2, 3, 4 | 4, 3, 2, 2 | 4, 3, 2, 2 | 7, 7, 4, 4 |
-| Clearance at the end | 1,617 | 1,288 | 1,471 |
-| Address Book entries at each Transfer | 5, 7, 10 | 5, 5, 5 | 7, 8, 7 |
-| Texts heard before the Release | 83 | 67 | 82 |
-| Purchases per minute, first 10 min after a reset | 8.3 | 13.2 | 9.8 |
-| Purchases per minute, rest of acts 2 and 3 | 0.8 | 1.0 |  |
-| Lifetime calls before the Release | 2.94e25 | 2.70e25 | 4.18e25 |
-| Lifetime calls at the end | 2.94e26 | 2.70e26 | 4.18e26 |
-| Peak output in the Release / before | x3,126 | x2,165 | x1,470 |
+| Game complete, days | 9.0 | 7.0 | 16.7 |
+| Hours online | 28.1 | 21.1 | 1.9 |
+| Shift Changes in posts 1, 2, 3, 4 | 4, 3, 3, 2 | 3, 2, 2, 2 | 7, 7, 5, 4 |
+| Clearance at the end | 1,315 | 1,340 | 1,334 |
+| Address Book entries at each Transfer | 6, 7, 11 | 5, 5, 5 | 7, 7, 8 |
+| Texts heard before the Release | 93 | 66 | 81 |
+| Purchases per minute, first 10 min after a reset | 2.6 | 4.3 | 7.1 |
+| Purchases per minute, rest of acts 2 and 3 | 0.7 | 0.8 |  |
+| Lifetime calls before the Release | 3.72e25 | 3.82e25 | 4.56e25 |
+| Lifetime calls at the end | 3.73e26 | 3.83e26 | 4.56e26 |
+| Peak output in the Release / before | x1,508 | x1,264 | x1,257 |
 <!-- END game -->
 
 Every reset of the Active player. "Online time to the old peak" is what the previous run needed, "to return" is what the next one needed.
@@ -993,82 +999,64 @@ Every reset of the Active player. "Online time to the old peak" is what the prev
 <!-- BEGIN resets -->
 | Day | Reset | Gain | Multiplier | Online time to the old peak | Online time to return | Ratio |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.1 | Shift Change | 10 Seniority | x1.5 | 1 h 21 min | 9.0 min | 0.11 |
-| 0.7 | Shift Change | 91 Seniority | x4.0 | 53.5 min | 8.4 min | 0.16 |
-| 1.0 | Shift Change | 318 Seniority | x3.6 | 45.0 min | 8.7 min | 0.19 |
-| 1.5 | Shift Change | 886 Seniority | x3.0 | 1 h 45 min | 10.9 min | 0.10 |
-| 3.0 | **Transfer** | 19 Clearance | x20.0 | 10 h 02 min | 42.9 min | 0.07 |
-| 3.5 | Shift Change | 292 Seniority | x15.6 | 41.0 min | 1.1 min | 0.03 |
-| 3.7 | Shift Change | 644 Seniority | x3.1 | 30.0 min | 2.5 min | 0.08 |
-| 4.7 | Shift Change | 2,145 Seniority | x3.2 | 3 h 00 min | 45.0 min | 0.25 |
-| 5.7 | **Transfer** | 229 Clearance | x12.4 | 7 h 11 min | 46.5 min | 0.11 |
-| 6.0 | Shift Change | 641 Seniority | x33.1 | 45.0 min | 0.9 min | 0.02 |
-| 6.5 | Shift Change | 2,486 Seniority | x4.8 | 1 h 45 min | 1.9 min | 0.02 |
-| 7.5 | **Transfer** | 1,369 Clearance | x6.5 | 5 h 30 min | 41.5 min | 0.13 |
-| 7.7 | Shift Change | 1,374 Seniority | x69.7 | 30.0 min | 0.5 min | 0.02 |
-| 8.0 | Shift Change | 6,284 Seniority | x5.5 | 45.0 min | 1.9 min | 0.04 |
+| 0.1 | Shift Change | 10 Seniority | x1.5 | 1 h 21 min | 9.2 min | 0.11 |
+| 0.7 | Shift Change | 95 Seniority | x4.2 | 53.5 min | 10.9 min | 0.20 |
+| 1.0 | Shift Change | 375 Seniority | x4.0 | 1 h 02 min | 18.1 min | 0.29 |
+| 2.5 | Shift Change | 1,714 Seniority | x4.4 | 4 h 27 min | 10.1 min | 0.04 |
+| 3.0 | **Transfer** | 17 Clearance | x18.0 | 9 h 00 min | 58.5 min | 0.11 |
+| 3.0 | Shift Change | 118 Seniority | x6.9 | 44.7 min | 2.1 min | 0.05 |
+| 3.5 | Shift Change | 725 Seniority | x6.3 | 1 h 00 min | 1.5 min | 0.03 |
+| 5.5 | Shift Change | 2,798 Seniority | x4.2 | 6 h 00 min | 30.0 min | 0.08 |
+| 6.0 | **Transfer** | 201 Clearance | x12.2 | 9 h 00 min | 1 h 01 min | 0.11 |
+| 6.0 | Shift Change | 211 Seniority | x11.6 | 44.2 min | 0.5 min | 0.01 |
+| 6.5 | Shift Change | 966 Seniority | x5.2 | 1 h 00 min | 0.5 min | 0.01 |
+| 7.7 | Shift Change | 3,591 Seniority | x4.0 | 3 h 30 min | 18.6 min | 0.09 |
+| 8.0 | **Transfer** | 1,097 Clearance | x6.0 | 6 h 00 min | 1 h 45 min | 0.29 |
+| 8.0 | Shift Change | 968 Seniority | x49.4 | 44.8 min | 0.1 min | 0.00 |
+| 8.5 | Shift Change | 7,044 Seniority | x8.1 | 1 h 00 min | 0.5 min | 0.01 |
 <!-- END resets -->
-
-Each row changes one rule of a bot and leaves the others as they are.
-
-<!-- BEGIN strategies -->
-| Strategy, days to finish | Active | Optimizer | Idle |
-| --- | --- | --- | --- |
-| Own rules | 8.46 | 7.00 | 16.67 |
-| Optimizer's Line rule | 7.00 (-17%) | 7.00 (0%) | 14.34 (-14%) |
-| Always hold | 8.46 (0%) | 7.46 (+7%) | 15.67 (-6%) |
-| Always close | 8.69 (+3%) | 8.00 (+14%) | 16.00 (-4%) |
-| Always Full Staff | 8.46 (0%) | 7.00 (0%) | 16.67 (0%) |
-| Always Long Watch | 9.46 (+12%) | 6.69 (-4%) | 18.00 (+8%) |
-| Always Overtime | 8.46 (0%) | 6.69 (-4%) | 18.00 (+8%) |
-| Always Listening Room | 9.00 (+6%) | 6.69 (-4%) | 16.67 (0%) |
-| Always Directory | 8.69 (+3%) | 7.00 (0%) | 16.00 (-4%) |
-| Always Machine Hall | 8.46 (0%) | 7.00 (0%) | 16.00 (-4%) |
-| Listening Room, always hold | 8.00 (-5%) | 7.69 (+10%) | 15.67 (-6%) |
-| Directory, always close | 8.00 (-5%) | 8.00 (+14%) | 16.00 (-4%) |
-<!-- END strategies -->
 
 <!-- BEGIN gameChecks -->
 | ID | Profile | Check | Value | Limits | Result |
 | --- | --- | --- | --- | --- | --- |
-| T4 | active | Transfer 1 | 3.04 days | 2 to 4.5 | pass |
-| T4 | active | Transfer 2 | 5.69 days | 4 to 8 | pass |
-| T4 | active | Transfer 3 | 7.46 days | 5.5 to 11 | pass |
-| T1 | active | game complete | 8.46 days | 7 to 14 | pass |
+| T4 | active | Transfer 1 | 3 days | 2 to 4.5 | pass |
+| T4 | active | Transfer 2 | 6 days | 4 to 8 | pass |
+| T4 | active | Transfer 3 | 8 days | 5.5 to 11 | pass |
+| T1 | active | game complete | 9.04 days | 7 to 14 | pass |
 | T4 | active | Shift Changes by the end of day 1 | 2 | 2 to 3 | pass, near limit |
-| P2 | active | longest wait, no prestige available | 336 s | 0 to 600 | pass |
-| target | active | median wait, act 2 | 4 s | 30 to 120 | off target |
-| target | active | median wait, act 3 | 4 s | 60 to 180 | off target |
-| R1 | active | slowest return to the peak / time it took before | 0.25 x | 0 to 0.33 | pass |
+| P2 | active | longest wait, no prestige available | 420 s | 0 to 600 | pass |
+| target | active | median wait, act 2 | 16 s | 30 to 120 | off target |
+| target | active | median wait, act 3 | 24 s | 60 to 180 | off target |
+| R1 | active | slowest return to the peak / time it took before | 0.292 x | 0 to 0.33 | pass, near limit |
 | A1 | active | attended / unattended, lowest minute | 2.1 x | 1.5 to 3 | pass |
-| A1 | active | attended / unattended, highest minute | 2.58 x | 1.5 to 3 | pass |
-| A1 | active | attended / unattended, average | 2.26 x | 1.9 to 2.3 | pass, near limit |
+| A1 | active | attended / unattended, highest minute | 2.45 x | 1.5 to 3 | pass |
+| A1 | active | attended / unattended, average | 2.2 x | 1.9 to 2.3 | pass |
 | S1 | active | longest time online without a new text | 40 min | 0 to 45 | pass, near limit |
-| F1 | active | peak output in the Release / attended output before | 3130 x | at least 100 | pass |
+| F1 | active | peak output in the Release / attended output before | 1510 x | at least 100 | pass |
 | F2 | active | calls released / Waiting at the start | 1 | 1 to 1 | pass |
 | F2 | active | Waiting at the end | 0 | 0 to 0 | pass |
 | F3 | active | length of the Release | 4 min | 3 to 6 | pass |
 | T4 | optimizer | Transfer 1 | 2.46 days | 1.5 to 4 | pass |
 | T4 | optimizer | Transfer 2 | 4.46 days | 3 to 6.5 | pass |
-| T4 | optimizer | Transfer 3 | 5.69 days | 4.5 to 9 | pass |
+| T4 | optimizer | Transfer 3 | 6 days | 4.5 to 9 | pass |
 | T2 | optimizer | game complete | 7 days | 5.5 to 11.5 | pass |
 | T4 | optimizer | Shift Changes by the end of day 1 | 2 | 2 to 4 | pass, near limit |
-| P2 | optimizer | longest wait, no prestige available | 422 s | 0 to 600 | pass |
-| target | optimizer | median wait, act 2 | 2 s | 15 to 150 | off target |
-| target | optimizer | median wait, act 3 | 2 s | 30 to 240 | off target |
-| R1 | optimizer | slowest return to the peak / time it took before | 0.275 x | 0 to 0.33 | pass, near limit |
+| P2 | optimizer | longest wait, no prestige available | 372 s | 0 to 600 | pass |
+| target | optimizer | median wait, act 2 | 6 s | 15 to 150 | off target |
+| target | optimizer | median wait, act 3 | 14 s | 30 to 240 | off target |
+| R1 | optimizer | slowest return to the peak / time it took before | 0.252 x | 0 to 0.33 | pass |
 | A1 | optimizer | attended / unattended, lowest minute | 2.31 x | 1.5 to 3 | pass |
 | A1 | optimizer | attended / unattended, highest minute | 2.44 x | 1.5 to 3 | pass |
 | S1 | optimizer | longest time online without a new text | 40 min | 0 to 45 | pass, near limit |
-| L2 | optimizer | ready prizes left for another hour | 0.296 share | 0.25 to 0.75 | pass, near limit |
+| L2 | optimizer | ready prizes left for another hour | 0.302 share | 0.25 to 0.75 | pass, near limit |
 | L2 | optimizer | acts 2 and 3 with both choices made | 2 | 2 to 2 | pass |
 | L3 | optimizer | largest share of cord time for one caller | 0.249 share | 0 to 0.35 | pass |
-| F1 | optimizer | peak output in the Release / attended output before | 2170 x | at least 100 | pass |
+| F1 | optimizer | peak output in the Release / attended output before | 1260 x | at least 100 | pass |
 | F2 | optimizer | calls released / Waiting at the start | 1 | 1 to 1 | pass |
 | F2 | optimizer | Waiting at the end | 0 | 0 to 0 | pass |
 | F3 | optimizer | length of the Release | 4 min | 3 to 6 | pass |
-| T4 | idle | Transfer 1 | 7 days | 4 to 8.5 | pass |
-| T4 | idle | Transfer 2 | 11.7 days | 7 to 14.5 | pass |
+| T4 | idle | Transfer 1 | 6.67 days | 4 to 8.5 | pass |
+| T4 | idle | Transfer 2 | 11.3 days | 7 to 14.5 | pass |
 | T4 | idle | Transfer 3 | 14.3 days | 10 to 20 | pass |
 | T3 | idle | game complete | 16.7 days | 13 to 24 | pass |
 | T4 | idle | Shift Changes by the end of day 1 | 1 | 0 to 1 | pass, near limit |
@@ -1076,34 +1064,257 @@ Each row changes one rule of a bot and leaves the others as they are.
 | P5 | idle | slowest first purchase or reset in a check | 0 s | 0 to 10 | pass |
 | S2 | idle | checks with a new text | 1 share | at least 0.75 | pass |
 | S2 | idle | most checks in a row without one | 0 | 0 to 1 | pass |
-| F1 | idle | peak output in the Release / attended output before | 1470 x | at least 100 | pass |
+| F1 | idle | peak output in the Release / attended output before | 1260 x | at least 100 | pass |
 | F2 | idle | calls released / Waiting at the start | 1 | 1 to 1 | pass |
 | F2 | idle | Waiting at the end | 0 | 0 to 0 | pass |
 | F3 | idle | length of the Release | 4 min | 3 to 6 | pass |
-| T2 | optimizer | days sooner than Active | 0.172 share | at least 0.1 | pass |
-| L1 | optimizer | always holding, slower than mixed play by | 0.0655 share | 0.03 to 0.15 | pass |
-| L1 | optimizer | always closing, slower than mixed play by | 0.143 share | 0.03 to 0.15 | pass, near limit |
-| C1 | active | shift plans, slowest / fastest - 1 | 0.118 share | 0 to 0.15 | pass |
-| C1 | active | posts, slowest / fastest - 1 | 0.064 share | 0 to 0.15 | pass |
-| C1 | optimizer | shift plans, slowest / fastest - 1 | 0.0467 share | 0 to 0.15 | pass |
-| C1 | optimizer | posts, slowest / fastest - 1 | 0.0467 share | 0 to 0.15 | pass |
-| C1 | idle | shift plans, slowest / fastest - 1 | 0.08 share | 0 to 0.15 | pass |
-| C1 | idle | posts, slowest / fastest - 1 | 0.0417 share | 0 to 0.15 | pass |
+| T2 | optimizer | days sooner than Active | 0.226 share | at least 0.1 | pass |
 <!-- END gameChecks -->
 
 **What to read in these results**
 
 - **Sessions make times jump.** Players reset only inside a session, so finishing times move in steps of a quarter or half a day. A difference of 3–5% can be a single session.
-- **Returns get very fast.** After most resets the old peak is back in 1 to 11 minutes, and after a Transfer in about 45. Shift Changes in a post keep accelerating the next one until the Transfer opens.
-- **Playing for the stories costs time.** Active finishes in 8.46 days. With the Optimizer's Line rule it would take 7.00, which is 17% less, but it would hear 66 texts before the Release instead of 83. Idle would also gain 14%. This is the only pair of rules more than 15% apart. The reason to play for the stories is the stories, not the speed.
-- **Many clicks right after a reset.** About 8 purchases a minute for Active and 13 for the Optimizer in the first 10 minutes of a shift, then about 1. The median wait of acts 2 and 3 falls inside these bursts, so it misses its target of 30 to 240 s. The approved rule treats this as a warning. Phase 5 should try a larger purchase size from act 2.
-- **Text is the limit on length.** Active hears 83 of the 91 texts that can arrive before the Release. If the game lasts more than about 9 days, Active runs out of new texts and S1 fails.
+- **Returns get very fast.** After most Shift Changes the old peak is back in 1 to 18 minutes. After a Transfer it takes about an hour, and 1 h 45 min after the third.
+- **Median waits are still below their targets**, with 16 and 24 s for Active and 6 and 14 s for the Optimizer. Purchases come in bursts when a session starts or a shift is new, and the median falls inside them. Outside the bursts there is less than one purchase a minute. In phase 4 the medians were 4 and 2 s. The approved rule treats this as a warning.
+- **Text sets the longest game.** Active hears 93 of the 103 texts that can arrive before the Release. Phase 4 had 24 Register notes and ran out after about 9 days. The 12 added notes make room for slower players (12.4).
 
-**Preview of the sensitivity test (X1).** Nine parameters moved by 20% up and down, one at a time: value of a point of Seniority and of Clearance, Seniority required, later quotas, ceilings, Address Book, purchase budget, equipment handed over, minimum of later shifts. The dates of the three profiles stay inside every window in all 18 runs. Six runs pass everything. The other 12 miss one or two checks each for at least one profile: R1 (0.35 to 0.51 against 0.33), S1 (65 to 110 minutes against 45), L2 (23–25% against 25%) or P4 (98% against 100%).
+## 12. Full simulation
 
-**The powers are not a tuning knob.** Moving the power of Seniority by only 10%, with everything else unchanged, takes Active from 8.5 days to 25 or to 5.5. If it ever changes, the totals in 11.2 must be computed again.
+Command: `node sim/night-exchange/run.mjs`. It runs three parts, which can also be run one at a time by adding their name. The simulation has no random numbers, so it needs no seed: every run gives the same files.
 
-## 12. Sources
+| Part | What it plays | Time | Files in `sim/night-exchange/out/` |
+|---|---|---|---|
+| `game` | The first shift and the whole game of the three bots | 2 s | `first-shift-*`, `game-*`, `chart-*.svg` |
+| `strategies` | 264 games with other rules | 35 s | `strategies.csv`, `strategies-report.md` |
+| `sensitivity` | 450 games with other parameters | 65 s | `sensitivity.csv`, `sensitivity-report.md` |
+
+Times are for a computer with 4 processors. The step is 0.1 s in the first shift and 1 s after it.
+
+**Tests.** `node --test sim/night-exchange/economy.test.mjs` runs 25 tests. The most important ones for this phase:
+
+- Bulk prices, Line ages, Seniority and the Release: the closed form equals the sum in a loop.
+- **Every absence of the three games.** The state of the bot is saved each time it leaves, and the analytic calculation is compared with a simulation in steps of 5 s. They agree within 0.1%.
+- A game played in a parallel worker equals the same game in the main thread.
+
+### 12.1 Time series
+
+`game-<bot>-series.csv` has a row every 5 minutes online and at both ends of each session: calls, lifetime calls, Waiting, output and their logarithms, both prestige currencies, Names, the bonus of each family, units of each item, online time to the next purchase, and the events since the row before. `game-<bot>-purchases.csv` lists every purchase.
+
+![Unattended output of the three bots by day, on a logarithmic scale](../../sim/night-exchange/out/chart-output.svg)
+
+![Calls connected by the three bots by day, on a logarithmic scale](../../sim/night-exchange/out/chart-lifetime.svg)
+
+Powers of ten at the end of each day: lifetime calls / unattended output in calls/s. `17.1 / 12.2` means 10^17.1 calls and 10^12.2 calls/s. The last row of each bot includes the Release.
+
+<!-- BEGIN scale -->
+| Day | Active | Optimizer | Idle |
+| --- | --- | --- | --- |
+| 1 | 14.5 / 10.0 | 15.6 / 11.2 | 8.4 / 3.6 |
+| 2 | 17.1 / 12.2 | 17.6 / 12.8 | 11.5 / 6.3 |
+| 3 | 17.8 / 13.0 | 19.3 / 14.8 | 14.0 / 9.5 |
+| 4 | 20.2 / 15.5 | 21.0 / 16.2 | 14.8 / 8.9 |
+| 5 | 21.0 / 15.9 | 22.3 / 17.9 | 16.5 / 10.5 |
+| 6 | 21.5 / 16.5 | 24.1 / 19.3 | 17.5 / 11.5 |
+| 7 | 23.2 / 18.6 | 25.6 / 20.9 | 18.0 / 9.0 |
+| 8 | 24.1 / 19.2 | 26.6 / 21.3 | 18.1 / 12.9 |
+| 9 | 25.4 / 20.8 |  | 19.3 / 14.1 |
+| 10 | 26.6 / 21.2 |  | 20.7 / 15.9 |
+| 11 |  |  | 21.3 / 16.2 |
+| 12 |  |  | 21.5 / 14.6 |
+| 13 |  |  | 22.2 / 17.4 |
+| 14 |  |  | 23.6 / 18.9 |
+| 15 |  |  | 24.1 / 18.0 |
+| 16 |  |  | 25.1 / 20.4 |
+| 17 |  |  | 26.7 / 21.4 |
+<!-- END scale -->
+
+The three curves have the same shape: a steep start, and a fall in output at each Transfer that is recovered with interest. No part is flat for long and none grows faster and faster until the end.
+
+### 12.2 One rule at a time
+
+Each row changes one rule of a bot and leaves the others as they are. "Texts heard" lists Active, Optimizer and Idle.
+
+<!-- BEGIN strategies -->
+| Choice | Strategy | Active, days | Optimizer, days | Idle, days | Texts heard |
+| --- | --- | --- | --- | --- | --- |
+|  | Own rules | 9.04 | 7.00 | 16.67 | 93, 66, 81 |
+| Lines | Follow the stories | 9.04 (0%) | 8.00 (+14%) | 17.00 (+2%) | 93, 82, 82 |
+| Lines | Compare the two values | 7.69 (-15%) | 7.00 (0%) | 15.00 (-10%) | 70, 66, 66 |
+| Lines | Always hold | 8.46 (-6%) | 7.69 (+10%) | 16.34 (-2%) | 72, 69, 66 |
+| Lines | Always close | 8.46 (-6%) | 8.02 (+14%) | 16.34 (-2%) | 76, 72, 72 |
+| Plan | Always Full Staff | 9.04 (0%) | 7.00 (0%) | 16.67 (0%) | 93, 66, 81 |
+| Plan | Always Long Watch | 9.69 (+7%) | 6.46 (-8%) | 17.67 (+6%) | 93, 63, 82 |
+| Plan | Always Overtime | 9.01 (0%) | 6.69 (-4%) | 16.67 (0%) | 87, 66, 80 |
+| Plan | Overtime first in each post, then Full Staff | 9.03 (0%) | 6.69 (-4%) | 16.67 (0%) | 91, 65, 81 |
+| Plan | Long Watch first in each post, then Full Staff | 9.03 (0%) | 7.00 (0%) | 16.67 (0%) | 93, 65, 82 |
+| Plan | Full Staff first in each post, then Overtime | 9.00 (0%) | 7.00 (0%) | 17.34 (+4%) | 87, 67, 82 |
+| Post | Always Listening Room | 9.46 (+5%) | 7.00 (0%) | 16.67 (0%) | 94, 63, 81 |
+| Post | Always Directory | 9.02 (0%) | 7.00 (0%) | 16.34 (-2%) | 91, 66, 80 |
+| Post | Always Machine Hall | 8.70 (-4%) | 7.00 (0%) | 16.34 (-2%) | 89, 66, 80 |
+| Sign at | G of at least 2 | 8.05 (-11%) | 6.46 (-8%) | 15.34 (-8%) | 86, 60, 78 |
+| Sign at | G of at least 3 | 8.69 (-4%) | 6.69 (-4%) | 15.00 (-10%) | 87, 63, 76 |
+| Sign at | G of at least 4 | 9.04 (0%) | 7.00 (0%) | 15.67 (-6%) | 93, 66, 78 |
+| Sign at | G of at least 5 | 9.05 (0%) | 7.00 (0%) | 15.67 (-6%) | 91, 66, 78 |
+| Sign at | G of at least 6 | 9.01 (0%) | 7.46 (+7%) | 15.67 (-6%) | 87, 69, 77 |
+| Transfer at | 1.25 times the Seniority needed | 10.69 (+18%) | 8.00 (+14%) | 17.67 (+6%) | 100, 72, 84 |
+| Transfer at | 1.5 times the Seniority needed | 11.00 (+22%) | 8.69 (+24%) | 19.00 (+14%) | 98, 75, 90 |
+| Purchases | Best payback | 8.69 (-4%) | 7.00 (0%) | 16.00 (-4%) | 89, 66, 80 |
+| Purchases | Dearest affordable | 9.04 (0%) | 7.46 (+7%) | 16.67 (0%) | 93, 68, 81 |
+| Purchases | Cheapest first | 10.00 (+11%) | 8.00 (+14%) | 19.67 (+18%) | 93, 68, 89 |
+| Lamps | Never answered | 10.46 (+16%) | 8.46 (+21%) | 17.00 (+2%) | 97, 74, 80 |
+<!-- END strategies -->
+
+- **Lines.** Comparing the two values of a Line is the best rule, as intended: it is the skill the game teaches. Always holding or always closing costs the Optimizer 10% and 14%, inside the approved 3–15% (L1).
+- **Following the stories costs time.** Active finishes in 9.04 days, and in 7.69 with the Optimizer's Line rule. That is 15% less, but it would hear 70 texts instead of 93. For Idle it is 10% less, with 66 texts instead of 81. The reason to play for the stories is the stories.
+- **Lamps.** A player who never answers them needs 16% to 21% more days. This is the price of active play that A1 asks for.
+- **Buying the cheapest item first** is the only purchase rule that is clearly worse, by 11% to 18%. Buying the dearest or the best payback changes little.
+
+### 12.3 Dominant strategies
+
+The grid crosses the three choices of the game: 3 plans, 3 posts and 4 ways to treat Lines, for 3 bots. An option "wins" when, with the other two choices fixed, it finishes first. Times within 0.5% count as a tie. "Worst delay" is the most it ever loses against the best option.
+
+<!-- BEGIN winners -->
+| Choice | Option | First, also tied | Only best | of which Active, Optimizer, Idle | Worst delay |
+| --- | --- | --- | --- | --- | --- |
+| Plan | Full Staff | 17 of 36 | 8 | 5, 0, 3 | +13% |
+| Plan | Long Watch | 12 of 36 | 5 | 2, 3, 0 | +15% |
+| Plan | Overtime | 21 of 36 | 10 | 3, 4, 3 | +9% |
+| Post | Listening Room | 19 of 36 | 3 | 1, 0, 2 | +12% |
+| Post | Directory | 24 of 36 | 5 | 1, 1, 3 | +10% |
+| Post | Machine Hall | 26 of 36 | 3 | 1, 2, 0 | +4% |
+| Lines | Follow the stories | 0 of 27 | 0 | 0, 0, 0 | +43% |
+| Lines | Compare the two values | 26 of 27 | 26 | 9, 9, 8 | +2% |
+| Lines | Always hold | 1 of 27 | 1 | 0, 0, 1 | +24% |
+| Lines | Always close | 0 of 27 | 0 | 0, 0, 0 | +24% |
+<!-- END winners -->
+
+<!-- BEGIN combinations -->
+| Profile | Own rules | Best of 36 combinations | Worst | Best order of posts | Worst order |
+| --- | --- | --- | --- | --- | --- |
+| Active | 9.04 | Long Watch, Listening Room, compare the two values: 7.00 | Long Watch, Directory, follow the stories: 10.00 | Machine Hall, Machine Hall, Machine Hall: 8.70 | Listening Room, Machine Hall, Machine Hall: 9.46 |
+| Optimizer | 7.00 | Long Watch, Listening Room, compare the two values: 6.46 | Long Watch, Machine Hall, follow the stories: 8.69 | Directory, Listening Room, Listening Room: 6.69 | Listening Room, Machine Hall, Directory: 7.03 |
+| Idle | 16.67 | Full Staff, Directory, compare the two values: 14.67 | Long Watch, Machine Hall, follow the stories: 17.67 | Directory, Listening Room, Listening Room: 16.34 | Listening Room, Machine Hall, Machine Hall: 16.67 |
+<!-- END combinations -->
+
+<!-- BEGIN strategyChecks -->
+| ID | Profile | Check | Value | Limits | Result |
+| --- | --- | --- | --- | --- | --- |
+| L1 | optimizer | always holding, slower than mixed play by | 0.0982 share | 0.03 to 0.15 | pass |
+| L1 | optimizer | always closing, slower than mixed play by | 0.145 share | 0.03 to 0.15 | pass, near limit |
+| C1 | active | shift plans, six ways to use them, slowest / fastest - 1 | 0.0764 share | 0 to 0.15 | pass |
+| C1 | active | posts, the same one three times, slowest / fastest - 1 | 0.0876 share | 0 to 0.15 | pass |
+| C1 | active | posts, all 27 orders, slowest / fastest - 1 | 0.0876 share | 0 to 0.15 | pass |
+| C1 | optimizer | shift plans, six ways to use them, slowest / fastest - 1 | 0.0838 share | 0 to 0.15 | pass |
+| C1 | optimizer | posts, the same one three times, slowest / fastest - 1 | 0 share | 0 to 0.15 | pass |
+| C1 | optimizer | posts, all 27 orders, slowest / fastest - 1 | 0.0503 share | 0 to 0.15 | pass |
+| C1 | idle | shift plans, six ways to use them, slowest / fastest - 1 | 0.06 share | 0 to 0.15 | pass |
+| C1 | idle | posts, the same one three times, slowest / fastest - 1 | 0.0204 share | 0 to 0.15 | pass |
+| C1 | idle | posts, all 27 orders, slowest / fastest - 1 | 0.0204 share | 0 to 0.15 | pass |
+| C1 | all | Full Staff: contexts where it is the only best choice | 8 | 1 to 27 | pass |
+| C1 | all | Long Watch: contexts where it is the only best choice | 5 | 1 to 27 | pass |
+| C1 | all | Overtime: contexts where it is the only best choice | 10 | 1 to 27 | pass |
+| C1 | all | Listening Room: contexts where it is the only best choice | 3 | 1 to 27 | pass |
+| C1 | all | Directory: contexts where it is the only best choice | 5 | 1 to 27 | pass |
+| C1 | all | Machine Hall: contexts where it is the only best choice | 3 | 1 to 27 | pass |
+<!-- END strategyChecks -->
+
+No plan and no post wins everywhere, and each one is the only best choice in at least 3 of its 36 contexts. The first run of this grid found two problems, both corrected:
+
+| Problem | Correction |
+|---|---|
+| Overtime won alone in 17 contexts, Long Watch in 1 | Overtime from x1.25 to x1.22, Long Watch ceilings from x1.6 to x1.65 |
+| Directory won alone in 1 context, the Listening Room in 15 | Directory from x3 to x5 Names, Listening Room ceilings from x1.5 to x1.4 |
+
+**Line rules are different.** "Compare the two values" wins 26 times out of 27, because it is the general rule: it holds or closes case by case. The two fixed habits are its simplified forms.
+
+### 12.4 Sensitivity
+
+Each of the 18 tuning parameters is moved by 5, 10 and 20% up and down, one at a time, for the three bots.
+<!-- BEGIN sensitivitySize -->
+| Runs that pass, of 36 for each size | ±5% | ±10% | ±20% |
+| --- | --- | --- | --- |
+| Dates of the three profiles | 36 | 36 | 36 |
+| All checks of the first shift | 30 | 27 | 24 |
+| All other checks | 32 | 26 | 21 |
+| Everything | 28 | 22 | 15 |
+<!-- END sensitivitySize -->
+
+<!-- BEGIN sensitivity -->
+| Parameter | Days at -20% | Days at +20% | Dates in their windows | First shift passes | Rest of the game passes |
+| --- | --- | --- | --- | --- | --- |
+| Prices of all equipment | 9.0 / 6.5 / 16.0 | 10.0 / 7.0 / 17.7 | -20% to +20% | 0 to +5% | -5% to +5% |
+| Output of all equipment | 11.0 / 7.5 / 17.7 | 8.0 / 6.5 / 16.0 | -20% to +20% | none | none |
+| Value of a call by hand | 9.0 / 7.0 / 16.7 | 9.0 / 7.0 / 17.7 | -20% to +20% | -10% to 0 | -20% to +20% |
+| Value of lamps | 9.7 / 7.0 / 16.3 | 9.0 / 6.7 / 17.0 | -20% to +20% | none | -5% to +5% |
+| Ceilings of all callers | 9.7 / 7.0 / 18.3 | 8.7 / 6.5 / 16.7 | -20% to +20% | -20% to +20% | -20% to +20% |
+| Time to half of the ceiling | 9.0 / 6.7 / 17.0 | 9.0 / 7.0 / 16.7 | -20% to +20% | -20% to +20% | -20% to +20% |
+| Time to a ready prize | 9.0 / 7.0 / 17.0 | 9.5 / 7.0 / 16.7 | -20% to +20% | -5% to +5% | -20% to +20% |
+| Effect of an Address Book entry | 9.7 / 7.5 / 17.0 | 8.5 / 6.5 / 16.3 | -20% to +20% | -20% to +20% | -10% to +10% |
+| Price growth of entries above 1 | 8.7 / 6.5 / 17.0 | 9.5 / 7.0 / 16.7 | -20% to +20% | -20% to +20% | 0 to +20% |
+| Quota of the first post | 9.0 / 6.7 / 16.7 | 9.0 / 7.0 / 17.3 | -20% to +20% | -20% to +20% | -20% to +10% |
+| Quotas of the later posts | 8.7 / 6.7 / 16.3 | 9.5 / 7.0 / 17.3 | -20% to +20% | -20% to +20% | -20% to +20% |
+| Seniority that opens each step | 8.0 / 5.7 / 15.7 | 10.0 / 8.0 / 18.0 | -20% to +20% | -20% to +20% | -10% to +20% |
+| Output for a point of Seniority | 10.0 / 7.7 / 18.7 | 8.0 / 6.5 / 16.3 | -20% to +20% | -20% to +20% | -5% to +20% |
+| Output for a point of Clearance | 10.0 / 7.5 / 18.0 | 8.0 / 6.5 / 16.3 | -20% to +20% | -20% to +20% | -5% to +10% |
+| Minimum time of shifts | 9.5 / 7.0 / 16.7 | 9.0 / 7.0 / 16.7 | -20% to +20% | -5% to +10% | -20% to 0 |
+| Equipment handed over | 9.0 / 7.0 / 17.7 | 8.5 / 7.0 / 16.3 | -20% to +20% | -20% to +20% | -10% to +20% |
+| Output while away | 9.7 / 7.0 / 18.0 | 8.5 / 6.7 / 16.3 | -20% to +20% | -20% to +20% | -10% to +10% |
+| Share spent by automatic purchases | 9.0 / 7.0 / 17.0 | 9.0 / 7.0 / 16.7 | -20% to +20% | -20% to +20% | -20% to +20% |
+<!-- END sensitivity -->
+
+<!-- BEGIN sensitivityShape -->
+| Parameter | Value | Days at -10% | Days at -4% | Days at -2% | Days at +2% | Days at +4% | Days at +10% | Dates in their windows |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Price growth above 1 (r - 1) | 0.18 | 7.0 / 5.5 / 15.0 | 8.0 / 6.0 / 16.0 | 8.7 / 6.7 / 16.7 | 9.7 / 7.0 / 16.7 | 10.5 / 7.5 / 17.7 | 11.7 / 9.0 / 19.0 | -5% to +10% |
+| Power of the Seniority formula | 0.25 | 26.7 / 19.0 / 26.3 | 13.0 / 10.0 / 19.7 | 10.5 / 8.0 / 18.3 | 7.7 / 6.0 / 16.3 | 7.0 / 5.5 / 14.7 | 5.7 / 4.5 / 13.0 | -3% to +3% |
+| Power of the Clearance formula | 0.3 | 10.5 / 7.5 / 17.7 | 10.0 / 7.0 / 17.0 | 9.5 / 7.0 / 16.7 | 9.0 / 7.0 / 16.7 | 8.7 / 6.7 / 16.7 | 8.7 / 6.5 / 16.0 | -20% to +20% |
+<!-- END sensitivityShape -->
+
+<!-- BEGIN sensitivityMissed -->
+| Parameter | -20% | -10% | +10% | +20% |
+| --- | --- | --- | --- | --- |
+| Prices of all equipment | - | R1 A 0.41 | T4 A 1 | T4 A 1; T4 O 1; R1 O 0.4 |
+| Output of all equipment | T4 A 1; R1 A 0.34; T4 O 1 | T4 A 1; R1 O 0.41 | R1 A 0.36 | R1 A 0.41 |
+| Value of a call by hand | - | - | - | - |
+| Value of lamps | T4 A 1; R1 O 0.38 | T4 A 1 | A1 A 2.3 | A1 A 2.4 |
+| Ceilings of all callers | - | - | - | - |
+| Time to half of the ceiling | - | - | - | - |
+| Time to a ready prize | - | - | - | - |
+| Effect of an Address Book entry | R1 A 0.41 | - | - | L2 O 0.25 |
+| Price growth of entries above 1 | R1 A 0.36 | R1 A 0.36 | - | - |
+| Quota of the first post | - | - | - | T4 O 1 |
+| Quotas of the later posts | - | - | - | - |
+| Seniority that opens each step | R1 O 0.33 | - | - | - |
+| Output for a point of Seniority | - | R1 O 0.4 | - | - |
+| Output for a point of Clearance | - | R1 O 0.41 | - | R1 A 0.34 |
+| Minimum time of shifts | - | - | T4 O 1 | T4 A 1; T4 O 1; S1 O 52 |
+| Equipment handed over | R1 A 0.37 | - | - | - |
+| Output while away | R1 O 0.38 | - | - | R1 A 0.41 |
+| Share spent by automatic purchases | - | - | - | - |
+<!-- END sensitivityMissed -->
+
+How to read the last table: check, profile (A, O, I), value. For example `R1 A 0.41` means that Active needed 0.41 of the old time to return, against a limit of 0.33. `T4 A 1` is one Shift Change on day 1 instead of two.
+
+**Result for X1.** Not every check passes at ±20%, so the safe ranges in the second table are part of this document.
+
+- **Dates are safe.** No variation of a tuning parameter, up to 20%, moves a Transfer or the end of the game out of its window for any profile.
+- **After the first shift the misses are few and small.** Most are single returns (R1) that take 0.34 to 0.41 of the old time instead of 0.33.
+- **The opening has little margin.** With prices or outputs moved by 5% the misses are of 2 s on the longest wait (32 s against 30) and of less than a minute on the windows. With 20% the first 10 minutes are visibly slower or faster. Prices, outputs, hand value and lamps should be tuned together, by running part `game` again.
+- **Three numbers give the curve its shape and are not for tuning.** The powers of Seniority and Clearance and the price growth work as exponents. Seniority is the most delicate: at 4% less Active needs 13 days, at 10% less 27. Its safe range is ±3%. For price growth it is 5% less to 10% more, that is `r` from 1.171 to 1.198. If one of them changes, the totals in 11.2 must be computed again.
+
+**What phase 5 changed in the economy** to reach this result, besides the plans and posts above:
+
+| Constant | Phase 4 | Phase 5 | Reason |
+|---|---|---|---|
+| Seniority that opens each step | 3,200; 4,600; 6,600; 14,000 | 2,800; 4,000; 5,200; 20,000 | Returns after the third Transfer were too close to the limit |
+| Quota of posts 3 and 4 | 1e13; 1e13 | 2e13; 3e12 | The same |
+| `G` that shows the stamp | 3 | 4 | The same, for Shift Changes |
+| Standing order | None | 30% of the calls | Clicks after a reset |
+| Register notes | 10 + 14 | 14 + 22 | Slower games ran out of texts |
+
+No threshold of section 4 was changed.
+
+## 13. Sources
 
 "Read" means that the page or file was opened while writing this document. Nothing here is quoted from memory.
 
