@@ -115,16 +115,15 @@ test('offline with automatic purchases and Afterglow rules: analytic equals tick
   near(a.earned, b.earned, 2e-3); near(a.credit, b.credit + counted, 2e-3);
 });
 
-test('Afterglow: sublinear, never goes down, and spending it does not lower the multiplier', () => {
+test('Afterglow: sublinear, and it never goes down', () => {
   const s = lateCity(); const at = (x) => E.glowAfter(cfg, { ...s, glow: 0, credit: x }); const ref = cfg.blackout.glow.reference[2];
   assert.equal(at(ref), cfg.blackout.glow.base);
   assert.ok(at(1000 * ref) < 1000 * at(ref) && at(1000 * ref) > at(ref));
   assert.equal(E.glowAfter(cfg, { ...s, glow: 1e6, credit: 1 }), 1e6);
-  const before = E.permanent(cfg, s); assert.ok(E.buyPromise(cfg, s, 'spareKeys')); assert.equal(E.permanent(cfg, s), before);
 });
 
 test('Blackout: what is lost, what stays, and the interval', () => {
-  const s = lateCity(); s.runTime = cfg.blackout.interval - 1; assert.equal(E.blackout(cfg, s), false);
+  const s = lateCity(); s.credit = 1e6 * cfg.blackout.glow.reference[2]; s.runTime = cfg.blackout.interval - 1; assert.equal(E.blackout(cfg, s), false);
   s.runTime += 1; const { headway, revealed, courses } = structuredClone(s); s.exposure = { cinema: 5 };
   assert.ok(E.blackout(cfg, s));
   assert.deepEqual([s.light, s.earned, s.credit, s.runTime, s.owned.reduce((x, y) => x + y, 0)], [0, 0, 0, 0, 0]);
@@ -134,8 +133,8 @@ test('Blackout: what is lost, what stays, and the interval', () => {
 test('Change of Course: loses Afterglow and promises, gives Headway for the Light fed', () => {
   const s = lateCity(); s.revealed = cfg.places.slice(0, cfg.course.needsPlaces[2]).map((p) => p.id); s.promises = { openDoor: true }; s.fed = cfg.course.headway.reference;
   assert.ok(E.changeCourse(cfg, s, 'coast'));
-  assert.equal(s.headway, 1e6 + cfg.course.headway.base);
-  assert.deepEqual([s.glow, s.spent, s.fed, s.promises, s.heading, s.courses], [0, 0, 0, {}, 'coast', 3]);
+  assert.equal(s.headway, 1e6 + cfg.course.headway.base * cfg.course.headway.each[2]);
+  assert.deepEqual([s.glow, s.vows, s.fed, s.promises, s.heading, s.courses], [0, 0, 0, {}, 'coast', 3]);
   assert.equal(E.mayChangeCourse(cfg, s), false, 'there are only three');
 });
 
@@ -156,4 +155,36 @@ test('a saved game continues exactly like the original', () => {
   const a = lateCity(); E.offline(cfg, a, 5000); const b = JSON.parse(JSON.stringify(a)); assert.deepEqual(b, a);
   for (const s of [a, b]) { E.tapDial(s); for (let i = 0; i < 500; i += 1) E.step(cfg, s, 2); E.offline(cfg, s, 40000); }
   assert.deepEqual(b, a);
+});
+
+// ---------- Engine lever, places, Blackout rules ----------
+test('Engine lever: only after the first Change of Course, only its three positions, and nothing is lost', () => {
+  const s = E.newGame(cfg); assert.equal(E.setLever(cfg, s, 0.5), false);
+  const c = lateCity(); assert.equal(E.setLever(cfg, c, 0.2), false);
+  for (const x of cfg.course.lever) { assert.ok(E.setLever(cfg, c, x)); const { earned, fed } = c; E.step(cfg, c, 0); near((c.fed - fed) / (c.fed - fed + c.earned - earned), x, 1e-4); }
+});
+
+test('every place after the first six raises output for good, kept lit or not', () => {
+  const s = lateCity(); const before = E.output(cfg, s); s.revealed.push('foundry'); assert.ok(!s.kept.includes('foundry'));
+  near(E.output(cfg, s), before * cfg.placeBonus, 1e-12);
+  const early = E.newGame(cfg); early.revealed = cfg.places.slice(0, 6).map((p) => p.id); assert.equal(E.returned(cfg, early), 1);
+});
+
+test('Blackout: refused while the permanent bonus would grow too little', () => {
+  const s = lateCity(); s.runTime = cfg.blackout.interval; s.credit = 1; assert.equal(E.mayBlackout(cfg, s), false);
+  while (E.blackoutValue(cfg, s) < cfg.blackout.minGain) s.credit *= 1.5;
+  assert.equal(E.mayBlackout(cfg, s), true);
+});
+
+test('Logbook: one line for each Blackout after the first, up to the last one written', () => {
+  const s = lateCity(); s.blackouts = 1; E.tell(cfg, s); assert.ok(!s.told.includes('log:1'));
+  s.blackouts = 2; assert.ok(E.tell(cfg, s).includes('log:1')); s.blackouts = 99; E.tell(cfg, s); assert.equal(s.told.filter((x) => x.startsWith('log:')).length, cfg.logLines);
+});
+
+test('Promises: one for each Blackout, and Neighbours only in act 2', () => {
+  const s = lateCity(); assert.equal(E.makePromise(cfg, s, 'openDoor'), false);
+  s.credit = 1e6 * cfg.blackout.glow.reference[2]; s.runTime = cfg.blackout.interval; assert.ok(E.blackout(cfg, s));
+  assert.equal(E.makePromise(cfg, s, 'neighbours'), false); const before = E.slots(cfg, s);
+  assert.ok(E.makePromise(cfg, s, 'openDoor')); assert.equal(E.slots(cfg, s), before + 1);
+  assert.equal(E.makePromise(cfg, s, 'spareKeys'), false);
 });

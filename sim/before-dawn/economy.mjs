@@ -28,7 +28,7 @@ export const newGame = (cfg) => ({
   // lost in every Blackout
   light: 0, earned: 0, credit: 0, owned: cfg.sources.map(() => 0), upgrades: {}, needle: NEVER, runTime: 0,
   // lost in every Change of Course
-  glow: 0, spent: 0, promises: {}, fed: 0,
+  glow: 0, promises: {}, vows: 0, fed: 0, // vows: promises the player can still make
   // never lost
   act: 1, blackouts: 0, courses: 0, headway: 0, heading: null, share: cfg.meterShare,
   sourcesOpen: cfg.sourcesOpen, // how many sources the story has unlocked
@@ -61,23 +61,29 @@ export function mods(cfg, s) {
   return value;
 }
 
-/** Permanent multiplier from Afterglow and Headway. */
-export const permanent = (cfg, s, glow = s.glow, headway = s.headway) => (1 + cfg.blackout.perGlow * glow) * (1 + cfg.course.perHeadway * headway);
+/** Each place revealed after act 1 raises output for good, kept lit or not. */
+export const returned = (cfg, s) => cfg.placeBonus ** Math.max(0, s.revealed.length - cfg.placeBonusAfter);
+
+/** Permanent multiplier from places, Afterglow and Headway. */
+export const permanent = (cfg, s, glow = s.glow, headway = s.headway) => returned(cfg, s) * (1 + cfg.blackout.perGlow * glow) * (1 + cfg.course.perHeadway * headway);
 
 // ---------- upgrades ----------
+/** Price growth of one source. */
+export const growth = (cfg, i) => cfg.sources[i].growth ?? cfg.growth;
+
 const lists = new WeakMap();
 /** Every upgrade bought with Light, as {id, name, kind, cost, ...}. */
 export function upgradeList(cfg) {
   if (lists.has(cfg)) return lists.get(cfg);
-  const r = cfg.growth; const out = [];
+  const out = [];
   cfg.sources.forEach((g, i) => cfg.sourceUpgrades.needs.forEach((need, tier) => out.push({
     id: `${g.id}${tier + 1}`, name: `${g.name} upgrade ${tier + 1}`, kind: 'source', source: i, need,
-    cost: cfg.sourceUpgrades.priceUnits * g.baseCost * r ** need, mult: cfg.sourceUpgrades.mult,
+    cost: cfg.sourceUpgrades.priceUnits * g.baseCost * growth(cfg, i) ** need, mult: cfg.sourceUpgrades.mult,
   })));
   const { gap, priceUnits, residentAt } = cfg.favour;
   for (let i = gap; i < cfg.sources.length; i += 1) out.push({
     id: `favour${i + 1}`, name: `Favour: ${cfg.sources[i - gap].name} to ${cfg.sources[i].name}`,
-    kind: 'favour', source: i, from: i - gap, cost: priceUnits * cfg.sources[i].baseCost * r ** residentAt,
+    kind: 'favour', source: i, from: i - gap, cost: priceUnits * cfg.sources[i].baseCost * growth(cfg, i) ** residentAt,
   });
   cfg.crank.upgrades.forEach((u) => out.push({ ...u, kind: 'crank' }));
   cfg.beam.lensUpgrades.forEach((u) => out.push({ ...u, kind: 'lens' }));
@@ -133,8 +139,8 @@ export const crankValue = (cfg, s) => (1 - s.share) * permanent(cfg, s) * cfg.cr
 
 // ---------- purchases ----------
 export const priceMult = (cfg, s) => mods(cfg, s).cost * (inTune(cfg, s) ? mods(cfg, s).tuneCost : 1);
-export const sourceCost = (cfg, s, i, k = 1) => bulkCost(cfg.sources[i].baseCost * priceMult(cfg, s), cfg.growth, s.owned[i], k);
-export const affordable = (cfg, s, i) => maxAffordable(cfg.sources[i].baseCost * priceMult(cfg, s), cfg.growth, s.owned[i], s.light);
+export const sourceCost = (cfg, s, i, k = 1) => bulkCost(cfg.sources[i].baseCost * priceMult(cfg, s), growth(cfg, i), s.owned[i], k);
+export const affordable = (cfg, s, i) => maxAffordable(cfg.sources[i].baseCost * priceMult(cfg, s), growth(cfg, i), s.owned[i], s.light);
 export const bulkOpen = (cfg, s) => s.bulkOn;
 
 /** A source goes on sale once the Light earned in this run reaches openAt times its base price. */
@@ -288,7 +294,8 @@ export function offline(cfg, s, seconds) {
 export const glowAfter = (cfg, s) => Math.max(s.glow, Math.floor(cfg.blackout.glow.base
   * (s.credit / cfg.blackout.glow.reference[s.courses]) ** cfg.blackout.glow.exponent));
 /** Needs the Logbook. After the first one, it also needs a run as long as the interval written in it. */
-export const mayBlackout = (cfg, s) => s.revealed.includes('logbook') && (!s.blackouts || s.runTime >= cfg.blackout.interval);
+export const mayBlackout = (cfg, s) => s.revealed.includes('logbook')
+  && (!s.blackouts || (s.runTime >= cfg.blackout.interval && blackoutValue(cfg, s) >= cfg.blackout.minGain));
 /** Permanent multiplier after / before. */
 export const blackoutValue = (cfg, s) => permanent(cfg, s, glowAfter(cfg, s)) / permanent(cfg, s);
 
@@ -311,29 +318,29 @@ export function keep(cfg, s, ids) {
 
 export function blackout(cfg, s) {
   if (!mayBlackout(cfg, s)) return false;
-  s.glow = glowAfter(cfg, s); s.blackouts += 1;
+  s.glow = glowAfter(cfg, s); s.blackouts += 1; s.vows += 1;
   if (s.act === 1) { s.act = 2; s.sourcesOpen = Math.max(s.sourcesOpen, 7); }
   startRun(cfg, s);
   return true;
 }
 
-/** Bought between two runs or during one. Units promised arrive with the next run, or now if the run has just begun. */
-export function buyPromise(cfg, s, id) {
+/** Each Blackout allows one promise. It can wait. Units promised arrive with the next run, or now if the run has just begun. */
+export function makePromise(cfg, s, id) {
   const p = cfg.blackout.promises.find((x) => x.id === id);
-  if (!p || s.promises[id] || s.act > (p.untilAct ?? 3) || s.glow - s.spent < p.cost) return false;
-  s.spent += p.cost; s.promises[id] = true;
+  if (!p || s.promises[id] || s.act > (p.untilAct ?? 3) || !s.vows) return false;
+  s.vows -= 1; s.promises[id] = true;
   if (s.earned === 0) startRun(cfg, s);
   return true;
 }
 
 // ---------- layer 2: Change of Course ----------
-export const headwayGain = (cfg, s) => Math.floor(cfg.course.headway.base * (s.fed / cfg.course.headway.reference) ** cfg.course.headway.exponent);
+export const headwayGain = (cfg, s) => Math.floor(cfg.course.headway.base * cfg.course.headway.each[s.courses] * (s.fed / cfg.course.headway.reference) ** cfg.course.headway.exponent);
 export const mayChangeCourse = (cfg, s) => s.courses < cfg.course.opens.length && s.revealed.includes(cfg.course.needsPlace)
   && s.revealed.length >= cfg.course.needsPlaces[s.courses];
 
 export function changeCourse(cfg, s, heading) {
   if (!mayChangeCourse(cfg, s)) return false;
-  s.headway += headwayGain(cfg, s); s.fed = 0; s.glow = 0; s.spent = 0; s.promises = {};
+  s.headway += headwayGain(cfg, s); s.fed = 0; s.glow = 0; s.promises = {}; s.vows = 0;
   s.heading = heading; s.act = 3; s.sourcesOpen = Math.max(s.sourcesOpen, cfg.course.opens[s.courses]); s.courses += 1;
   startRun(cfg, s);
   return true;
@@ -353,6 +360,7 @@ export function tell(cfg, s) {
   say('opening');
   if (s.meterSeen) say('meter');
   if (s.blackouts) say('blackout');
+  for (let i = 2; i <= Math.min(s.blackouts, cfg.logLines + 1); i += 1) say(`log:${i - 1}`);
   for (let i = 1; i <= s.courses; i += 1) say(`course${i}`);
   for (const id of s.revealed) if (!placeById(cfg, id).ending) say(`place:${id}`);
   s.owned.forEach((n, i) => cfg.resident.at.forEach((need, part) => {

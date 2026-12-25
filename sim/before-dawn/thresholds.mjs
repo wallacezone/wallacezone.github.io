@@ -78,7 +78,9 @@ export function checkGame(cfg, log) {
   add('T4', 'Blackouts by the end of day 1', log.resets.filter((r) => r.kind === 'blackout' && r.t <= D + 120).length, idle ? 0 : 2, idle ? 1 : name === 'active' ? 3 : 4);
   for (const kind of ['blackout', 'course']) {
     const all = log.resets.filter((r) => r.kind === kind);
-    const worst = Math.max(...all.map((r) => (r.back === null ? (r === all.at(-1) && log.end.t - r.t < r.took / 3 ? 0 : Infinity) : r.back / r.took)));
+    // A reset cut short by a Change of Course or by Dawn before the limit has nothing to judge.
+    const worst = Math.max(...all.map((r) => r.back !== null ? r.back / r.took
+      : (r.cut ?? log.end.t - r.t) < r.took / 3 ? 0 : Infinity));
     add(idle ? 'R2' : 'R1', `slowest return to the peak after a ${kind === 'blackout' ? 'Blackout' : 'Change of Course'}, share of the previous time`, worst, 0, idle ? Infinity : 1 / 3);
   }
   const f = [...log.events.filter((e) => e.fragment).map((e) => e.online), log.end.online];

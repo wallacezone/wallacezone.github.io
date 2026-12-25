@@ -75,8 +75,8 @@ function payback(cfg, s, bot, turns) {
 }
 
 // ---------- the Beam ----------
-/** Optimizer: how much a place raises output in the long run, as a logarithm. Cheaper prices count as cfg.bots.rich. */
-const projected = (cfg, { rule: r }) => Math.log(r.output ?? 1) - cfg.bots.rich * Math.log((r.cost ?? 1) * (r.tuneCost ?? 1) ** BOTS.optimizer.tune);
+/** Optimizer: how much a place raises output in the long run, as a logarithm. Cheaper prices count as cfg.bots.rich, a faster Beam as cfg.bots.beam. */
+const projected = (cfg, { rule: r }) => Math.log(r.output ?? 1) + cfg.bots.beam * Math.log(r.beam ?? 1) - cfg.bots.rich * Math.log((r.cost ?? 1) * (r.tuneCost ?? 1) ** BOTS.optimizer.tune);
 
 function chooseTarget(cfg, s, name, rate) {
   const t = E.targets(cfg, s).filter((p) => p.id !== s.target); if (!t.length) return null;
@@ -104,7 +104,8 @@ export function chooseKept(cfg, s, name, plan) {
   return open.sort((x, y) => projected(cfg, y) - projected(cfg, x)).map((p) => p.id); // Optimizer: highest projected output
 }
 
-const buyPromises = (cfg, s) => { for (const p of cfg.blackout.promises) E.buyPromise(cfg, s, p.id); };
+/** In the order of the list, unless the plan names the one to make first. */
+const makePromises = (cfg, s, plan) => { for (const id of [plan.promise, ...cfg.blackout.promises.map((p) => p.id)]) E.makePromise(cfg, s, id); };
 
 /** Plays from t = 0 until `stop` ('blackout' or 'dawn') or `maxDays`. */
 export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan = {} } = {}) {
@@ -134,10 +135,10 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
   };
   const afterReset = (kind, M0, extra) => {
     const old = kind === 'course' ? course : run;
-    const reset = { kind, t, online, M: M0, n: log.resets.filter((r) => r.kind === kind).length + 1, peak: old.peak, took: old.peakAt - old.start, tookOnline: old.peakOnline - old.startOnline, back: null, places: s.revealed.length, ...extra };
+    const reset = { kind, t, online, M: M0, n: log.resets.filter((r) => r.kind === kind).length + 1, peak: old.peak, took: old.peakAt - old.start, tookOnline: old.peakOnline - old.startOnline, back: null, cut: null, places: s.revealed.length, ...extra };
     log.resets.push(reset); marks.push({ peak: old.peak, reset });
     run = { start: t, startOnline: online, peak: 0, peakAt: t, peakOnline: online };
-    if (kind === 'course') { course = { ...run }; marks = marks.filter((m) => m.reset === reset); }
+    if (kind === 'course') { course = { ...run }; marks = marks.filter((m) => { if (m.reset === reset) return true; m.reset.cut = t - m.reset.t; return false; }); }
     resetOnline = online; lastBuy = online; trend = null;
     event(`${kind}#${reset.n}`);
   };
@@ -145,10 +146,11 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
     log.largest = Math.max(log.largest, s.light, s.earned, s.fed);
     const enough = name === 'idle' ? first : left >= 15 * M;
     if (E.mayChangeCourse(cfg, s) && enough) {
-      const heading = plan.heading?.(s) ?? (name === 'idle' ? 'polar' : 'storm');
+      const heading = plan.heading?.(s) ?? cfg.bots.heading[name];
       const headway = s.headway + E.headwayGain(cfg, s);
       const M0 = E.permanent(cfg, s, 0, headway) / E.permanent(cfg, s);
-      E.changeCourse(cfg, s, heading); E.setLever(cfg, s, plan.lever?.(s) ?? cfg.course.lever[1]);
+      E.changeCourse(cfg, s, heading); // The Optimizer knows that Headway is useless in the last course.
+      E.setLever(cfg, s, plan.lever?.(s) ?? cfg.course.lever[name === 'optimizer' && s.courses === cfg.course.opens.length ? 0 : 1]);
       E.keep(cfg, s, chooseKept(cfg, s, name, plan)); afterReset('course', M0, { headway }); return true;
     }
     if (!E.mayBlackout(cfg, s) || !enough) return false;
@@ -158,7 +160,7 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
       go = value >= 1.2 && trend !== null && rate < trend; trend = Math.max(rate, trend ?? 0);
     } else if (!go) go = value >= 1.5 && (name === 'idle' || online - lastBuy >= 60);
     if (!go) return false;
-    E.blackout(cfg, s); buyPromises(cfg, s); E.keep(cfg, s, chooseKept(cfg, s, name, plan)); afterReset('blackout', value, { glow: s.glow });
+    E.blackout(cfg, s); makePromises(cfg, s, plan); E.keep(cfg, s, chooseKept(cfg, s, name, plan)); afterReset('blackout', value, { glow: s.glow });
     return true;
   };
 
@@ -166,7 +168,16 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
   let over = false;
   for (let d = 0; d < maxDays && !over; d += 1) for (const [a, b] of bot.sessions(d)) {
     const from = d * DAY + a; const to = d * DAY + b;
-    if (from > t) { E.offline(cfg, s, from - t); t = from; }
+    if (from > t) {
+      const before = E.mayDawn(cfg, s) || s.target !== 'horizon' ? null : structuredClone(s);
+      E.offline(cfg, s, from - t);
+      if (before && E.mayDawn(cfg, s)) { // when exactly: bisection on copies of the state
+        let [lo, hi] = [0, from - t];
+        for (let i = 0; i < 20; i += 1) { const mid = (lo + hi) / 2; const c = structuredClone(before); E.offline(cfg, c, mid); if (E.mayDawn(cfg, c)) hi = mid; else lo = mid; }
+        log.horizon = t + hi;
+      }
+      t = from;
+    }
     const session = { from, to, out0: E.output(cfg, s), buys: 0, resets: 0, online0: online };
     log.sessions.push(session); watch();
     let base = E.output(cfg, s); let marker = s.revealed.length; let units = E.sum(s.owned); let attended = 0; let unattended = 0;
@@ -178,7 +189,8 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
       if (s.beamOn && !s.target) { const id = chooseTarget(cfg, s, name === 'idle' && online < 8 * M ? 'active' : name, E.beamRate(cfg, s, base)); if (id) E.aim(cfg, s, id); }
       if (s.blackouts && s.target && !s.queue && k % every === 0) { const id = chooseTarget(cfg, s, name, E.beamRate(cfg, s, base)); if (id) E.setQueue(cfg, s, id); }
       if (k % every === 0) {
-        if (E.mayDawn(cfg, s)) { E.endGame(cfg, s, 'stop'); log.dawn = { t, online }; watch(); over = true; break; }
+        if (E.mayDawn(cfg, s)) {
+          log.horizon ??= t;  E.endGame(cfg, s, 'stop'); log.dawn = { t, online }; watch(); over = true; break; }
         if (k % (every * 5) === 0 && s.act + s.blackouts > 0 && stop !== 'blackout' && tryReset(to - t, k === 0)) { base = E.output(cfg, s); session.resets += 1; watch(); units = E.sum(s.owned); }
         const act = name === 'optimizer' ? payback(cfg, s, bot, turns)
           : instinct(cfg, s, bot, base * (s.dialOn ? 2 : 1) + turns * E.crankValue(cfg, s), online < 10 * M);
@@ -226,6 +238,7 @@ const lead = (family) => ({ kept: (cfg, s) => {
 } });
 export const strategies = (cfg) => [
   ...['works', 'thrift', 'lens', 'nightShift', 'hands'].map((f) => ({ choice: 'Kept Lights', name: f, plan: lead(f) })),
+  ...cfg.blackout.promises.map((p) => ({ choice: 'First promise', name: p.name, plan: { promise: p.id } })),
   ...cfg.course.headings.map((h) => ({ choice: 'Heading', name: h.name, plan: { heading: () => h.id } })),
   ...cfg.course.lever.map((x) => ({ choice: 'Engine lever', name: `${x * 100}%`, plan: { lever: () => x } })),
 ];

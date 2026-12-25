@@ -1,17 +1,17 @@
 # Before Dawn: Game Design Document
 
-Working title. Status: **Phase 4 of 6, progression and prestige (awaiting approval)**.
+Working title. Status: **Phase 5 of 6, full simulation (awaiting approval)**.
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Concept | Approved |
 | 2 | Pacing curve, thresholds, core loop | Approved |
 | 3 | Economy: formulas, constants, tick, offline | Approved, with the changes listed in 9.9 |
-| 4 | Progression, prestige, gimmick numbers, ending | Awaiting approval |
-| 5 | Full simulation, strategies, sensitivity | Not started |
+| 4 | Progression, prestige, gimmick numbers, ending | Approved, with the changes listed in 10.9 |
+| 5 | Full simulation, strategies, sensitivity | Awaiting approval |
 | 6 | Final review, limits and playtest hypotheses | Not started |
 
-Sections 2 to 4 hold the approved **design targets**. Sections 9 and 10 hold the formulas and constants that produce them. Their tables are written by `node sim/before-dawn/run.mjs` from `sim/before-dawn/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
+Sections 2 to 4 hold the approved **design targets**. Sections 9 and 10 hold the formulas and constants that produce them, and section 11 the results of the simulation. Their tables are written by `node sim/before-dawn/run.mjs` from `sim/before-dawn/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
 
 ## 1. Concept
 
@@ -59,8 +59,9 @@ Each clue is visible long before it is explained, and it is true from the first 
 | Opening and Meter beats | 4 |
 | Residents (10 people, 7 fragments each) | 70 |
 | Places revealed by the Beam (act 1: 6, act 2: 14, act 3: 16) | 36 |
+| Logbook lines, one for each Blackout after the first (about 15 words each) | 24 |
 | Act turns and endings: first Blackout, three Changes of Course, the Horizon, the last choice, two endings | 8 |
-| **Total** (about 4,700 words per language) | **118** |
+| **Total** (about 5,100 words per language) | **142** |
 
 The game ships in Italian and English, with all text in one string table per language.
 
@@ -100,10 +101,10 @@ Holding the crank gives 4 turns/s, so no fast clicking is needed. The game accep
 Every bot aims at a key place as soon as it can, because that is where the story leads. Otherwise:
 
 - **Active.** Aims at the cheapest place. Keeps the most recently revealed places that raise output or lower prices.
-- **Optimizer.** Aims at the place with the best payback (exposure needed / increase in output). Keeps the set with the highest projected output, in which a price cut counts as the 0.2 power of an equal rise in output.
+- **Optimizer.** Aims at the place with the best payback (exposure needed / increase in output). Keeps the set with the highest projected output, in which a price cut counts as the 0.2 power of an equal rise in output, and a faster Beam as the 0.8 power.
 - **Idle.** Like Active for its first 8 minutes, then aims at the most expensive place that will be done by the next check, or the cheapest if none will. Keeps places that help offline or the Beam first.
 
-**Change of Course.** Every bot makes it as soon as it is available, if its session rule allows it. Active and Optimizer take the Storm Road and Idle takes the Polar Road. All three set the Engine lever to 30%. After a Blackout they buy every promise they can afford, cheapest first.
+**Change of Course.** Every bot makes it as soon as it is available, if its session rule allows it. Active takes the Storm Road, Optimizer and Idle take the Polar Road. All three set the Engine lever to 30%, and the Optimizer lowers it to 10% in the last course, where Headway has no further use. At each Blackout they make the first promise still open in the order of section 10.2.
 
 ### 2.4 The bots must differ
 
@@ -266,7 +267,7 @@ In the first 10 minutes the crank is most of the output, so the ratio has no use
 - Changing target keeps the exposure already given to the old one.
 - The Beam works offline exactly as it does online out of tune.
 - When a place is done and no other is chosen, the extra exposure goes into a reserve for the next choice, up to the cost of the dearest ordinary place on offer. Key places do not raise this cap, or one long night would end an act on its own. After the first Blackout the player can also set the next target in advance (one place in the queue).
-- Every revealed place stays revealed for the rest of the game.
+- Every revealed place stays revealed for the rest of the game. From act 2 on, each new place also raises all output by 8% for good, kept lit or not (10.5).
 
 ### 5.6 Kept Lights
 
@@ -337,10 +338,11 @@ All formulas are in `sim/before-dawn/economy.mjs`, a pure module: no clock, no r
 |---|---|
 | `b_i`, `p_i` | Price of the first unit and output of each unit of source `i` |
 | `n_i` | Units of source `i` owned |
-| `r` | Price growth, the same for every source |
+| `r` | Price growth: 1.2 for sources 1 to 6, 1.17 for sources 7 to 10 |
+| `L` | Places revealed after the first six |
 | `W`, `T`, `V` | Product of the active rules for output, prices and Beam: lit places, plus the heading. 1 at the start. In tune, `T` also includes the Hands discounts |
 | `D`, `N` | Sum of the active bonuses for the Dial and for output while away. 0 at the start |
-| `P` | Permanent bonus of the prestige layers: `(1 + 0.1 * Afterglow) * (1 + Headway)`. 1 at the start |
+| `P` | Permanent bonus of the prestige layers: `1.08^L * (1 + 0.1 * Afterglow) * (1 + Headway)`. 1 at the start |
 | `m` | Share taken by the Meter |
 
 ### 9.2 Prices
@@ -354,7 +356,9 @@ source i goes on sale      when n_(i-1) > 0 and Light earned in this run >= open
 
 After the logarithm the code moves the result up or down by one unit if rounding made it wrong.
 
-**Why r = 1.2.** Every purchase is a press, and presses must not become mechanical. For the same thousandfold rise in price, `r = 1.15` asks for about 49 units and `r = 1.2` for about 38, which is 23% fewer. This is above the most common value in the genre: 1.07 for the first business of AdVenture Capitalist, 1.1 in Derivative Clicker, and 1.15 for 29 of the 44 ratios declared in the building file of Kittens Game, where the rest go from 1.10 to 2.5.
+**Why r = 1.2 at the start.** Every purchase is a press, and presses must not become mechanical. For the same thousandfold rise in price, `r = 1.15` asks for about 49 units and `r = 1.2` for about 38, which is 23% fewer. This is above the most common value in the genre: 1.07 for the first business of AdVenture Capitalist, 1.1 in Derivative Clicker, and 1.15 for 29 of the 44 ratios declared in the building file of Kittens Game, where the rest go from 1.10 to 2.5.
+
+**Why 1.17 for the last four sources.** They are bought in long runs, where the Optimizer waits for one unit after another. With 1.2 each wait is 20% longer than the one before, and small changes to other constants were enough to push one of them over 10 minutes (10.9).
 
 **Why sources open late.** If a source is on sale long before it is affordable, a careful player waits for it and buys nothing else. Kittens Game shows a building at 30% of its price for a similar reason.
 
@@ -379,18 +383,18 @@ one crank turn      (1 - m) * P * crankBase * 2^C
 Sources 7 to 10, the Second Lens and the Great Lens belong to later acts and follow the same rules as the others.
 
 <!-- BEGIN sources -->
-| # | Source | Price of the first | Output each, Light/s | On sale when the run has earned |
-|---|---|---|---|---|
-| 1 | Candle | 60 | 1.1 | Start |
-| 2 | Oil Lamp | 140 | 2 | 308 |
-| 3 | Gas Lantern | 1,600 | 4.5 | 3,520 |
-| 4 | Arc Lamp | 39,000 | 23 | 85,800 |
-| 5 | Neon Sign | 270,000 | 120 | 594,000 |
-| 6 | Floodlight | 4.00e6 | 620 | 8.80e6 |
-| 7 | Tram Line | 5.80e7 | 4,900 | 1.28e8 |
-| 8 | Power House | 8.40e8 | 39,000 | 1.85e9 |
-| 9 | Signal Tower | 1.20e10 | 310,000 | 2.64e10 |
-| 10 | Mirror Array | 1.80e11 | 2.50e6 | 3.96e11 |
+| # | Source | Price of the first | Price growth | Output each, Light/s | On sale when the run has earned |
+|---|---|---|---|---|---|
+| 1 | Candle | 60 | 1.2 | 1.1 | Start |
+| 2 | Oil Lamp | 140 | 1.2 | 2 | 308 |
+| 3 | Gas Lantern | 1,600 | 1.2 | 4.5 | 3,520 |
+| 4 | Arc Lamp | 39,000 | 1.2 | 23 | 85,800 |
+| 5 | Neon Sign | 310,000 | 1.2 | 120 | 682,000 |
+| 6 | Floodlight | 4.00e6 | 1.2 | 620 | 8.80e6 |
+| 7 | Tram Line | 5.80e7 | 1.17 | 4,900 | 1.28e8 |
+| 8 | Power House | 8.40e8 | 1.17 | 39,000 | 1.85e9 |
+| 9 | Signal Tower | 1.20e10 | 1.17 | 310,000 | 2.64e10 |
+| 10 | Mirror Array | 1.80e11 | 1.17 | 2.50e6 | 3.96e11 |
 <!-- END sources -->
 
 Prices of the source upgrades, by units owned. Each one doubles its source.
@@ -402,12 +406,12 @@ Prices of the source upgrades, by units owned. Each one doubles its source.
 | Oil Lamp | 2,167 | 33,389 | 3.19e6 | 2.90e10 | 2.64e14 | 2.40e18 |
 | Gas Lantern | 24,767 | 381,585 | 3.64e7 | 3.31e11 | 3.01e15 | 2.74e19 |
 | Arc Lamp | 603,694 | 9.30e6 | 8.87e8 | 8.07e12 | 7.35e16 | 6.69e20 |
-| Neon Sign | 4.18e6 | 6.44e7 | 6.14e9 | 5.59e13 | 5.09e17 | 4.63e21 |
+| Neon Sign | 4.80e6 | 7.39e7 | 7.05e9 | 6.42e13 | 5.84e17 | 5.32e21 |
 | Floodlight | 6.19e7 | 9.54e8 | 9.10e10 | 8.28e14 | 7.54e18 | 6.86e22 |
-| Tram Line | 8.98e8 | 1.38e10 | 1.32e12 | 1.20e16 | 1.09e20 | 9.95e23 |
-| Power House | 1.30e10 | 2.00e11 | 1.91e13 | 1.74e17 | 1.58e21 | 1.44e25 |
-| Signal Tower | 1.86e11 | 2.86e12 | 2.73e14 | 2.48e18 | 2.26e22 | 2.06e26 |
-| Mirror Array | 2.79e12 | 4.29e13 | 4.10e15 | 3.73e19 | 3.39e23 | 3.09e27 |
+| Tram Line | 6.97e8 | 7.35e9 | 3.72e11 | 9.55e14 | 2.45e18 | 6.29e21 |
+| Power House | 1.01e10 | 1.06e11 | 5.39e12 | 1.38e16 | 3.55e19 | 9.11e22 |
+| Signal Tower | 1.44e11 | 1.52e12 | 7.70e13 | 1.98e17 | 5.07e20 | 1.30e24 |
+| Mirror Array | 2.16e12 | 2.28e13 | 1.15e15 | 2.96e18 | 7.60e21 | 1.95e25 |
 <!-- END sourceUpgrades -->
 
 ```text
@@ -422,12 +426,12 @@ The tables show prices without discounts. Discounts apply to every upgrade, cran
 |---|---|---|---|
 | Favour: Candle to Gas Lantern | 47,776 | Gas Lantern +2.5% for each Candle | 5 of both |
 | Favour: Oil Lamp to Arc Lamp | 1.16e6 | Arc Lamp +2.5% for each Oil Lamp | 5 of both |
-| Favour: Gas Lantern to Neon Sign | 8.06e6 | Neon Sign +2.5% for each Gas Lantern | 5 of both |
+| Favour: Gas Lantern to Neon Sign | 9.26e6 | Neon Sign +2.5% for each Gas Lantern | 5 of both |
 | Favour: Arc Lamp to Floodlight | 1.19e8 | Floodlight +2.5% for each Arc Lamp | 5 of both |
-| Favour: Neon Sign to Tram Line | 1.73e9 | Tram Line +2.5% for each Neon Sign | 5 of both |
-| Favour: Floodlight to Power House | 2.51e10 | Power House +2.5% for each Floodlight | 5 of both |
-| Favour: Tram Line to Signal Tower | 3.58e11 | Signal Tower +2.5% for each Tram Line | 5 of both |
-| Favour: Power House to Mirror Array | 5.37e12 | Mirror Array +2.5% for each Power House | 5 of both |
+| Favour: Neon Sign to Tram Line | 1.53e9 | Tram Line +2.5% for each Neon Sign | 5 of both |
+| Favour: Floodlight to Power House | 2.21e10 | Power House +2.5% for each Floodlight | 5 of both |
+| Favour: Tram Line to Signal Tower | 3.16e11 | Signal Tower +2.5% for each Tram Line | 5 of both |
+| Favour: Power House to Mirror Array | 4.74e12 | Mirror Array +2.5% for each Power House | 5 of both |
 | Oiled Bearings | 86 | Crank x2 | 5 Candles |
 | Longer Handle | 2,000 | Crank x2 | 10 Oil Lamps |
 | Polished Lens | 51,000 | Beam x1.5 | 2 places revealed |
@@ -485,7 +489,8 @@ In act 1 a reveal is the only event, and the new rule applies at once. From act 
 |---|---|---|
 | `tick` | 0.1 s | Fixed step while the game is open |
 | `meterShare` (m) | 0.1 | Share of all Light taken by the Meter |
-| `growth` (r) | 1.2 | Price growth for each unit owned |
+| `growth` (r) | 1.2 | Price growth for each unit owned, sources 1 to 6 |
+| `sources[7..10].growth` | 1.17 | The same, sources 7 to 10 |
 | `openAt` | 2.2 | A source goes on sale at this multiple of its price, in Light earned |
 | `milestones` | x2 at 25, 50, 100, 150, 200, 250, 300, 350, 400 | Automatic multiplier of a source |
 | `sourceUpgrades.priceUnits` | 2.5 | Price of an upgrade, in units of that source at that point |
@@ -516,13 +521,13 @@ The three bots play from the start until the first Blackout. Command: `node sim/
 <!-- BEGIN firstRun -->
 |  | Active | Optimizer | Idle |
 |---|---|---|---|
-| Logbook revealed (elapsed) | 5 h 36 min | 5 h 26 min | 24 h 00 min |
-| Time online until the first Blackout | 1 h 36 min | 1 h 26 min | 14.0 min |
-| Purchases | 238 | 228 | 116 |
-| Light earned in the run | 3.53e8 | 4.25e8 | 3.05e8 |
-| Unattended output at the end, Light/s | 51,919 | 108,101 | 9,849 |
+| Logbook revealed (elapsed) | 5 h 39 min | 5 h 31 min | 24 h 00 min |
+| Time online until the first Blackout | 1 h 39 min | 1 h 31 min | 14.0 min |
+| Purchases | 236 | 233 | 116 |
+| Light earned in the run | 3.18e8 | 3.78e8 | 3.23e8 |
+| Unattended output at the end, Light/s | 44,827 | 61,278 | 10,569 |
 | Places revealed | 5 | 5 | 6 |
-| Sources owned (1 to 6) | 64, 60, 47, 29, 19, 10 | 60, 50, 51, 25, 27, 5 | 39, 35, 22, 11, 9, 7 |
+| Sources owned (1 to 6) | 64, 60, 46, 29, 18, 11 | 57, 58, 46, 31, 25, 8 | 39, 35, 23, 14, 13, 6 |
 <!-- END firstRun -->
 
 <!-- BEGIN thresholds -->
@@ -539,21 +544,21 @@ The three bots play from the start until the first Blackout. Command: `node sim/
 | T4 | active | bulk | 14.3 min online | 10 to 20 | pass |
 | T4 | active | arcLamp | 13.7 min online | 10 to 20 | pass |
 | T4 | active | places2 | 20.4 min online | 15 to 30 | pass |
-| T4 | active | neonSign | 29.7 min online | 25 to 50 | pass, near limit |
-| T4 | active | places3 | 37.6 min online | 30 to 60 | pass |
-| T4 | active | blackout | 96.1 min online | 75 to 150 | pass |
+| T4 | active | neonSign | 31 min online | 25 to 50 | pass |
+| T4 | active | places3 | 37.8 min online | 30 to 60 | pass |
+| T4 | active | blackout | 99.2 min online | 75 to 150 | pass |
 | P1 | active | longest wait, minutes 0-10 | 25 s | 0 to 30 | pass, near limit |
 | P3 | active | purchases per minute, minutes 0-10 | 5.4 /min | 0 to 10 | pass |
-| P2 | active | longest wait after minute 10 | 95 s | 0 to 600 | pass |
+| P2 | active | longest wait after minute 10 | 110 s | 0 to 600 | pass |
 | target | active | median wait, minutes 0-10 | 10 s | 8 to 15 | on target |
-| target | active | median wait, minutes 10-60 | 20 s | 20 to 45 | off target |
+| target | active | median wait, minutes 10-60 | 25 s | 20 to 45 | on target |
 | target | active | median wait, minute 60 to Blackout | 30 s | 30 to 90 | on target |
 | A1 | active | attended / unattended, lowest minute | 1.9 x | 1.5 to 3 | pass |
 | A1 | active | attended / unattended, highest minute | 2.17 x | 1.5 to 3 | pass |
 | A1 | active | attended / unattended, average | 2.03 x | 1.8 to 2.2 | pass |
 | A1 | active | attended / away (Night Shift included) | 1.63 x | 1.5 to 3 | pass, near limit |
-| S1 | active | longest time online without a fragment | 15.2 min | 0 to 45 | pass |
-| 5.4 | active | crank at 4 turns/s / unattended output, minute 60 | 0.00144 x | 0 to 0.1 | pass |
+| S1 | active | longest time online without a fragment | 14.3 min | 0 to 45 | pass |
+| 5.4 | active | crank at 4 turns/s / unattended output, minute 60 | 0.00166 x | 0 to 0.1 | pass |
 | S3 | active | fragments read by minute 10 | 6 | at least 4 | pass |
 | T4 | optimizer | candle | 0.202 min online | 0 to 0.5 | pass |
 | T4 | optimizer | oilLamp | 0.868 min online | 0.67 to 1.5 | pass |
@@ -566,20 +571,20 @@ The three bots play from the start until the first Blackout. Command: `node sim/
 | T4 | optimizer | bulk | 13.7 min online | 10 to 20 | pass |
 | T4 | optimizer | arcLamp | 10.9 min online | 10 to 20 | pass, near limit |
 | T4 | optimizer | places2 | 19.7 min online | 12 to 30 | pass |
-| T4 | optimizer | neonSign | 20.1 min online | 20 to 45 | pass, near limit |
-| T4 | optimizer | places3 | 54.1 min online | 25 to 60 | pass, near limit |
-| T4 | optimizer | blackout | 85.8 min online | 65 to 150 | pass |
+| T4 | optimizer | neonSign | 21.2 min online | 20 to 45 | pass, near limit |
+| T4 | optimizer | places3 | 54 min online | 25 to 60 | pass, near limit |
+| T4 | optimizer | blackout | 90.9 min online | 65 to 150 | pass |
 | P1 | optimizer | longest wait, minutes 0-10 | 18 s | 0 to 30 | pass |
 | P3 | optimizer | purchases per minute, minutes 0-10 | 5.8 /min | 0 to 10 | pass |
-| P2 | optimizer | longest wait after minute 10 | 394 s | 0 to 600 | pass |
+| P2 | optimizer | longest wait after minute 10 | 342 s | 0 to 600 | pass |
 | target | optimizer | median wait, minutes 0-10 | 10 s | 8 to 15 | on target |
 | target | optimizer | median wait, minutes 10-60 | 16 s | 15 to 45 | on target |
-| target | optimizer | median wait, minute 60 to Blackout | 8 s | 30 to 90 | off target |
+| target | optimizer | median wait, minute 60 to Blackout | 2 s | 30 to 90 | off target |
 | A1 | optimizer | attended / unattended, lowest minute | 2.14 x | 1.5 to 3 | pass |
 | A1 | optimizer | attended / unattended, highest minute | 2.35 x | 1.5 to 3 | pass |
 | A1 | optimizer | attended / away (Night Shift included) | 1.78 x | 1.5 to 3 | pass, near limit |
-| S1 | optimizer | longest time online without a fragment | 21 min | 0 to 45 | pass |
-| 5.4 | optimizer | crank at 4 turns/s / unattended output, minute 60 | 0.00149 x | 0 to 0.1 | pass |
+| S1 | optimizer | longest time online without a fragment | 29.5 min | 0 to 45 | pass |
+| 5.4 | optimizer | crank at 4 turns/s / unattended output, minute 60 | 0.0016 x | 0 to 0.1 | pass |
 | S3 | optimizer | fragments read by minute 10 | 6 | at least 4 | pass |
 | T4 | idle | candle | 0.302 min online | 0 to 0.5 | pass |
 | T4 | idle | oilLamp | 1.2 min online | 0.67 to 1.5 | pass |
@@ -601,51 +606,53 @@ The three bots play from the start until the first Blackout. Command: `node sim/
 | S2 | idle | checks with a new fragment | 1 share | at least 0.6 | pass |
 | P5 | idle | slowest first purchase or reset in a check | 0 s | 0 to 10 | pass |
 | S3 | idle | fragments read by minute 10 | 6 | at least 4 | pass |
-| B1 | active / optimizer | different purchases in the first 200 | 0.725 share | 0.2 to 1 | pass |
-| T1 | active | game complete | 9.52 days | 7 to 14 | pass |
+| B1 | active / optimizer | different purchases in the first 200 | 0.74 share | 0.2 to 1 | pass |
+| T1 | active | game complete | 8.52 days | 7 to 14 | pass |
 | T4 | active | Change of Course 1 | 4 days | 2.5 to 5 | pass |
-| T4 | active | Change of Course 2 | 6 days | 5 to 9 | pass |
-| T4 | active | Change of Course 3 | 7 days | 6 to 12 | pass, near limit |
-| T4 | active | Blackouts by the end of day 1 | 3 | 2 to 3 | pass, near limit |
-| R1 | active | slowest return to the peak after a Blackout, share of the previous time | 0.0657 | 0 to 0.333 | pass |
-| R1 | active | slowest return to the peak after a Change of Course, share of the previous time | 0.218 | 0 to 0.333 | pass |
-| P2 | active | longest wait after minute 10 | 370 s | 0 to 600 | pass |
+| T4 | active | Change of Course 2 | 5.52 days | 5 to 9 | pass, near limit |
+| T4 | active | Change of Course 3 | 7.52 days | 6 to 12 | pass |
+| T4 | active | Blackouts by the end of day 1 | 2 | 2 to 3 | pass, near limit |
+| R1 | active | slowest return to the peak after a Blackout, share of the previous time | 0.063 | 0 to 0.333 | pass |
+| R1 | active | slowest return to the peak after a Change of Course, share of the previous time | 0.315 | 0 to 0.333 | pass, near limit |
+| P2 | active | longest wait after minute 10 | 175 s | 0 to 600 | pass |
 | S1 | active | longest time online without a fragment | 30 min | 0 to 45 | pass |
-| A1 | active | attended / unattended, lowest minute | 1.8 x | 1.5 to 3 | pass, near limit |
+| A1 | active | attended / unattended, lowest minute | 1.79 x | 1.5 to 3 | pass, near limit |
 | A1 | active | attended / unattended, highest minute | 2.2 x | 1.5 to 3 | pass |
-| A1 | active | attended / unattended, average | 2 x | 1.8 to 2.2 | pass |
-| T2 | optimizer | game complete | 8.52 days | 6 to 12 | pass |
-| T4 | optimizer | Change of Course 1 | 3.52 days | 2 to 4.5 | pass |
-| T4 | optimizer | Change of Course 2 | 5.52 days | 3.5 to 7.5 | pass |
-| T4 | optimizer | Change of Course 3 | 7 days | 4.5 to 9.5 | pass |
+| A1 | active | attended / unattended, average | 2.01 x | 1.8 to 2.2 | pass |
+| T2 | optimizer | game complete | 7.52 days | 6 to 12 | pass |
+| T4 | optimizer | Change of Course 1 | 3.21 days | 2 to 4.5 | pass |
+| T4 | optimizer | Change of Course 2 | 5 days | 3.5 to 7.5 | pass |
+| T4 | optimizer | Change of Course 3 | 6.21 days | 4.5 to 9.5 | pass |
 | T4 | optimizer | Blackouts by the end of day 1 | 3 | 2 to 4 | pass |
-| R1 | optimizer | slowest return to the peak after a Blackout, share of the previous time | 0.0882 | 0 to 0.333 | pass |
-| R1 | optimizer | slowest return to the peak after a Change of Course, share of the previous time | 0.215 | 0 to 0.333 | pass |
-| P2 | optimizer | longest wait after minute 10 | 558 s | 0 to 600 | pass, near limit |
+| R1 | optimizer | slowest return to the peak after a Blackout, share of the previous time | 0.124 | 0 to 0.333 | pass |
+| R1 | optimizer | slowest return to the peak after a Change of Course, share of the previous time | 0.124 | 0 to 0.333 | pass |
+| P2 | optimizer | longest wait after minute 10 | 396 s | 0 to 600 | pass |
 | S1 | optimizer | longest time online without a fragment | 30 min | 0 to 45 | pass |
 | A1 | optimizer | attended / unattended, lowest minute | 2.09 x | 1.5 to 3 | pass |
 | A1 | optimizer | attended / unattended, highest minute | 2.35 x | 1.5 to 3 | pass |
-| T3 | idle | game complete | 23 days | 14 to 28 | pass |
-| T4 | idle | Change of Course 1 | 9.67 days | 5 to 11 | pass |
-| T4 | idle | Change of Course 2 | 15 days | 9 to 18 | pass |
-| T4 | idle | Change of Course 3 | 18.3 days | 12 to 23 | pass |
+| T3 | idle | game complete | 19 days | 14 to 28 | pass |
+| T4 | idle | Change of Course 1 | 8.33 days | 5 to 11 | pass |
+| T4 | idle | Change of Course 2 | 13 days | 9 to 18 | pass |
+| T4 | idle | Change of Course 3 | 16.7 days | 12 to 23 | pass |
 | T4 | idle | Blackouts by the end of day 1 | 1 | 0 to 1 | pass, near limit |
-| R2 | idle | slowest return to the peak after a Blackout, share of the previous time | 1 | at least 0 | pass |
-| R2 | idle | slowest return to the peak after a Change of Course, share of the previous time | 0.4 | at least 0 | pass |
+| R2 | idle | slowest return to the peak after a Blackout, share of the previous time | none | at least 0 | pass |
+| R2 | idle | slowest return to the peak after a Change of Course, share of the previous time | 0.215 | at least 0 | pass |
 | P4 | idle | checks with a meaningful decision | 1 share | 1 to 1 | pass |
 | S2 | idle | checks with a new fragment | 1 share | at least 0.6 | pass |
 | S2 | idle | most checks in a row without a fragment | 0 | 0 to 2 | pass |
 | P5 | idle | slowest first purchase or reset in a check | 0 s | 0 to 10 | pass |
-| T2 | active / optimizer | Optimizer finishes sooner by | 0.105 share | 0.1 to 1 | pass, near limit |
-| C1 | active | Kept Lights: slowest alternative against the fastest | 0.1 share | 0 to 0.15 | pass |
-| C1 | idle | Kept Lights: slowest alternative against the fastest | 0.0615 share | 0 to 0.15 | pass |
-| C1 | active | Heading: slowest alternative against the fastest | 0.0579 share | 0 to 0.15 | pass |
-| C1 | idle | Heading: slowest alternative against the fastest | 0.0615 share | 0 to 0.15 | pass |
-| C1 | active | Engine lever: slowest alternative against the fastest | 0 share | 0 to 0.15 | pass |
-| C1 | idle | Engine lever: slowest alternative against the fastest | 0.0455 share | 0 to 0.15 | pass |
+| T2 | active / optimizer | Optimizer finishes sooner by | 0.117 share | 0.1 to 1 | pass, near limit |
+| C1 | active | Kept Lights: slowest alternative against the fastest | 0.0663 share | 0 to 0.15 | pass |
+| C1 | idle | Kept Lights: slowest alternative against the fastest | 0.0667 share | 0 to 0.15 | pass |
+| C1 | active | First promise: slowest alternative against the fastest | 0 share | 0 to 0.15 | pass |
+| C1 | idle | First promise: slowest alternative against the fastest | 0.0175 share | 0 to 0.15 | pass |
+| C1 | active | Heading: slowest alternative against the fastest | 0.0597 share | 0 to 0.15 | pass |
+| C1 | idle | Heading: slowest alternative against the fastest | 0.0176 share | 0 to 0.15 | pass |
+| C1 | active | Engine lever: slowest alternative against the fastest | 0.0381 share | 0 to 0.15 | pass |
+| C1 | idle | Engine lever: slowest alternative against the fastest | 0.0702 share | 0 to 0.15 | pass |
 <!-- END thresholds -->
 
-"Pass, near limit" means that the value is within 20% of a limit. Rows from T1 on cover the whole game (section 10). X1 is checked in phase 5.
+"Pass, near limit" means that the value is within 20% of a limit. Rows from T1 on cover the whole game (sections 10 and 11). X1 is in section 11.4.
 
 **What to read in these results**
 
@@ -660,7 +667,7 @@ Playing the whole game showed problems that the first run could not show.
 | Change | Before | Now | Why |
 |---|---|---|---|
 | Discounts | Sources only | Sources and upgrades | With several discounts lit, upgrades became many times dearer than sources, and the Optimizer waited more than 20 minutes |
-| Neon Sign, price | 240,000 | 270,000 | The Optimizer, now buying better, reached it before the 20-minute limit |
+| Neon Sign, price | 240,000 | 270,000 (310,000 after phase 5, see 10.9) | The Optimizer, now buying better, reached it before the 20-minute limit |
 | Sources 7 to 10 | Provisional | Set by the whole game | First check beyond act 1 |
 | Night Shift from act 2 | More output while away | Time away counts more for Afterglow | The +30% cap on output leaves no room for more places |
 | Residents' stories | 2 parts, 68 fragments in all | 7 parts, 118 in all | With 2 parts, Active went 2 h 24 min online without a new fragment. With 6 parts, 2 h |
@@ -678,49 +685,47 @@ The numbers in this section come from bots that play the whole game, from the fi
 | Keeps | Places, exposure, reserve, Afterglow, promises, Headway, story, everything already unlocked | Places, exposure, reserve, Headway, story, everything already unlocked | Everything, in the Log |
 | Currency | Afterglow | Headway | None |
 | New beyond speed | Kept Lights, promises, Beam queue, residents who buy | Engine lever, a heading with its own rule, one more Kept Light (first two times), sources 9 and 10 | One of two endings |
-| The choice | Which places stay lit, which promise to buy first | Which heading, how much Light to feed the engines | Stop or keep running |
+| The choice | Which places stay lit, which promise to make first | Which heading, how much Light to feed the engines | Stop or keep running |
 
 ### 10.2 Layer 1: Blackout
 
 ```text
-G     = floor( 70 * (C / R_c)^0.36 )      Afterglow of this course, never lower than before
+G     = floor( 70 * (C / R_c)^0.39 )      Afterglow of this course, never lower than before
 bonus = 1 + 0.1 * G                       multiplies all Light, crank included
 C     = Light earned in this run, where Light earned while away counts as many times as the active places say
 R_c   = reference of course c (10.8)
 ```
 
 - **Afterglow is a level, not a sum.** After a Blackout, `G` becomes the value for this run or stays as it was if that is higher. Many short runs therefore give nothing: a longer run is the only way up.
-- **Why 0.36.** Light must grow about 7 times to double Afterglow. The games studied go from 4 times (square root: Realm Grinder, AdVenture Capitalist) to 8 times (cube root: Cookie Clicker), up to 128 times in Egg, Inc. With a flatter curve the middle of act 2 stalls. With a steeper one the last courses run away.
-- **Why the reference changes.** Each course begins again from a small Afterglow, so the first Blackout of a course matters and the promises are a decision again. With one reference for the whole game, the first Blackout after a Change of Course was worth millions of times the one before.
+- **Why 0.39.** Light must grow about 6 times to double Afterglow. The games studied go from 4 times (square root: Realm Grinder, AdVenture Capitalist) to 8 times (cube root: Cookie Clicker), up to 128 times in Egg, Inc. With a flatter curve the middle of act 2 stalls. With a steeper one the last courses run away.
+- **Why the reference changes.** Each course begins again from a small Afterglow, so the first Blackout of a course matters. The references do not grow in order, because each one follows the bonus the player holds at that point.
+- **At least half as much again.** After the first one, a Blackout is possible only when it multiplies the permanent bonus by 1.5 or more. The button shows the current value. A Blackout can therefore never be wasted.
 - **Interval.** After the first one, a Blackout needs a run of at least 4 hours, time away included. This is the regular interval written in the Logbook, and it fits the 4-hour gap between two sessions of the Active player. Without it the best strategy was a Blackout every few minutes.
 - **Kept Lights** are chosen when a run begins. During a run only an empty slot can be filled.
 
-**Promises.** Afterglow is also spent on promises made to the residents. The bonus depends on Afterglow **earned**, so spending never lowers it.
+**Promises.** At each Blackout the player makes **one** promise to the residents. It costs nothing, can wait, and holds until the next Change of Course, when the player starts again. The choice is the order.
 
 <!-- BEGIN promises -->
-| Promise | Price, Afterglow | Effect until the next Change of Course |
-|---|---|---|
-| Spare Keys | 55 | Each run starts with 10 Candles, 10 Oil Lamps, 10 Gas Lanterns |
-| Neighbours | 110 | Residents buy the 4 cheapest sources. Offered in act 2 only: in act 3 residents buy anyway |
-| Open Door | 220 | +1 Kept Light |
-| Master Keys | 820 | Each run starts with 25 Candles, 25 Oil Lamps, 25 Gas Lanterns, 10 Arc Lamps, 10 Neon Signs |
+| Promise | Effect until the next Change of Course |
+|---|---|
+| Neighbours | Residents buy the 4 cheapest sources. Offered in act 2 only: in act 3 residents buy anyway |
+| Open Door | +1 Kept Light |
+| Spare Keys | Each run starts with 25 Candles, 25 Oil Lamps, 25 Gas Lanterns, 10 Arc Lamps, 10 Neon Signs |
 <!-- END promises -->
-
-- Units promised by Spare Keys and Master Keys do not add up: the better set applies.
-- The first Blackout gives Active 74 Afterglow, enough for one promise. After the third Change of Course the four Blackouts bring Afterglow to 86, 238, 443 and 679: a player who buys Spare Keys at once gets Open Door one Blackout later than a player who saves.
-- Neighbours is on offer only before the first Change of Course.
 
 **Residents who buy.** With the Neighbours promise in act 2, and always in act 3, residents buy one unit of the cheapest source on their list each time the Light held reaches 20 times its price. The player's savings are therefore hardly touched. In act 3 the list holds every open source except the three dearest. This also works offline.
 
 ### 10.3 Layer 2: Change of Course
 
 ```text
-gain  = floor( 4900 * (F / 1.1e10)^0.4 )  added to Headway, which is never lost
+gain  = floor( 4900 * e * (F / 1.1e10)^0.4 )  added to Headway, which is never lost
+e     = 1, 6, 200                         for the 1st, 2nd and 3rd Change of Course
 bonus = 1 + Headway                       multiplies all Light, crank included
 F     = Light the engines took during the whole course
 ```
 
 - **Why 0.4 and why a sum.** Light must grow 5.7 times to double the gain. It adds up because there are only three, and none of them should feel cancelled by the next.
+- **Why `e` grows.** A Change of Course takes away all the Afterglow of the course. With the same gain each time, the third one left the player with 40% of the bonus, and the return to the peak depended on a few minutes at the end of a session.
 - **Only three.** They need the Engine Room, 25 places and 31 places. The gate is the story, so Headway cannot be farmed.
 - **Kept Lights:** one more slot after the first and one after the second. With Open Door that makes 6.
 - **Sources:** the Signal Tower opens after the first, the Mirror Array after the second.
@@ -730,12 +735,12 @@ F     = Light the engines took during the whole course
 <!-- BEGIN headings -->
 | Heading | Rule for the whole course |
 |---|---|
-| Polar Road | Light earned while away counts x4 for Afterglow |
-| Coast Road | Prices divided by 8.33 |
+| Polar Road | Light earned while away counts x3 for Afterglow |
+| Coast Road | Prices divided by 20 |
 | Storm Road | Output x1.4 |
 <!-- END headings -->
 
-**Choice 2, the Engine lever.** After the first Change of Course the Meter shows its name, and its share can be set to 10%, 30% or 50% at any time. Against 10%, 50% leaves 44% less Light to spend now and gives up to 1.9 times the Headway from the same output. In the last course Headway has no further use, so 10% is best there: the player sees that the city no longer needs to run.
+**Choice 2, the Engine lever.** After the first Change of Course the Meter shows its name, and its share can be set to 10%, 30% or 50% at any time. Against 10%, 50% leaves 44% less Light to spend now and gives up to 1.9 times the Headway from the same output. In the last course Headway has no further use, so 10% is best there: the player sees that the city no longer needs to run. The lever is a light choice, worth less than half a day for Active (10.7).
 
 ### 10.4 Dawn
 
@@ -754,41 +759,42 @@ Families in short: **Works** raises output, **Thrift** lowers prices, **Lens** s
 - Within an act, places of one family have the same strength. The choice is about how to play, not about finding the best number.
 - Raw output while away is not raised further, because that would break A1. Night Shift works on Afterglow instead.
 - The six places of act 1 are in section 9.5. They can also be kept lit.
+- **Every place revealed after the first six multiplies all output by 1.08 for good**, kept lit or not: people come back to live there. Without it a new place changed nothing until the next Blackout, and growth stopped at the end of each course.
 
 <!-- BEGIN laterPlaces -->
 | # | Place | Act | Family | Exposure | Rule while kept lit | Can be aimed at |
 |---|---|---|---|---|---|---|
-| 7 | Tram Depot | 2 | Works | 3.90e9 | Output x1.3 | After 6 places |
-| 8 | Night Market | 2 | Thrift | 5.80e9 | Prices divided by 5 | After 6 places |
-| 9 | Telegraph Office | 2 | Lens | 8.60e9 | Beam x1.7 | After 6 places |
-| 10 | Hospital Ward | 2 | Night Shift | 1.30e10 | Light earned while away counts x2.5 for Afterglow | After 7 places |
-| 11 | Roof Garden | 2 | Hands | 1.90e10 | Prices divided by 5.56 while in tune | After 8 places |
-| 12 | Turbine Hall | 2 | Works | 2.80e10 | Output x1.3 | After 9 places |
-| 13 | Pawnshop | 2 | Thrift | 4.10e10 | Prices divided by 5 | After 10 places |
-| 14 | Planetarium | 2 | Lens | 6.10e10 | Beam x1.7 | After 11 places |
-| 15 | Water Tower | 2 | Night Shift | 9.00e10 | Light earned while away counts x2.5 for Afterglow | After 12 places |
-| 16 | Weather Station | 2 | Hands | 1.30e11 | Prices divided by 5.56 while in tune | After 13 places |
-| 17 | Printworks | 2 | Works | 2.00e11 | Output x1.3 | After 14 places |
-| 18 | School Room | 2 | Thrift | 2.90e11 | Prices divided by 5 | After 15 places |
-| 19 | Bell Tower | 2 | Lens | 4.30e11 | Beam x1.7 | After 16 places |
-| 20 | Engine Room | 2 | Key place | 6.30e11 | Ends act 2, unlocks the Change of Course | After 17 places |
-| 21 | Sleeper Car | 3 | Night Shift | 5.40e15 | Light earned while away counts x4 for Afterglow | After 20 places |
-| 22 | Radio Mast | 3 | Hands | 7.80e15 | Prices divided by 10 while in tune | After 20 places |
-| 23 | Ash Garden | 3 | Works | 1.10e16 | Output x1.4 | After 20 places |
-| 24 | Old Shelter | 3 | Thrift | 1.60e16 | Prices divided by 8.33 | After 21 places |
-| 25 | Pilot House | 3 | Lens | 2.30e16 | Beam x2.1 | After 22 places |
-| 26 | Shutter Works | 3 | Night Shift | 3.40e16 | Light earned while away counts x4 for Afterglow | After 23 places |
-| 27 | Lamp Factory | 3 | Hands | 5.50e16 | Prices divided by 10 while in tune | After 24 places |
-| 28 | Foundry | 3 | Works | 9.00e16 | Output x1.4 | After 25 places |
-| 29 | Cold Store | 3 | Thrift | 1.50e17 | Prices divided by 8.33 | After 26 places |
-| 30 | Lighthouse | 3 | Lens | 2.40e17 | Beam x2.1 | After 27 places |
-| 31 | Archive | 3 | Night Shift | 4.00e17 | Light earned while away counts x4 for Afterglow | After 28 places |
-| 32 | Cinema | 3 | Hands | 6.50e17 | Prices divided by 10 while in tune | After 29 places |
-| 33 | Burnt Chapel | 3 | Works | 1.10e18 | Output x1.4 | After 30 places |
-| 34 | Customs House | 3 | Thrift | 1.70e18 | Prices divided by 8.33 | After 31 places |
-| 35 | Calendar Room | 3 | Lens | 2.90e18 | Beam x2.1 | After 32 places |
-| 36 | Observatory | 3 | Key place | 4.70e18 | Shows the horizon | After 33 places and 3 Changes of Course |
-| End | The Horizon | 3 | Key place | 5.40e18 | Dawn: the last choice | After 36 places |
+| 7 | Tram Depot | 2 | Works | 1.70e10 | Output x1.3 | After 6 places |
+| 8 | Night Market | 2 | Thrift | 2.70e10 | Prices divided by 10 | After 6 places |
+| 9 | Telegraph Office | 2 | Lens | 4.20e10 | Beam x1.7 | After 6 places |
+| 10 | Hospital Ward | 2 | Night Shift | 6.70e10 | Light earned while away counts x3 for Afterglow | After 7 places |
+| 11 | Roof Garden | 2 | Hands | 1.00e11 | Prices divided by 10 while in tune | After 8 places |
+| 12 | Turbine Hall | 2 | Works | 1.60e11 | Output x1.3 | After 9 places |
+| 13 | Pawnshop | 2 | Thrift | 2.50e11 | Prices divided by 10 | After 10 places |
+| 14 | Planetarium | 2 | Lens | 3.80e11 | Beam x1.7 | After 11 places |
+| 15 | Water Tower | 2 | Night Shift | 6.00e11 | Light earned while away counts x3 for Afterglow | After 12 places |
+| 16 | Weather Station | 2 | Hands | 9.10e11 | Prices divided by 10 while in tune | After 13 places |
+| 17 | Printworks | 2 | Works | 1.50e12 | Output x1.3 | After 14 places |
+| 18 | School Room | 2 | Thrift | 2.30e12 | Prices divided by 10 | After 15 places |
+| 19 | Bell Tower | 2 | Lens | 3.50e12 | Beam x1.7 | After 16 places |
+| 20 | Engine Room | 2 | Key place | 5.40e12 | Ends act 2, unlocks the Change of Course | After 17 places |
+| 21 | Sleeper Car | 3 | Night Shift | 1.00e18 | Light earned while away counts x5 for Afterglow | After 20 places |
+| 22 | Radio Mast | 3 | Hands | 1.70e18 | Prices divided by 25 while in tune | After 20 places |
+| 23 | Ash Garden | 3 | Works | 2.80e18 | Output x1.4 | After 20 places |
+| 24 | Old Shelter | 3 | Thrift | 5.00e18 | Prices divided by 20 | After 21 places |
+| 25 | Pilot House | 3 | Lens | 8.20e18 | Beam x2.1 | After 22 places |
+| 26 | Shutter Works | 3 | Night Shift | 2.20e19 | Light earned while away counts x5 for Afterglow | After 23 places |
+| 27 | Lamp Factory | 3 | Hands | 4.50e19 | Prices divided by 25 while in tune | After 24 places |
+| 28 | Foundry | 3 | Works | 9.20e19 | Output x1.4 | After 25 places |
+| 29 | Cold Store | 3 | Thrift | 1.80e20 | Prices divided by 20 | After 26 places |
+| 30 | Lighthouse | 3 | Lens | 3.60e20 | Beam x2.1 | After 27 places |
+| 31 | Archive | 3 | Night Shift | 7.50e20 | Light earned while away counts x5 for Afterglow | After 28 places |
+| 32 | Cinema | 3 | Hands | 1.60e21 | Prices divided by 25 while in tune | After 29 places |
+| 33 | Burnt Chapel | 3 | Works | 3.10e21 | Output x1.4 | After 30 places |
+| 34 | Customs House | 3 | Thrift | 6.20e21 | Prices divided by 20 | After 31 places |
+| 35 | Calendar Room | 3 | Lens | 1.20e22 | Beam x2.1 | After 32 places |
+| 36 | Observatory | 3 | Key place | 2.50e22 | Shows the horizon | After 33 places and 3 Changes of Course |
+| End | The Horizon | 3 | Key place | 3.60e22 | Dawn: the last choice | After 36 places |
 <!-- END laterPlaces -->
 
 The Turbine Hall also opens the Power House.
@@ -855,21 +861,50 @@ One fragment for each place. These are the facts that each fragment must state. 
 
 **Letters.** Residents' parts tend to become ready together, just after a reset. In act 1 they appear at once. From act 2 the first meeting with a resident still appears at once, and the other parts wait as letters. One letter arrives after 30 minutes online without any fragment, or when the player returns after at least 1 hour away.
 
+**The Logbook lines.** From the second Blackout on, each Blackout adds one short line (about 15 words) to the Log: the note left by one of your predecessors. The player signs, and reads the line above. They go backwards, from the last operator to the first night. Lines 1 to 14 raise questions and explain nothing, because the Engine Room may still be dark when they are read.
+
+| # | What the line says |
+|---|---|
+| 1 | "On time." Signed by Sante, in the same hand as the note taped to your switch |
+| 2 | "On time. They asked me why again. I said maintenance." |
+| 3 | "One minute late. Felt it in the floor all night." |
+| 4 | "On time. My son lights candles before I even reach the lever." |
+| 5 | "On time. The bell rang first. Who tells them?" |
+| 6 | "Wind stronger after. I have stopped writing down how much." |
+| 7 | "Skipped nothing. Slept nothing." |
+| 8 | "New operator. Was told three things: the lever, the hour, do not ask." |
+| 9 | "On time. Dreamt of a colour I have no word for." |
+| 10 | "Four minutes late. Water stood crooked in the glass until noon." The word "noon" is underlined |
+| 11 | "On time. Someone chalked a sun on the station door. I left it there." |
+| 12 | "The old operator would not hand over the key to the lower stairs." |
+| 13 | "On time. The planned number is behind us now. Nobody has said so aloud." |
+| 14 | "Asked the Observatory. They answered with a question." |
+| 15 | "All power below, as ordered. The city is lighter tonight. It moves better in the dark." |
+| 16 | "Passed the fields we were meant to stop at. Did not stop." |
+| 17 | "Vote in the Customs House: run, 212; stop, 209." |
+| 18 | "The one who knew the stopping order died today. She said it was simple." |
+| 19 | "Children born this year have never asked about morning." |
+| 20 | "First winter we did not wait for spring." |
+| 21 | "The glow behind us was only a glow. Nobody would look at it twice." |
+| 22 | "Engines steady. We have outrun it by nine hours." |
+| 23 | "They put my name on the lever so that someone would be ashamed to let go." |
+| 24 | "First night. Everyone is inside. Tomorrow we decide when to stop." |
+
 ### 10.7 What the bots did
 
 <!-- BEGIN journey -->
 |  | Active | Optimizer | Idle |
 |---|---|---|---|
-| Change of Course 1, day | 4.0 | 3.5 | 9.7 |
-| Change of Course 2, day | 6.0 | 5.5 | 15.0 |
-| Change of Course 3, day | 7.0 | 7.0 | 18.3 |
-| **Dawn, day** | **9.5** | **8.5** | **23.0** |
-| Time online until Dawn | 29 h 00 min | 26 h 00 min | 2 h 26 min |
-| Blackouts | 19 | 17 | 28 |
-| Purchases | 8,080 | 13,018 | 2,345 |
-| Fragments read by Dawn | 95 | 90 | 93 |
-| Headway at Dawn | 4.28e11 | 7.08e11 | 1.10e11 |
-| Largest number reached | 1.73e32 | 1.60e32 | 3.97e30 |
+| Change of Course 1, day | 4.0 | 3.2 | 8.3 |
+| Change of Course 2, day | 5.5 | 5.0 | 13.0 |
+| Change of Course 3, day | 7.5 | 6.2 | 16.7 |
+| **Dawn, day** | **8.5** | **7.5** | **19.0** |
+| Time online until Dawn | 26 h 00 min | 23 h 00 min | 2 h 02 min |
+| Blackouts | 21 | 17 | 29 |
+| Purchases | 9,270 | 18,287 | 2,099 |
+| Fragments read by Dawn | 112 | 104 | 109 |
+| Headway at Dawn | 2.90e16 | 1.56e16 | 6.74e15 |
+| Largest number reached | 2.85e41 | 2.47e41 | 3.04e39 |
 <!-- END journey -->
 
 **How much each reset speeds up the next run.** Active profile, every reset:
@@ -877,53 +912,59 @@ One fragment for each place. These are the facts that each fragment must state. 
 <!-- BEGIN resets -->
 | Reset | Day | Places | Permanent multiplier after / before | Previous peak, Light/s | Time it took | Time to be back there |
 |---|---|---|---|---|---|---|
-| Blackout 1 | 0.23 | 5 | x8.4 | 51,919 | 5 h 36 min | 8.6 min |
-| Blackout 2 | 0.52 | 6 | x3.57 | 5.81e6 | 6 h 56 min | 10.2 min |
-| Blackout 3 | 1.00 | 6 | x8.24 | 3.99e8 | 11 h 29 min | 5.7 min |
-| Blackout 4 | 1.21 | 6 | x2.7 | 1.05e10 | 4 h 59 min | 19.7 min |
-| Blackout 5 | 1.52 | 8 | x2.21 | 3.70e10 | 7 h 30 min | 7.7 min |
-| Blackout 6 | 2.00 | 10 | x1.86 | 1.28e11 | 11 h 30 min | 7.8 min |
-| Blackout 7 | 2.52 | 12 | x1.52 | 1.62e12 | 12 h 30 min | 7.2 min |
-| Blackout 8 | 3.00 | 15 | x2.64 | 1.64e13 | 11 h 29 min | 22.0 min |
-| Blackout 9 | 3.21 | 16 | x1.54 | 4.34e13 | 5 h 00 min | 11.2 min |
-| **Change of Course** 1 | 4.00 | 19 | x383 | 7.68e13 | 85 h 29 min | 1.2 min |
-| Blackout 10 | 4.21 | 20 | x107 | 1.36e18 | 5 h 01 min | 4.8 min |
-| Blackout 11 | 4.52 | 20 | x11.2 | 3.79e20 | 7 h 30 min | 5.9 min |
-| Blackout 12 | 5.00 | 21 | x3.76 | 1.38e22 | 11 h 29 min | 14.0 min |
-| Blackout 13 | 5.21 | 22 | x1.57 | 5.66e22 | 4 h 59 min | 15.0 min |
-| **Change of Course** 2 | 6.00 | 25 | x1.04 | 9.04e22 | 37 h 27 min | 10.2 min |
-| Blackout 14 | 6.21 | 26 | x9.2 | 8.44e23 | 5 h 01 min | 8.1 min |
-| Blackout 15 | 6.52 | 29 | x2.48 | 9.77e24 | 7 h 30 min | 13.5 min |
-| **Change of Course** 3 | 7.00 | 31 | x0.396 | 2.61e25 | 24 h 00 min | 5 h 14 min |
-| Blackout 16 | 7.21 | 31 | x9.6 | 1.05e25 | 5 h 01 min | 7.2 min |
-| Blackout 17 | 7.52 | 32 | x2.58 | 1.95e26 | 7 h 29 min | 14.9 min |
-| Blackout 18 | 8.00 | 34 | x1.83 | 4.16e26 | 11 h 30 min | 14.6 min |
-| Blackout 19 | 8.52 | 35 | x1.52 | 1.29e27 | 12 h 30 min | 16.5 min |
+| Blackout 1 | 0.24 | 5 | x8.1 | 45,054 | 5 h 39 min | 7.0 min |
+| Blackout 2 | 0.52 | 6 | x4.19 | 4.47e6 | 6 h 53 min | 8.0 min |
+| Blackout 3 | 1.00 | 6 | x11.5 | 1.10e9 | 11 h 29 min | 5.2 min |
+| Blackout 4 | 1.21 | 6 | x4.29 | 2.23e10 | 4 h 59 min | 5.4 min |
+| Blackout 5 | 1.52 | 7 | x2.27 | 1.27e11 | 7 h 30 min | 7.3 min |
+| Blackout 6 | 2.00 | 8 | x2.02 | 1.72e12 | 11 h 30 min | 18.4 min |
+| Blackout 7 | 2.21 | 9 | x1.77 | 4.65e12 | 4 h 59 min | 9.3 min |
+| Blackout 8 | 2.52 | 10 | x1.56 | 9.82e12 | 7 h 30 min | 10.7 min |
+| Blackout 9 | 3.00 | 12 | x1.51 | 1.20e14 | 11 h 31 min | 9.8 min |
+| Blackout 10 | 3.21 | 14 | x2.81 | 1.59e15 | 4 h 59 min | 12.3 min |
+| Blackout 11 | 3.52 | 17 | x2.83 | 5.89e15 | 7 h 30 min | 13.4 min |
+| **Change of Course** 1 | 4.00 | 20 | x199 | 2.19e16 | 96 h 00 min | 1.7 min |
+| Blackout 12 | 4.21 | 20 | x5,185 | 2.48e20 | 5 h 01 min | 2.0 min |
+| Blackout 13 | 4.52 | 20 | x58.2 | 1.01e25 | 7 h 30 min | 6.4 min |
+| Blackout 14 | 5.00 | 21 | x7.9 | 7.72e26 | 11 h 30 min | 11.7 min |
+| Blackout 15 | 5.21 | 23 | x1.86 | 1.51e28 | 5 h 00 min | 18.9 min |
+| **Change of Course** 2 | 5.52 | 25 | x0.125 | 2.00e28 | 36 h 30 min | 11 h 30 min |
+| Blackout 16 | 6.00 | 25 | x26.5 | 3.62e28 | 11 h 31 min | 7.9 min |
+| Blackout 17 | 6.21 | 27 | x3.64 | 1.38e30 | 5 h 00 min | 16.0 min |
+| Blackout 18 | 6.52 | 28 | x2.14 | 1.16e31 | 7 h 30 min | 19.2 min |
+| Blackout 19 | 7.00 | 30 | x1.72 | 3.22e31 | 11 h 30 min | 22.5 min |
+| **Change of Course** 3 | 7.52 | 31 | x2.95 | 6.38e31 | 41 h 28 min | 19.2 min |
+| Blackout 20 | 8.00 | 32 | x1,417 | 1.87e32 | 11 h 31 min | 2.2 min |
+| Blackout 21 | 8.21 | 35 | x18.8 | 4.48e35 | 5 h 00 min | 8.7 min |
 <!-- END resets -->
 
-- A Blackout multiplies the permanent bonus by 1.5 to 11, with a peak of about 100 at the first one after the first Change of Course. The previous peak returns within minutes, against the hours it had taken.
-- The first Change of Course is the largest single jump of the game. The second leaves the bonus as it was, and the third cuts it to about 40%: the player gives up power for a new sky, more Kept Lights and the way to the ending. The previous peak still returns in less than a quarter of the time.
+- A Blackout multiplies the permanent bonus by 1.5 to 60, and far more just after a Change of Course, when Afterglow starts again from zero. The previous peak returns within 25 minutes, against the hours it had taken.
+- The first Change of Course is worth about 200 times. **The second is the hard one:** it leaves about an eighth of the bonus, and the peak returns only in the next session, just inside the limit. The third gives about 3 times.
 
 **The alternatives.** Each row is a whole game in which the player always makes the same choice. For Kept Lights, that family comes first and the newest places fill the other slots.
 
 <!-- BEGIN strategies -->
-| Choice | Alternative | Active finishes on day | Idle finishes on day |
-|---|---|---|---|
-| Kept Lights | Works | 10.0 | 22.7 |
-| Kept Lights | Thrift | 10.5 | 22.7 |
-| Kept Lights | Lens | 10.5 | 21.7 |
-| Kept Lights | Night Shift | 10.2 | 23.0 |
-| Kept Lights | Hands | 11.0 | 33.0 |
-| Heading | Polar Road | 9.0 | 22.0 |
-| Heading | Coast Road | 9.5 | 21.7 |
-| Heading | Storm Road | 9.5 | 23.0 |
-| Engine lever | 10% | 9.5 | 23.0 |
-| Engine lever | 30% | 9.5 | 22.0 |
-| Engine lever | 50% | 9.5 | 23.0 |
+| Choice | Alternative | Active: Horizon lit on day | Active: finishes on day | Idle: Horizon lit on day | Idle: finishes on day |
+|---|---|---|---|---|---|
+| Kept Lights | Works | 8.56 | 8.6 | 19.69 | 20.0 |
+| Kept Lights | Thrift | 8.56 | 8.6 | 20.70 | 21.0 |
+| Kept Lights | Lens | 8.03 | 8.0 | 21.01 | 21.3 |
+| Kept Lights | Night Shift | 8.54 | 8.5 | 20.61 | 20.7 |
+| Kept Lights | Hands | 8.56 | 8.6 | 25.46 | 25.7 |
+| First promise | Neighbours | 8.26 | 8.5 | 19.29 | 19.3 |
+| First promise | Open Door | 8.26 | 8.5 | 19.00 | 19.3 |
+| First promise | Spare Keys | 8.27 | 8.5 | 18.92 | 19.0 |
+| Heading | Polar Road | 8.04 | 8.0 | 19.29 | 19.3 |
+| Heading | Coast Road | 8.04 | 8.2 | 19.00 | 19.0 |
+| Heading | Storm Road | 8.26 | 8.5 | 19.33 | 19.3 |
+| Engine lever | 10% | 8.04 | 8.2 | 18.67 | 19.0 |
+| Engine lever | 30% | 8.26 | 8.5 | 19.29 | 19.3 |
+| Engine lever | 50% | 8.25 | 8.2 | 20.00 | 20.3 |
 <!-- END strategies -->
 
-- **Kept Lights:** the five families finish within 10% of each other for Active, and a mix of families does slightly better than any of them (day 9.5). For Idle, Hands is much slower, because a player who never uses the Dial gets nothing from it. This is its documented context: Hands is for attended play, and the game says so on the place.
-- **Heading and lever:** the alternatives are safe but close. Whether the difference can be felt is an open point (10.9).
+- **Kept Lights:** for Active the five families finish within half a day of each other. For Idle, Hands is much slower, because a player who never uses the Dial gets nothing from it. This is its documented context: Hands is for attended play, and the game says so on the place.
+- **Heading:** no road wins for everybody. Polar is the best for Active and Coast for Idle, by half a day at most.
+- **Engine lever and promises:** these are light choices. All the alternatives finish within one session of each other for Active and within four checks for Idle.
 
 ### 10.8 Constants of the prestige layers
 
@@ -931,36 +972,128 @@ One fragment for each place. These are the facts that each fragment must state. 
 | Constant | Value | Meaning |
 |---|---|---|
 | `blackout.glow.base` | 70 | Afterglow of a run that counts exactly the reference |
-| `blackout.glow.reference` | 3.00e8; 4.80e18; 1.00e28; 1.00e29 | Light that gives the base, before the first Change of Course and after the 1st, 2nd and 3rd |
-| `blackout.glow.exponent` | 0.36 | Sublinear exponent of Afterglow |
+| `blackout.glow.reference` | 3.00e8; 2.00e17; 3.00e31; 5.00e30 | Light that gives the base, before the first Change of Course and after the 1st, 2nd and 3rd |
+| `blackout.glow.exponent` | 0.39 | Sublinear exponent of Afterglow |
 | `blackout.perGlow` | 0.1 | Output bonus for each Afterglow earned in the course |
 | `blackout.interval` | 4 h | Shortest run before another Blackout. The very first one does not wait |
+| `blackout.minGain` | 1.5 | Smallest growth of the permanent bonus that allows another Blackout |
 | `blackout.keptLights` | 3 | Kept Lights after the first Blackout |
 | `course.slots` | 1, 1, 0 | Kept Lights added by the 1st, 2nd and 3rd Change of Course |
 | `course.needsPlaces` | Engine Room; 25; 31 | Place or places revealed that unlock the 1st, 2nd and 3rd Change of Course |
 | `course.opens` | 9, 10, 10 | Sources available after each one |
 | `course.headway.base` | 4,900 | Headway of a course that feeds exactly the reference |
+| `course.headway.each` | 1, 6, 200 | What the base is multiplied by, for the 1st, 2nd and 3rd Change of Course |
 | `course.headway.reference` | 1.10e10 | Light fed to the engines that gives the base |
 | `course.headway.exponent` | 0.4 | Sublinear exponent of Headway |
 | `course.perHeadway` | 1 | Output bonus for each Headway |
 | `course.lever` | 10%, 30%, 50% | Shares of Light the engines can take |
 | `auto.factor` | 20 | Residents buy a unit when the Light held is this many times its price |
 | `auto.exceptLast` | 3 | Dearest sources that residents never buy in act 3 |
+| `placeBonus` | 1.08 | Output multiplier of every place revealed after the first 6, for good |
+| `logLines` | 24 | Lines of the Logbook, one for each Blackout after the first |
 | `letters.quiet` | 30 min | Time online without a fragment before a waiting letter arrives |
 | `letters.away` | 1 h | Absence after which a waiting letter arrives at once |
 <!-- END prestigeConstants -->
 
-**Largest number.** Light reaches about 1e32 at Dawn. The Optimizer, left to play for 60 days without reaching the Horizon, gets to about 1e35. JavaScript numbers go up to 1.8e308, so **no big-number library is needed**. Whole numbers are exact up to 9e15, and beyond that the error is about one part in 1e16, too small to see. The interface shows numbers up to 999,999 in full, then with three digits and a suffix (M, B, T), then in scientific notation from 1e15.
+**Largest number.** Light reaches about 3e41 at Dawn. The Optimizer, left to play for 60 days without reaching the Horizon, gets to about 6e44. JavaScript numbers go up to 1.8e308, so **no big-number library is needed**. Whole numbers are exact up to 9e15, and beyond that the error is about one part in 1e16, too small to see. The interface shows numbers up to 999,999 in full, then with three digits and a suffix (M, B, T), then in scientific notation from 1e15.
 
-### 10.9 Open points for phase 5
+### 10.9 Changes to phases 3 and 4 made in phase 5
 
-- **The balance passes, but on a narrow point.** The constants were found by trying many variants against the thresholds, so passing them is not a proof of robustness. Raising one constant by 4% (the second Afterglow reference, from 4.8e18 to 5e18) is enough to move the Active player's slowest return to the peak from 0.22 to 0.39, over the limit of 0.33. The cause is the calendar of sessions: a peak missed by a few minutes at the end of a session is reached 4 to 11 hours later.
-- **Sensitivity.** In a first trial with ±20% on prices, outputs, exposures, Afterglow and Headway, one at a time, completion stays inside its window for all three profiles: day 8.5 to 10.5 for Active, 8 to 9.5 for the Optimizer, 20 to 25 for Idle. The return to the peak (R1) and the Optimizer's longest wait (P2) often go outside, and with 20% less Afterglow or output so does the story gap (S1). The two exponents, 0.36 and 0.4, are critical. At +20% Active finishes on day 6.2. At -20% on day 15.5 for Afterglow, and not within 18 days for Headway.
-- **Tight margin.** The Optimizer finishes 10.5% sooner than Active, against a minimum of 10%.
-- **Weak choices.** The Engine lever changes completion by less than one session for Active, and the headings by about half a day. The order of the promises has not been compared yet.
-- **Engine lever of the bots.** All bots keep 30% also in the last course, where 10% is better.
+With the constants approved in phase 4, eight parameters were changed by ±20%, one at a time. In 11 of the 16 variants the Optimizer waited more than 10 minutes for a purchase, up to 44 minutes. Most of these changes come from that analysis.
 
-## 11. Sources
+| Change | Before | Now | Why |
+|---|---|---|---|
+| Price growth, sources 7 to 10 | 1.2 | 1.17 | The waits just described: on these sources the Optimizer buys one unit after another |
+| Places after the first six | No effect until kept lit | Output x1.08 for good, at once | Growth stopped at the end of each course |
+| Blackout | Always allowed after 4 hours | Also needs a gain of at least x1.5 | Resets that did not pay for themselves |
+| Afterglow | Exponent 0.36, references 3e8; 4.8e18; 1e28; 1e29 | Exponent 0.39, references in 10.8 | Follow from the changes above |
+| Headway | Same base each time | Base x1, x6, x200 | The third Change of Course took power away |
+| Promises | Four, bought with Afterglow | Three, one free at each Blackout | Afterglow grew far beyond their prices, so all were bought together |
+| Rules of Thrift, Night Shift and Hands | Prices divided by 5 and 8.3; x2.5 and x4; prices divided by 5.6 and 10 | Prices divided by 10 and 20; x3 and x5; prices divided by 10 and 25 | The five families stay close with the new growth |
+| Headings | Polar x4, Coast 8.3 | Polar x3, Coast 20 | Polar was the best for every profile |
+| Logbook lines | None | 24, one for each Blackout | Every reset now adds to the story. For the pace they are only a reserve: without them one of the 36 variants at ±20% fails S1 |
+| Neon Sign, price | 270,000 | 310,000 | The Optimizer reached it 18 seconds after the earliest time allowed. Now the margin is 80 seconds |
+| Exposure of the places of acts 2 and 3 | Set in phase 4 | Raised (9.5 and 10.5) | Growth is faster, so the same pace needs dearer places |
+| Optimizer | Storm Road, lever always at 30%, Beam not counted | Polar Road, lever at 10% in the last course, Beam counted | It has to play as an informed player. Counting the Beam is what matters: without it Dawn comes on day 8.0 instead of 7.5. The road does not change the day |
+| R1, how it is measured | A Blackout interrupted by a Change of Course before the return to the peak counted as a failure | It counts only if a third of the previous time had already passed | The old measure judged runs that had no time to return. With the final constants no reset is interrupted, so both measures give the same result. The difference is only in the sensitivity analysis |
+
+## 11. Simulation
+
+### 11.1 How it works
+
+- `node sim/before-dawn/run.mjs` plays everything again and rewrites the tables, the CSV files, the charts and the report. It takes about 2 minutes on 4 cores. With `--fast` it skips the sensitivity analysis and takes about 20 seconds.
+- The step is fixed at 0.1 s and there are no random numbers, so every run gives the same result. Alternatives and sensitivity use a step of 0.5 s to save time. The Active player reaches Dawn in the same session with both steps.
+- Time away is computed exactly from one event to the next (9.6).
+
+| File in `sim/before-dawn/` | Content |
+|---|---|
+| `config.mjs` | Every constant |
+| `economy.mjs` | The rules, as a pure module that the game can import |
+| `bots.mjs` | The three profiles and the alternative strategies |
+| `thresholds.mjs` | The checks of sections 3 and 4 |
+| `sensitivity.mjs`, `charts.mjs`, `run.mjs` | Sensitivity in parallel, charts, the single command |
+| `economy.test.mjs` | Tests: `node --test sim/before-dawn/economy.test.mjs` |
+| `out/report.md` | Results in one page, with the charts |
+| `out/game-*-series.csv` | Resources, output, time to the next purchase and units owned, every 5 minutes online (30 s for Idle) |
+| `out/game-*-events.csv`, `out/game-*-resets.csv` | Unlocks, story fragments and resets |
+| `out/first-run-*.csv` | The same for the first run, with every purchase |
+| `out/sensitivity.csv` | Every variant with the checks it fails |
+
+**Tests.** They compare the price of k units and the most affordable units with a loop, and time away with the same time played step by step, automatic purchases and Afterglow rules included. The others cover what each reset keeps and loses, promises, Kept Lights, the ending, saving and loading, and determinism.
+
+### 11.2 Output during the game
+
+![Output of the three profiles, logarithmic scale](../../sim/before-dawn/out/output.svg)
+
+### 11.3 Waiting time
+
+![Longest wait for each hour online, logarithmic scale](../../sim/before-dawn/out/waits.svg)
+
+### 11.4 Sensitivity (X1)
+
+One parameter changes at a time, and the three bots play the first run and the whole game again. The safe range is the widest one in which every T, P, R, A and S check passes, apart from the 10% lead in T2, which is counted below the table. A number in brackets counts the failures.
+
+<!-- BEGIN sensitivity -->
+| Parameter | Dawn at -20% (Active / Optimizer / Idle) | Checks failed | Dawn at +20% | Checks failed | Safe range |
+|---|---|---|---|---|---|
+| Price of every source | 8.0 / 8.0 / 19.3 | T4 (12), P1 | 8.5 / 8.5 / 19.7 | T4 (2), P1 (2) | -5% to +10% |
+| Output of every source | 9.0 / 9.2 / 20.7 | T4 (3), P1 (2), R1 | 7.6 / 7.2 / 17.7 | T4 (7), P1 | -5% to +5% |
+| Price growth, r - 1, sources 1 to 6 | 7.5 / 7.0 / 19.0 | T4 (8) | 8.5 / 8.5 / 21.0 | T4 (4), P1 (2), S1 (2) | under ±5% |
+| Price growth, r - 1, sources 7 to 10 | 5.6 / 6.0 / 16.0 | T1, T4 (2) | 12.2 / 10.2 / 24.3 | R1 (2), S1, P2 | under ±5% |
+| Price of source upgrades | 8.5 / 7.5 / 18.7 | none | 8.5 / 7.5 / 19.0 | none | -20% to +20% |
+| Dial bonus | 8.5 / 8.0 / 19.0 | A1 | 7.6 / 8.0 / 19.0 | A1 (2), T4 (2) | -15% to +10% |
+| Exposure of every place | 7.6 / 7.2 / 18.7 | T4 (2), R1, P2 | 8.5 / 8.2 / 19.7 | T4, R1 | -5% to +15% |
+| Exponent of the Beam | not in 40 days / not in 40 days / not in 40 days | T4 (12), T1, R1, P2 (2), S1 (2), T2, T3, P4, S2 | 3.5 / 3.2 / 11.3 | T4 (12), T1, T2, P2, T3 | under ±5% |
+| Strength of output rules | 8.5 / 7.5 / 19.7 | none | 7.6 / 8.0 / 19.0 | none | -20% to +20% |
+| Strength of discounts | 8.5 / 8.5 / 19.0 | R1, P2 | 7.6 / 7.2 / 18.7 | none | -5% to +20% |
+| Bonus of every place revealed | 8.5 / 8.2 / 20.3 | none | 7.5 / 7.2 / 18.3 | none | -20% to +20% |
+| Afterglow, base | 8.5 / 9.2 / 21.3 | none | 7.6 / 7.2 / 17.7 | none | -20% to +20% |
+| Afterglow, exponent | 18.0 / 16.0 / 33.7 | T1, T4 (9), R1, S1 (2), T2, P2, T3, P4, S2 | 5.5 / 5.2 / 14.3 | T1, T4 (2), R1 (2), T2 | 0% to +5% |
+| Interval between Blackouts | 8.5 / 7.5 / 19.3 | none | 8.5 / 7.5 / 19.3 | none | -20% to +20% |
+| Least gain of a Blackout | 8.5 / 7.5 / 19.3 | none | 8.5 / 7.5 / 18.7 | P2 | -20% to +15% |
+| Reserve kept by residents | 8.5 / 7.5 / 19.0 | none | 8.5 / 7.5 / 19.0 | none | -20% to +20% |
+| Headway, base | 8.5 / 8.2 / 20.7 | none | 7.6 / 7.5 / 19.0 | none | -20% to +20% |
+| Headway, exponent | 32.0 / 29.2 / not in 40 days | T1, T4 (3), R1 (4), P2 (2), S1 (2), T2, T3, P4, S2 | 6.0 / 5.5 / 15.0 | T1, T4, T2 | 0% to +5% |
+
+144 variants: 18 parameters, each at ±5%, ±10%, ±15% and ±20%. 85 pass every check, and 7 parameters pass at every step up to ±20%. These counts leave out one half of T2, the 10% lead of the Optimizer over Active, because it moves in steps of one session. **With the lead included, 44 variants pass.** In 143 variants that both finish, it is at least 10% in 53, between 0 and 10% in 80, and negative in 10.
+<!-- END sensitivity -->
+
+![Day of Dawn with each parameter 20% lower and higher](../../sim/before-dawn/out/sensitivity.svg)
+
+**How to read it**
+
+- **X1 is met through the documented ranges**, not because everything holds at ±20%.
+- **Exponents and price growth are the constants to leave alone.** The three exponents and the two values of `r` have safe ranges of 5% or less. To make the game longer or shorter, change the exposures or the bases, never these.
+- **Prices, output and exposures** fail mostly on the windows of the first hour, which are a few minutes wide. The rest of the game holds much better.
+- **The lead of the Optimizer is fragile.** Sessions are hours apart, so finishing a few minutes earlier or later moves Dawn by a whole session. The 10% of T2 holds with the current constants, but not in most variants. The last exposures were also chosen among 120 combinations because they gave this lead, so the 11.7% is not independent evidence.
+
+### 11.5 Open points for phase 6
+
+- Decide whether the lead of the Optimizer (T2) should be measured on the day the Horizon is lit instead of the session in which the game ends. A change of threshold needs the owner's consent.
+- The second Change of Course is close to the limit of R1.
+- The Engine lever and the order of the promises change little.
+
+## 12. Sources
 
 Read in this session means that the page or file was opened while writing this document.
 
