@@ -1,17 +1,17 @@
 # Night Exchange: Game Design Document
 
-Working title. Status: **Phase 2 of 6, pacing and core loop (awaiting approval)**.
+Working title. Status: **Phase 3 of 6, economy (awaiting approval)**.
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Concept | Approved |
-| 2 | Pacing curve, thresholds, core loop | Awaiting approval |
-| 3 | Economy: formulas, constants, tick, offline | Not started |
+| 2 | Pacing curve, thresholds, core loop | Approved |
+| 3 | Economy: formulas, constants, tick, offline | Awaiting approval |
 | 4 | Progression, prestige, gimmick numbers, ending | Not started |
 | 5 | Full simulation, strategies, sensitivity | Not started |
 | 6 | Final review, limits and playtest hypotheses | Not started |
 
-This version holds **design targets**: times, limits and rules. The formulas and constants that produce them come in phases 3 and 4. Once phase 2 is approved, thresholds change only with the owner's consent.
+Sections 2 to 4 hold the approved **design targets**. Section 10 holds the formulas and constants that produce them. Its tables are written by `node sim/night-exchange/run.mjs` from `sim/night-exchange/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
 
 ## 1. Concept
 
@@ -181,6 +181,8 @@ Two new things are never more than 2 min 30 s apart. The player has heard at lea
 
 The first evening session lasts 1 h 45 min, so Active should reach the first turn of the story in its first sitting. If it misses, the reset happens the next morning. That passes, but the script reports it.
 
+**The first shift lasts at least 65 minutes from the second cord.** The Register needs both the quota and this time, which also runs while the player is away. Without it the Optimizer reached the quota before the first prize was ready, and would have reset without ever meeting the question of holding or closing. Later shifts have no minimum.
+
 ### 3.4 Prestige and ending
 
 Days elapsed from the start. The window in brackets is pass/fail.
@@ -273,7 +275,7 @@ The script prints a warning when a value is within 20% of its limit.
 | 10 | Automatic Exchange | Centrale automatica | After the second Transfer |
 | Last | Direct Dialling | Teleselezione | Only when Waiting is 0 |
 
-The next item is always visible as an outline. Upgrades double one item, strengthen connecting by hand, or let two items support each other. Kinds and numbers come in phase 3.
+The next item is always visible as an outline that shows its price and how many units of the previous item it needs. Upgrades double one item, strengthen connecting by hand, or improve the **wiring**, which makes every piece of equipment add a little to all output. Numbers are in 10.4.
 
 ### 5.3 Lamps (active play)
 
@@ -406,7 +408,7 @@ F1 asks for at least 100 times normal output. With a 4-minute Release this alrea
 |---|---|---|---|
 | Italian name | Cambio turno | Trasferimento | Il rilascio |
 | Role | Rebuild faster | Move to another post, with another reason to hold or to close | End the story |
-| Unlocked by | Shift quota | Total Seniority earned in the post | Shift quota, after the third Transfer |
+| Unlocked by | Shift quota, and 65 min from the second cord the first time | Total Seniority earned in the post | Shift quota, after the third Transfer |
 | Resets | Calls, equipment, upgrades | The same, plus Seniority, Names and open Lines | Nothing |
 | Gives | Seniority | Clearance | The ending |
 | New beyond speed | Third cord, pay slip, new callers | Choice of post, one more cord each of the first two times, Ten seconds | All Lines open, Direct Dialling |
@@ -436,7 +438,7 @@ Numbers, currencies and the choice inside layer 1 are defined in phase 4. Three 
 
 **How the shift works.** Connecting by hand fades within the first hour. Lamps come less often in each act. Cheap purchases become automatic. Meanwhile, the most valuable callers are the slow ones, so the best decisions of act 3 take a minute to make and hours to pay off.
 
-**Offline.** Equipment works at its unattended rate, Lines keep growing and instalments keep coming. Being present already pays through lamps, so a second penalty for being away is not planned. Method, efficiency and cap are set in phase 3.
+**Offline.** Equipment works at its unattended rate, Lines keep growing and instalments keep coming. Being present already pays through lamps, so there is no second penalty for being away. Method and cap are in 10.6. Automatic purchases act only while the game is open, starting the moment it is opened.
 
 ## 8. What makes it different
 
@@ -480,15 +482,310 @@ Orogeny and Palimpsest are compared on the owner's description, not on their cod
 | Register, Record, shift quota | Registro, Racconti, quota del turno |
 | Sign, Do not sign | Firma, Non firmare |
 
-## 10. Sources
+## 10. Economy
+
+All formulas are in `sim/night-exchange/economy.mjs`, a pure module: no clock, no random numbers, no files and no page access. The game can import it unchanged, together with `config.mjs`. This phase sets the equipment, the four callers of act 1 and the first shift. Seniority, Clearance, the other eight callers, posts, later quotas and the Release get their numbers in phase 4.
+
+### 10.1 Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `b_i`, `p_i`, `n_i` | Price of the first unit, output of each unit and units owned of item `i` |
+| `r` | Price growth, the same for every item |
+| `N` | Pieces of equipment owned, all items together |
+| `w` | Sum of the wiring upgrades bought |
+| `B` | Address Book entries bought in this post |
+| `u`, `h`, `c` | Age of a Line, time to half of its ceiling, ceiling |
+| `T`, `A`, `H`, `V` | Sum of the open Lines' bonuses for Traffic, Nights, Hands and Trust |
+| `q`, `e` | Lamp share and time between lamps |
+
+### 10.2 Prices
+
+```text
+price of the next unit     b_i * r^n_i
+price of k units           b_i * r^n_i * (r^k - 1) / (r - 1)
+most units for C calls     floor( log_r( C * (r - 1) / (b_i * r^n_i) + 1 ) )
+item i goes on sale        with needs_i units of item i-1
+item upgrade               3.5 * b_i * r^at
+Address Book entry         ceil( 1.6^B ) Names
+```
+
+After the logarithm the code moves the result up or down by one unit if rounding made it wrong.
+
+**Why r = 1.18.** Every purchase is a press, and presses must not become mechanical. For the same thousandfold rise in price, `r = 1.15` asks for about 49 units and `r = 1.18` for about 42, which is 16% fewer. The value is high for the genre but inside its range: 1.07 for the first business of AdVenture Capitalist, 1.1 in Derivative Clicker, and in the building file of Kittens Game 1.15 for 29 of the 44 ratios declared, with the others from 1.10 to 2.5.
+
+**Why an item needs units of the previous one.** If everything were on sale from the start, a careful player would wait for the dearest item and buy nothing else. The condition is a number of units, so the player always knows what to do to reach the next item.
+
+### 10.3 Output
+
+```text
+item i                O_i  = n_i * p_i * 2^(milestones reached) * 2^(item upgrades bought)
+equipment             base = sum(O_i) * (1 + w * N) * (1 + 0.05 * B) * permanent
+unattended output     O    = base * (1 + T)
+while away            O * (1 + min(A, 0.30))
+one lamp              q * (1 + min(H, 0.45)) * e * O
+one call by hand      1 * 2^(hand upgrades bought)
+Waiting               9 * lifetime calls connected - calls released
+```
+
+- `permanent` is 1 in the first shift. Layers 1 and 2 raise it in phase 4.
+- Wiring keeps cheap equipment useful. A new Headset adds little of its own, but it raises the output of everything else.
+- A lamp is worth `e` seconds of extra output, so attended output does not depend on how often lamps light.
+- A call by hand has no share of output, so it fades by itself as the exchange grows.
+- Prices grow exponentially while output grows in a straight line between doublings. Each shift therefore slows down on its own, which gives the Shift Change its reason.
+- Waiting is computed from lifetime calls and never stored, so the ratio of 9 is exact at every moment.
+
+### 10.4 Equipment and upgrades
+
+Items 7 to 10 and Wiring Plans III to V belong to later acts. They follow the same rules, and the full simulation of phase 5 checks them.
+
+<!-- BEGIN equipment -->
+| # | Item | Price of the first | Output each, calls/s | On sale with |
+| --- | --- | --- | --- | --- |
+| 1 | Headset | 75 | 0.85 | Start |
+| 2 | Jack Panel | 160 | 1.7 | 3 of Headset |
+| 3 | Desk | 1,500 | 6.3 | 8 of Jack Panel |
+| 4 | Selector | 60,000 | 55 | 6 of Desk |
+| 5 | Relay Rack | 520,000 | 280 | 8 of Selector |
+| 6 | Repeater | 3.50e6 | 2,000 | 10 of Relay Rack |
+| 7 | Trunk Route | 7.00e7 | 25,000 | 12 of Repeater |
+| 8 | Switch Hall | 1.60e9 | 330,000 | 12 of Trunk Route |
+| 9 | Radio Link | 4.00e10 | 4.80e6 | 12 of Switch Hall |
+| 10 | Automatic Exchange | 1.20e12 | 8.00e7 | 12 of Radio Link |
+<!-- END equipment -->
+
+Prices of the item upgrades, by units owned. Each one doubles its item.
+
+<!-- BEGIN itemUpgrades -->
+| Item | At 10 | At 35 | At 70 | At 110 | At 160 | At 210 | At 260 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Headset | 1,374 | 86,099 | 2.82e7 | 2.12e10 | 8.32e13 | 3.27e17 | 1.28e21 |
+| Jack Panel | 2,931 | 183,678 | 6.02e7 | 4.52e10 | 1.78e14 | 6.97e17 | 2.74e21 |
+| Desk | 27,478 | 1.72e6 | 5.65e8 | 4.24e11 | 1.66e15 | 6.54e18 | 2.57e22 |
+| Selector | 1.10e6 | 6.89e7 | 2.26e10 | 1.70e13 | 6.66e16 | 2.61e20 | 1.03e24 |
+| Relay Rack | 9.53e6 | 5.97e8 | 1.96e11 | 1.47e14 | 5.77e17 | 2.27e21 | 8.90e24 |
+| Repeater | 6.41e7 | 4.02e9 | 1.32e12 | 9.89e14 | 3.88e18 | 1.53e22 | 5.99e25 |
+| Trunk Route | 1.28e9 | 8.04e10 | 2.64e13 | 1.98e16 | 7.77e19 | 3.05e23 | 1.20e27 |
+| Switch Hall | 2.93e10 | 1.84e12 | 6.02e14 | 4.52e17 | 1.78e21 | 6.97e24 | 2.74e28 |
+| Radio Link | 7.33e11 | 4.59e13 | 1.51e16 | 1.13e19 | 4.44e22 | 1.74e26 | 6.85e29 |
+| Automatic Exchange | 2.20e13 | 1.38e15 | 4.52e17 | 3.39e20 | 1.33e24 | 5.23e27 | 2.05e31 |
+<!-- END itemUpgrades -->
+
+<!-- BEGIN otherUpgrades -->
+| Upgrade | Price | Effect | Appears when |
+| --- | --- | --- | --- |
+| Softer Cords | 190 | Connecting by hand x2 | 5 of Headset |
+| Second Hand Free | 2,200 | Connecting by hand x2 | 12 of Jack Panel |
+| Wiring Plan I | 18,000 | All output +0.4% for each piece of equipment | 65 pieces in all |
+| Wiring Plan II | 2.20e6 | All output +0.5% for each piece of equipment | 72 pieces in all |
+| Wiring Plan III | 6.00e7 | All output +0.4% for each piece of equipment | 150 pieces in all |
+| Wiring Plan IV | 1.00e10 | All output +0.4% for each piece of equipment | 220 pieces in all |
+| Wiring Plan V | 5.00e12 | All output +0.4% for each piece of equipment | 300 pieces in all |
+<!-- END otherUpgrades -->
+
+### 10.5 Open Lines
+
+```text
+bonus of a Line            c * u / (u + h)
+age of a Trust Line        u grows by 1 s per second
+age of the other Lines     u grows by 1 + V seconds per second
+prize ready                open time >= ready (open time is always real time)
+```
+
+This curve reaches half of the ceiling at `h`, 80% at `4h` and 90% at `9h`. It never stops and never passes the ceiling. Trust Lines do not speed up each other, which keeps ages calculable in closed form.
+
+<!-- BEGIN callers -->
+| Caller | Family | Temperament | Ceiling | After 1 h | After 8 h | After 24 h | Names |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Ada | Traffic | Steady | +40% | +13.3% | +32% | +36.9% | 3 |
+| Teo | Hands | Brief | +15% | +10% | +14.1% | +14.7% | 1 |
+| Bruna | Nights | Long | +20% | +3.3% | +12.3% | +16.6% | 6 |
+| Ivo | Trust | Steady | +40% | +13.3% | +32% | +36.9% | 3 |
+<!-- END callers -->
+
+For Ivo (Trust) the bonus is the extra growth speed of the other Lines. The columns do not include the help of Trust.
+
+An Address Book entry gives +5% to all output until the next Transfer. Effect and price growth were chosen with a rough calculation outside the simulation: one post, 3 to 5 cords, callers who only raise output. In it, always holding loses 9–15% to mixed play and always closing loses 8–21%, so the choice is real, but always closing may pass the 15% limit of L1, above all with 4 or 5 cords. An earlier version (+7%, price growth 1.35) made always holding lose 22–33% and was dropped. The final numbers depend on posts and on all twelve callers: phase 4 sets them and phase 5 checks L1.
+
+### 10.6 Time
+
+**While the game is open** the module moves in fixed steps of 0.1 s. In each step it adds calls by hand and from equipment, ages the Lines, moves the lamp clock and checks unlocks, in this order. The game collects real time and runs as many whole steps as fit, so results do not depend on the frame rate. If a gap is longer than 60 s, for example because the device was asleep, the game uses the calculation for absences.
+
+**While the player is away** equipment does not change but Lines keep growing, so output is a smooth curve. There is no loop over steps:
+
+```text
+age after t seconds, Trust Line      u + t
+age after t seconds, other Lines     u + t + sum over Trust Lines of c * ( t - h * ln( (u + t + h) / (u + h) ) )
+calls connected                      base * integral from 0 to t of (1 + T(x)) * (1 + min(A(x), 0.30)) dx
+```
+
+- **Ages are exact.** The integral is computed with five-point Gauss-Legendre quadrature on panels of 15 minutes, split at the moment Nights reaches its cap. With a single Traffic Line it has a closed form, `t + c * (t - h * ln(...))`, and the test finds the two equal to 9 digits.
+- **Efficiency: 100%.** Unattended output is already about half of attended output. A further cut would punish players for closing the page.
+- **Cap: 36 hours, on calls only.** It covers the longest gap of the three profiles (9 h 15 min) and a player who comes once a day but late, or misses a day by a few hours. Lines and stories go on after the cap: a conversation does not stop because nobody came to listen, and its bonus has a ceiling anyway.
+- **Unlocks** passed during an absence appear on return, one after the other.
+
+### 10.7 All constants
+
+Per-item prices and outputs are in 10.4, ceilings of the callers in 10.5.
+
+<!-- BEGIN constants -->
+| Constant | Value | Meaning |
+| --- | --- | --- |
+| `tick` | 0.1 s | Fixed step while the game is open |
+| `growth` (r) | 1.18 | Price growth for each unit owned |
+| `bulk` | 64 pieces, x10 | Equipment owned in all that unlocks x10 and Max |
+| `milestones` | x2 at 25, 50, 100, 150, 200, 250, 300, 350, 400 | Automatic multiplier of one item |
+| `itemUpgrades` | x2, 3.5 units | Effect of an item upgrade, and its price in units of that item at that point |
+| `hand.value` | 1 | Calls for each connection by hand, before upgrades |
+| `hand.hold`, `hand.max` | 4, 8 per second | Connections when the button is held, and at most |
+| `lamps.share` (q) | 1.375 | Extra output when every lamp is answered |
+| `lamps.every` (e) | 10, 20, 30 s | Time between lamps in acts 1, 2, 3 |
+| `lamps.board` | 6 | Lamps that can wait on the board |
+| `waitingRatio` | 9 | Calls held for each call connected |
+| `temper.half` (h) | 30 min, 2 h, 5 h | Half of the ceiling, for Brief, Steady, Long |
+| `temper.ready` | 1 h, 4 h, 10 h | Prize ready, for Brief, Steady, Long |
+| `temper.names` | 1, 3, 6 | Names paid, for Brief, Steady, Long |
+| `familyCap` | Nights 30%, Hands 45% | Most that all open Lines of a family can add |
+| `book.perEntry` (g) | +5% | All output, for each Address Book entry |
+| `book.price`, `book.growth` | 1, 1.6 | Names for an entry, rounded up: 1, 2, 3, 5, 7, 11, 17, 27, 43, 69... |
+| `instalments` | 2 min, 25 min, 4 h, 8 h, 12 h | Open time before each instalment, from when the previous one was heard |
+| `text` | 2; 20 min; 40 min | Texts on arrival; spacing after that; wait before a Register note |
+| `offline.efficiency` | 1 | Output while away / unattended output |
+| `offline.capSeconds` | 36 h | Longest absence that connects calls |
+| `offline.panel` | 15 min | Width of each panel of the integral |
+| `unlocks.question`, `report`, `lamps` | 610; 1,200; 2,900 | Lifetime calls that show each one, first shift only |
+| `unlocks.cord1`, `cord2`, `quotaBar` | 15,000; 34,000; 62,000 | As above |
+| `unlocks.caller3`, `caller4` | 570,000; 5.50e6 | As above |
+| `quota` | 1.00e8 | Calls connected in the first shift before the Register can be signed |
+| `minShift` | 1 h 05 min | Shortest first shift, counted from the second cord |
+<!-- END constants -->
+
+### 10.8 Check of the first shift
+
+The three bots play from the start until the first Shift Change. Command: `node sim/night-exchange/run.mjs`. It also writes CSV files and a report in `sim/night-exchange/out/`. Tests: `node --test sim/night-exchange/economy.test.mjs`.
+
+<!-- BEGIN firstShift -->
+|  | Active | Optimizer | Idle |
+| --- | --- | --- | --- |
+| First Shift Change, elapsed | 1 h 20 min | 1 h 12 min | 16 h 00 min |
+| Time online until then | 1 h 20 min | 1 h 12 min | 12.0 min |
+| Purchases | 219 | 161 | 84 |
+| Calls connected | 1.00e8 | 3.07e8 | 1.16e8 |
+| Waiting | 9.00e8 | 2.77e9 | 1.04e9 |
+| Unattended output at the end, calls/s | 42,589 | 182,497 | 4,752 |
+| Address Book entries | 0 | 1 | 2 |
+| Texts heard | 9 | 9 | 8 |
+| Equipment owned (1 to 6) | 64, 60, 47, 24, 12, 1 | 58, 54, 50, 25, 14, 10 | 30, 30, 17, 10, 5, 0 |
+<!-- END firstShift -->
+
+<!-- BEGIN thresholds -->
+| ID | Profile | Check | Value | Limits | Result |
+| --- | --- | --- | --- | --- | --- |
+| T4 | active | headset | 0.335 min online | 0 to 0.5 | pass |
+| T4 | active | panel | 1.4 min online | 0.67 to 1.5 | pass, near limit |
+| T4 | active | question | 1.72 min online | 1 to 2.25 | pass |
+| T4 | active | report | 2.57 min online | 1.75 to 3 | pass |
+| T4 | active | lamps | 4 min online | 2.75 to 4.5 | pass |
+| T4 | active | desk | 5.34 min online | 3.75 to 6 | pass |
+| T4 | active | cord1 | 6.5 min online | 5 to 7 | pass |
+| T4 | active | cord2 | 8.17 min online | 7 to 9.5 | pass |
+| T4 | active | quotaBar | 9.84 min online | 8.5 to 11 | pass |
+| T4 | active | bulk | 13 min online | 10 to 20 | pass |
+| T4 | active | selector | 17.5 min online | 10 to 20 | pass |
+| T4 | active | caller3 | 18.3 min online | 14 to 28 | pass |
+| T4 | active | relay | 40.9 min online | 25 to 50 | pass |
+| T4 | active | caller4 | 35.9 min online | 30 to 55 | pass |
+| T4 | active | prize | 68.2 min online | 62 to 85 | pass |
+| T4 | active | shiftChange | 80.2 min online | 65 to 120 | pass |
+| 3.2 | active | longest time without a new element, opening | 100 s | 0 to 150 | pass |
+| P1 | active | longest wait, minutes 0-10 | 28 s | 0 to 30 | pass, near limit |
+| P3 | active | purchases per minute, minutes 0-10 | 5.3 /min | 0 to 8 | pass |
+| target | active | median wait, minutes 0-10 | 8 s | 8 to 15 | on target |
+| P2 | active | longest wait after minute 10 | 60 s | 0 to 600 | pass |
+| target | active | median wait, minutes 10-60 | 20 s | 15 to 40 | on target |
+| target | active | median wait, minute 60 to the Shift Change | 32 s | 25 to 75 | on target |
+| A1 | active | attended / unattended, lowest minute | 2.15 x | 1.5 to 3 | pass |
+| A1 | active | attended / unattended, highest minute | 2.22 x | 1.5 to 3 | pass |
+| A1 | active | attended / unattended, average | 2.19 x | 1.9 to 2.3 | pass |
+| A2 | active | attended / away, Nights at its cap | 1.62 x | at least 1.5 | pass, near limit |
+| A3 | active | by hand / unattended output, minute 60 | 0.00128 x | 0 to 0.1 | pass |
+| S1 | active | longest time online without a new text | 20 min | 0 to 45 | pass |
+| S3 | active | texts heard by minute 10 | 6 | at least 5 | pass |
+| T4 | optimizer | headset | 0.235 min online | 0 to 0.5 | pass |
+| T4 | optimizer | panel | 1 min online | 0.67 to 1.5 | pass |
+| T4 | optimizer | question | 1.27 min online | 1 to 2.25 | pass |
+| T4 | optimizer | report | 2.02 min online | 1.75 to 3 | pass |
+| T4 | optimizer | lamps | 3.27 min online | 2.75 to 4.5 | pass |
+| T4 | optimizer | desk | 4.03 min online | 3.75 to 6 | pass, near limit |
+| T4 | optimizer | cord1 | 5.67 min online | 5 to 7 | pass |
+| T4 | optimizer | cord2 | 7.17 min online | 7 to 9.5 | pass, near limit |
+| T4 | optimizer | quotaBar | 8.6 min online | 8.5 to 11 | pass, near limit |
+| T4 | optimizer | bulk | 16.9 min online | 9 to 20 | pass |
+| T4 | optimizer | selector | 12.9 min online | 9 to 20 | pass |
+| T4 | optimizer | caller3 | 18.6 min online | 12 to 28 | pass |
+| T4 | optimizer | relay | 28.4 min online | 20 to 45 | pass |
+| T4 | optimizer | caller4 | 34.1 min online | 25 to 55 | pass |
+| T4 | optimizer | prize | 67.2 min online | 62 to 85 | pass |
+| T4 | optimizer | shiftChange | 72.2 min online | 55 to 110 | pass |
+| 3.2 | optimizer | longest time without a new element, opening | 98 s | 0 to 150 | pass |
+| P1 | optimizer | longest wait, minutes 0-10 | 26 s | 0 to 30 | pass, near limit |
+| P3 | optimizer | purchases per minute, minutes 0-10 | 5.3 /min | 0 to 8 | pass |
+| target | optimizer | median wait, minutes 0-10 | 10 s | 8 to 15 | on target |
+| P2 | optimizer | longest wait after minute 10 | 430 s | 0 to 600 | pass |
+| target | optimizer | median wait, minutes 10-60 | 17 s | 10 to 45 | on target |
+| target | optimizer | median wait, minute 60 to the Shift Change | 6 s | 10 to 90 | off target |
+| A1 | optimizer | attended / unattended, lowest minute | 2.3 x | 1.5 to 3 | pass |
+| A1 | optimizer | attended / unattended, highest minute | 2.44 x | 1.5 to 3 | pass |
+| A2 | optimizer | attended / away, Nights at its cap | 1.77 x | at least 1.5 | pass, near limit |
+| A3 | optimizer | by hand / unattended output, minute 60 | 0.000218 x | 0 to 0.1 | pass |
+| S1 | optimizer | longest time online without a new text | 23.5 min | 0 to 45 | pass |
+| S3 | optimizer | texts heard by minute 10 | 7 | at least 5 | pass |
+| T4 | idle | headset | 0.335 min online | 0 to 0.5 | pass |
+| T4 | idle | panel | 1.4 min online | 0.67 to 1.5 | pass, near limit |
+| T4 | idle | question | 1.72 min online | 1 to 2.25 | pass |
+| T4 | idle | report | 2.57 min online | 1.75 to 3 | pass |
+| T4 | idle | lamps | 4 min online | 2.75 to 4.5 | pass |
+| T4 | idle | desk | 5.34 min online | 3.75 to 6 | pass |
+| T4 | idle | cord1 | 6.5 min online | 5 to 7 | pass |
+| T4 | idle | cord2 | 8.17 min online | 7 to 9.5 | pass |
+| T4 | idle | quotaBar | 9.84 min online | 8.5 to 11 | pass |
+| T4 | idle | bulk | 8.02 h elapsed | 0 to 8.04 | pass, near limit |
+| T4 | idle | selector | 8 h elapsed | 0 to 8.04 | pass, near limit |
+| T4 | idle | caller3 | 8 h elapsed | 0 to 8.04 | pass, near limit |
+| T4 | idle | prize | 8 h elapsed | 0 to 8.04 | pass, near limit |
+| T4 | idle | relay | 8.01 h elapsed | 0 to 16.04 | pass |
+| T4 | idle | caller4 | 16 h elapsed | 0 to 16.04 | pass, near limit |
+| T4 | idle | shiftChange | 16 h elapsed | 0 to 24.04 | pass |
+| 3.2 | idle | longest time without a new element, opening | 100 s | 0 to 150 | pass |
+| P1 | idle | longest wait, minutes 0-10 | 28 s | 0 to 30 | pass, near limit |
+| P3 | idle | purchases per minute, minutes 0-10 | 5.3 /min | 0 to 8 | pass |
+| target | idle | median wait, minutes 0-10 | 8 s | 8 to 15 | on target |
+| P4 | idle | checks with a meaningful decision | 1 share | 1 to 1 | pass |
+| P5 | idle | slowest first purchase or reset in a check | 0 s | 0 to 10 | pass |
+| S2 | idle | checks with a new text | 1 share | at least 0.75 | pass |
+| S3 | idle | texts heard by minute 10 | 6 | at least 5 | pass |
+| B1 | active / optimizer | different purchases in the first 161 | 0.745 share | 0.2 to 1 | pass |
+<!-- END thresholds -->
+
+"Pass, near limit" means that the value is within 20% of a limit. T1, T2, T3, R1, R2, L1, L2, L3, F1, F2, F3, C1 and X1 need the whole game and are checked in phase 5.
+
+**What to read in these results**
+
+- **Idle values on the limit.** Idle acts only every 8 hours, so its times move in steps of 8 hours. A value equal to the limit means that the event happens in the right check. The 0.04 h added to its limits is the length of a check.
+- **Optimizer median after minute 60.** This bot waits for the best purchase and then makes many in a row, so its median is short. The approved rule treats this as a warning.
+- **Optimizer and the minimum first shift.** Its first Shift Change is set by the 65 minutes, not by the quota.
+- **The opening is the fragile part.** In a preview of the sensitivity test, changing the quota, the ceilings or the Address Book by 20% breaks nothing. Changing all prices or outputs by 10%, or connecting by hand by 20%, breaks 3 to 5 checks. Almost all are in the first 10 minutes: windows missed by seconds, and the Optimizer waiting 60–70 s for one better purchase while others are affordable. Phase 5 must widen the margin or document a safe range (X1).
+- **Bots answer a share of each lamp** (80% or 95%) as it lights, instead of tapping whole lamps. The average is the same and the result does not depend on when the bot looks at the board.
+
+## 11. Sources
 
 "Read" means that the page or file was opened while writing this document. Nothing here is quoted from memory.
 
 | Source | Status | Used for |
 |---|---|---|
-| Anthony Pecorella, [The Math of Idle Games, Part I](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i) | Read | Definition of a good purchase as income over cost, used for the Optimizer. Formulas in phase 3 |
-| [Part II](https://www.gamedeveloper.com/game-platforms/the-math-of-idle-games-part-ii) | Read | Keeping old generators relevant, to be used in phase 3 |
+| Anthony Pecorella, [The Math of Idle Games, Part I](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i) | Read | Geometric prices, bulk price and most affordable units, multipliers at thresholds, income over cost as the measure of a good purchase, r = 1.07 in AdVenture Capitalist |
+| [Part II](https://www.gamedeveloper.com/game-platforms/the-math-of-idle-games-part-ii) | Read | Keeping old generators relevant, r = 1.1 in Derivative Clicker |
 | [Part III](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-iii) | Read | Prestige currency from the current run or from the whole game, to be used in phase 4 |
-| Kittens Game, [buildings.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/buildings.js) | Price ratios read | Range of price growth, to be used in phase 3 |
+| Kittens Game, [buildings.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/buildings.js) | Price ratios read | Range of price growth |
 
 The times, limits and shares in this version are design choices with the reasons given next to them. They do not come from these sources.
