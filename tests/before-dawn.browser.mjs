@@ -11,7 +11,7 @@ import { CONFIG as cfg } from '../before-dawn/config.mjs';
 import { play } from '../sim/before-dawn/bots.mjs';
 import * as E from '../before-dawn/economy.mjs';
 
-const root = fileURLToPath(new URL('..', import.meta.url)); const shots = process.argv[2];
+const root = fileURLToPath(new URL('..', import.meta.url)); const shots = process.argv[2] === 'act1' ? undefined : process.argv[2];
 const { chromium } = createRequire(join(execSync('npm root -g').toString().trim(), 'x.js'))('playwright');
 const types = { '.html': 'text/html', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript' };
 const server = createServer(async (q, r) => {
@@ -105,6 +105,64 @@ async function hands() {
   }
 }
 
+/** A page that starts from a state of the simulation. */
+async function resume(size, state, more) {
+  const page = await open(size, more); const save = JSON.stringify({ game: key, version: 1, at: Date.parse('2026-01-01T08:00:01'), state });
+  await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('put')) { sessionStorage.setItem('put', '1'); localStorage.setItem(k, v); } }, [key, save]); await page.reload(); return page;
+}
+
+/** The first Blackout from the end of act 1, with its choices; then the wait, a choice left open, and the second one. */
+async function lever(name) {
+  const [width, height] = sizes[name]; const before = play(cfg, 'active', { stop: 'blackout', maxDays: 1 }).state;
+  const page = await resume({ width, height }, before, { deviceScaleFactor: shots ? 2 : 1 }); const model = structuredClone((await saved(page)).state); const value = E.blackoutValue(cfg, model);
+  assert.match(await page.locator('#lever').innerText(), /Stacca la corrente/); await shot(page, `${name}-lever`);
+  await page.click('#lever'); const pick = (id) => page.locator(`#blackout input[value="${id}"]`);
+  assert.match(await page.locator('#blackout-gain').innerText(), /^x1 → x8,/); await fits(page, 'blackout');
+  for (const id of ['clockTower', 'bakery']) await pick(id).check(); assert.match(await page.locator('#blackout-count').innerText(), /2 di 3/);
+  await pick('radioShop').check(); assert.ok(await pick('windStairs').isDisabled()); await pick('openDoor').check(); assert.ok(await pick('windStairs').isEnabled()); // the promise adds a place
+  await pick('windStairs').check(); await pick('spareKeys').check(); assert.ok(!(await pick('windStairs').isChecked())); await shot(page, `${name}-blackout`);
+  await page.click('#blackout-back'); assert.equal((await saved(page)).state.blackouts, 0); // "not yet" changes nothing
+  await page.click('#lever'); for (const id of ['clockTower', 'bakery', 'spareKeys']) await pick(id).check(); await page.click('#blackout-go');
+  let { state } = await saved(page); assert.equal(state.act, 2); assert.deepEqual(state.kept, ['clockTower', 'bakery']); assert.deepEqual(state.owned, [25, 25, 25, 10, 10, 0, 0, 0, 0, 0]); assert.equal(state.light, 0); assert.deepEqual(state.promises, { spareKeys: true });
+  assert.ok(Math.abs(E.permanent(cfg, state) / value - 1) < 1e-9, 'the bonus is the one shown'); assert.ok(await page.evaluate(() => !document.getElementById('blackout').open)); await shot(page, `${name}-dark`);
+  await page.clock.runFor(5000); assert.match(await page.locator('#log').innerText(), /Il primo Blackout/); assert.match(await page.locator('#lever').innerText(), /fra circa/); await shot(page, `${name}-after`);
+  // One Kept Light is still free: it can be filled now, the others can no longer change.
+  await page.click('#lever'); assert.ok(await pick('bakery').isDisabled()); await pick('radioShop').check(); await shot(page, `${name}-settle`); await page.click('#blackout-go'); ({ state } = await saved(page)); assert.deepEqual(state.kept, ['clockTower', 'bakery', 'radioShop']);
+  // The place that follows is chosen in advance.
+  if (name === 'phone') await page.click('#tabs [data-view="beam"]');
+  const [first, second] = E.targets(cfg, state).map((p) => p.id); await page.click(`[data-aim="${first}"]`); if (second) { await page.click(`[data-queue="${second}"]`); assert.equal((await saved(page)).state.queue, second); } await shot(page, `${name}-queue`);
+  // Hidden for a night: the second Blackout is ready and gives the first line of the Logbook.
+  const hide = (on) => page.evaluate((v) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+  await hide(true); await page.clock.fastForward(20 * 3600e3); await hide(false); await page.clock.runFor(200); assert.match(await page.locator('#lever').innerText(), /possibile/);
+  await page.click('#lever'); assert.deepEqual(await page.$$eval('#blackout-lights :checked', (a) => a.map((x) => x.value).sort()), ['bakery', 'clockTower', 'radioShop']); await pick('neighbours').check(); await page.click('#blackout-go');
+  ({ state } = await saved(page)); assert.equal(state.blackouts, 2); assert.ok(state.told.includes('log:1')); await page.reload(); assert.equal((await saved(page)).state.blackouts, 2);
+  await page.context().close();
+}
+
+/** Usage: node tests/before-dawn.browser.mjs act1. The whole of act 1, sessions and absences included. */
+async function wholeAct() {
+  const b = play(cfg, 'active', { stop: 'blackout', maxDays: 1, trace: true }); const page = await open({ width: 1024, height: 768 }); let t = 0; let online = 0; let i = 0;
+  const sel = (a) => (a.what === 'dial' ? '#dial' : a.kind === 'aim' ? `[data-aim="${a.what}"]` : a.kind === 'source' ? `[data-source="${a.what}"]` : `[data-upgrade="${a.what}"]`);
+  const hide = (on) => page.evaluate((v) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+  const crank = (on) => page.evaluate((o) => { const c = document.getElementById('crank'); clearInterval(window.hand); const send = (x) => c.dispatchEvent(new PointerEvent(x, { bubbles: true })); send('pointerup'); if (o === 'hold') send('pointerdown'); if (o === 'press') window.hand = setInterval(() => { send('pointerdown'); send('pointerup'); }, 500); }, on);
+  let mode = ''; let late = 0;
+  for (const x of b.sessions) {
+    if (x.from > t) { await crank(''); await hide(true); await page.clock.fastForward(Math.round((x.from - t) * 1000)); await hide(false); t = x.from; mode = ''; }
+    const to = Math.min(x.to, b.end.t);
+    while (t < to - 1e-6) {
+      const want = online < 600 ? 'hold' : online < 3600 ? 'press' : ''; if (want !== mode) { mode = want; await crank(mode); }
+      while (i < b.trace.length && b.trace[i].t <= t + 0.05) {
+        const a = b.trace[i]; const k = a.kind === 'source' ? b.purchases.find((p) => Math.abs(p.t - a.t) < 0.01)?.k ?? 1 : 1;
+        const ok = await page.evaluate(([q, n]) => { const am = document.querySelector(`#amount button:nth-child(${n > 1 ? 2 : 1})`); if (am) am.click(); const e = document.querySelector(q); if (!e || e.getAttribute('aria-disabled')) return false; e.click(); return true; }, [sel(a), k]);
+        if (!ok) { late += 1; if (t - a.t > 5) throw new Error(`act 1: stuck at ${(t / 60).toFixed(1)} min on ${a.kind} ${a.what} x${k}, Light ${(await saved(page)).state.light}`); break; } i += 1;
+      }
+      const next = Math.min(to, i < b.trace.length ? Math.max(t + 0.1, b.trace[i].t) : to, t + 30); const d = Math.max(0.1, Math.round((next - t) * 10) / 10); for (let ms = Math.round(d * 1000); ms > 0; ms -= 500) await page.clock.fastForward(Math.min(500, ms)); t += d; online += d; // the page catches up tick by tick
+    }
+  }
+  const { state } = await saved(page); console.log(`act 1: ${(online / 60).toFixed(0)} min online, Light ${state.earned.toExponential(4)} against ${b.state.earned.toExponential(4)}, places ${state.revealed.length}, retries ${late}`);
+  assert.ok(Math.abs(state.earned / b.state.earned - 1) < 0.01); assert.deepEqual(state.owned, b.state.owned); assert.ok(b.state.revealed.every((id) => state.revealed.includes(id)));
+}
+
 /** No horizontal scroll, and every control large enough, at the sizes of CLAUDE.md. */
 async function layout(state) {
   for (const [w, h] of [[320, 640], [375, 667], [768, 1024], [960, 700], [1024, 768], [1440, 900]]) for (const lang of ['it', 'en']) {
@@ -120,8 +178,10 @@ async function layout(state) {
 }
 
 try {
+  if (process.argv.includes('act1')) { await wholeAct(); assert.deepEqual(problems, []); console.log('Act 1 in the browser: same as the simulation.'); } else {
   const [desktop, phone] = await Promise.all([firstMinutes('desktop'), firstMinutes('phone')]);
   console.log('minutes:', Object.entries(desktop.seen).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', '));
-  await Promise.all([habits(desktop), hands(), layout(phone.state)]);
+  await Promise.all([habits(desktop), hands(), lever('desktop'), lever('phone'), layout(phone.state)]);
   assert.deepEqual(problems, []); console.log('Before Dawn in the browser: all checks pass.');
+  }
 } finally { await browser.close(); server.close(); }

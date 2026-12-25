@@ -62,6 +62,10 @@
         <p class="hidden" id="meter-value"></p>
         <span class="meter__plate" aria-hidden="true"><i></i><i></i></span>
       </div>
+      <button class="lever" type="button" id="lever" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 30 40" aria-hidden="true" focusable="false"><rect class="lever__slot" x="11" y="4" width="8" height="32" rx="4"/><rect class="lever__arm" x="13" y="9" width="4" height="13"/><rect class="lever__grip" x="3" y="4" width="24" height="8" rx="4"/></svg>
+        <span class="board__text"><span class="board__name" data-t="lever.name">Leva generale</span><span class="board__note" id="lever-state"></span></span>
+      </button>
     </section>
 
     <div class="store">
@@ -84,7 +88,7 @@
       <h2 class="panel__name" id="beam-name">Faro</h2>
       <p class="panel__empty" id="beam-note"></p>
       <ul class="targets" id="targets"></ul>
-      <h3 class="panel__sub" id="done-name" data-t="beam.done" hidden>Luoghi di nuovo accesi</h3>
+      <h3 class="panel__sub" id="done-name" data-t="beam.done" hidden>Luoghi trovati</h3>
       <ul class="done" id="done"></ul>
     </section>
 
@@ -102,6 +106,36 @@
   </nav>
 
   <p class="hidden" id="say" aria-live="polite"></p>
+
+  <dialog class="settings blackout" id="blackout" aria-labelledby="blackout-name">
+    <h2 class="panel__name" id="blackout-name" data-t="blackout.title">Blackout</h2>
+    <p class="blackout__gain"><span id="blackout-gain-name">Produzione</span> <strong id="blackout-gain"></strong></p>
+    <p class="panel__empty" id="blackout-gain-note" data-t="blackout.gainNote"></p>
+    <p class="panel__empty" id="blackout-rule"></p>
+    <dl class="blackout__reset" id="blackout-reset">
+      <div><dt data-t="blackout.lost">Perdi</dt><dd data-t="blackout.lostList">Luce, fonti e migliorie</dd></div>
+      <div><dt data-t="blackout.stays">Resta</dt><dd data-t="blackout.staysList">Luoghi trovati</dd></div>
+    </dl>
+    <fieldset class="settings__group">
+      <legend data-t="blackout.lights">Luci custodite</legend>
+      <p class="panel__empty" data-t="blackout.lightsNote"></p>
+      <div class="picks" id="blackout-lights"></div>
+      <p class="blackout__count" id="blackout-count" aria-live="polite"></p>
+    </fieldset>
+    <fieldset class="settings__group" id="blackout-promise">
+      <legend data-t="blackout.promise">Una promessa ai residenti</legend>
+      <p class="panel__empty" data-t="blackout.promiseNote"></p>
+      <div class="picks" id="blackout-promises"></div>
+    </fieldset>
+    <div class="settings__group" id="blackout-made">
+      <h3 class="blackout__sub" data-t="blackout.made">Promesse fatte</h3>
+      <ul class="done done--list" id="blackout-made-list"></ul>
+    </div>
+    <div class="blackout__end">
+      <button class="plain plain--strong" type="button" id="blackout-go" data-t="blackout.go">Abbassa la leva</button>
+      <button class="plain" type="button" id="blackout-back" data-t="blackout.back">Non ancora</button>
+    </div>
+  </dialog>
 
   <dialog class="settings" id="settings" aria-labelledby="settings-name">
     <h2 class="panel__name" id="settings-name" data-t="settings">Impostazioni</h2>

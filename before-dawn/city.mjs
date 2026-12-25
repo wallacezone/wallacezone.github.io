@@ -42,13 +42,13 @@ export function drawCity(svg) {
   // ---------- houses and their windows ----------
   const near = el('g', { class: 'near' }, svg); const glass = el('g', { class: 'glass' }, svg);
   const gaps = [[72, 168], [234, 368], [456, 544], [604, 676], [762, 862], [894, 1006]]; // room for the places
-  const windows = []; let x = 0; let first = null;
+  const windows = []; let roof = 350; let x = 0; let first = null;
   while (x < 1050) {
     const gap = gaps.find(([a, b]) => x >= a - 26 && x < b);
     if (gap) { x = gap[1]; continue; }
     const next = Math.min(1050, ...gaps.filter(([a]) => a > x).map(([a]) => a));
     const w = Math.min(next - x, 48 + Math.floor(roll() * 4) * 12); const h = 120 + Math.floor(roll() * 9) * 20; const y = GROUND - h;
-    el('rect', { x, y, width: w, height: h }, near);
+    el('rect', { x, y, width: w, height: h }, near); if (x <= 719 && x + w > 719) roof = y;
     if (roll() < 0.35) el('rect', { x: x + 8, y: y - 12, width: 14, height: 12 }, near);
     if (roll() < 0.25) { el('rect', { x: x + w - 12, y: y - 34, width: 2, height: 34 }, near); el('path', { class: 'flag', d: `M${x + w - 10} ${y - 34}l17 4l-17 5Z` }, near); }
     const cols = Math.floor((w - 8) / 14); const left = x + (w - cols * 14 + 6) / 2;
@@ -80,16 +80,18 @@ export function drawCity(svg) {
   el('rect', { class: 'street', x: 0, y: GROUND, width: 1200, height: 50 }, out);
   const spread = (n, make) => { const all = Array.from({ length: n }, (_, i) => make(i)); return all; };
   const lights = {
-    gasLantern: spread(40, (i) => { const lx = 1040 - ((i * 7) % 40) * 26; const g = el('g', { class: 'gas' }, out); el('path', { d: `M${lx} 486V462` }, g); el('circle', { class: 'halo', cx: lx, cy: 460, r: 13 }, g); el('circle', { cx: lx, cy: 460, r: 3 }, g); return g; }),
-    arcLamp: spread(12, (i) => { const lx = 1022 - ((i * 5) % 12) * 88; const g = el('g', { class: 'arc' }, out); el('path', { d: `M${lx} 494V424` }, g); el('circle', { class: 'halo', cx: lx, cy: 422, r: 30 }, g); el('circle', { cx: lx, cy: 422, r: 4 }, g); return g; }),
-    neonSign: [el('text', { class: 'neon', x: 720, y: 356, 'text-anchor': 'middle' }, out)],
+    gasLantern: spread(40, (i) => { const lx = 1040 - ((i * 7) % 40) * 26; const g = el('g', { class: 'gas' }, out); el('path', { d: `M${lx} 486V462` }, g); el('circle', { class: 'halo', cx: lx, cy: 460, r: 9 }, g); el('circle', { cx: lx, cy: 460, r: 3 }, g); return g; }),
+    arcLamp: spread(12, (i) => { const lx = 1022 - ((i * 5) % 12) * 88; const g = el('g', { class: 'arc' }, out); el('path', { d: `M${lx} 494V424` }, g); el('circle', { class: 'halo', cx: lx, cy: 422, r: 18 }, g); el('circle', { cx: lx, cy: 422, r: 4 }, g); return g; }),
+    neonSign: [el('g', { class: 'neon' }, out)],
     floodlight: spread(6, (i) => { const lx = 392 + i * 11; const g = el('g', { class: 'flood' }, out); el('circle', { class: 'halo', cx: lx, cy: 300, r: 16 }, g); el('circle', { cx: lx, cy: 300, r: 4 }, g); return g; }),
   };
+  const sign = lights.neonSign[0]; el('path', { d: `M690 ${roof}v-10M748 ${roof}v-10` }, sign); el('rect', { x: 677, y: roof - 44, width: 84, height: 34, rx: 2 }, sign);
+  const words = [30, 17].map((up) => el('text', { x: 719, y: roof - up, 'text-anchor': 'middle' }, sign));
   const west = el('text', { class: 'side', x: 14, y: 28 }, svg); const east = el('text', { class: 'side', x: 1186, y: 28, 'text-anchor': 'end' }, svg);
 
   let shown = ''; let lit = 0;
   return {
-    /** view: {candles, lamps, gasLantern, arcLamp, neonSign, floodlight, open, revealed, target, progress, size: [width, height] of the drawing} */
+    /** view: {candles, lamps, gasLantern, arcLamp, neonSign, floodlight, open, found, lit, target, progress, size: [width, height] of the drawing} */
     update(view) {
       const key = JSON.stringify(view); if (key === shown) return; shown = key;
       const candles = Math.min(view.candles, Math.floor(windows.length * 0.55)); const lamps = Math.min(view.lamps, windows.length - Math.floor(windows.length * 0.55));
@@ -102,8 +104,8 @@ export function drawCity(svg) {
       lit = total;
       for (const k of Object.keys(lights)) lights[k].forEach((g, i) => g.classList.toggle('on', i < view[k]));
       for (const [id, g] of Object.entries(places)) {
-        const done = view.revealed.includes(id); const aimed = view.target === id;
-        g.setAttribute('class', `place${done ? ' place--done' : aimed ? ' place--aimed' : view.open.includes(id) ? ' place--open' : ''}`);
+        const done = view.lit.includes(id); const aimed = view.target === id;
+        g.setAttribute('class', `place${done ? ' place--done' : aimed ? ' place--aimed' : view.found.includes(id) ? ' place--found' : view.open.includes(id) ? ' place--open' : ''}`);
         g.style.setProperty('--seen', aimed ? (0.15 + 0.75 * view.progress).toFixed(3) : 0);
       }
       const at = PLACES[view.target]?.at; beam.style.display = at ? '' : 'none'; lamp.classList.toggle('on', !!at);
@@ -119,6 +121,6 @@ export function drawCity(svg) {
       svg.setAttribute('viewBox', `${from.toFixed(0)} ${top.toFixed(0)} ${wide.toFixed(0)} ${high.toFixed(0)}`);
       for (const [side, sx] of [[west, from + 14], [east, from + wide - 14]]) { side.setAttribute('x', sx.toFixed(0)); side.setAttribute('y', (top + 28).toFixed(0)); }
     },
-    label(t) { lights.neonSign[0].textContent = t('neon'); west.textContent = t('west'); east.textContent = t('east'); },
+    label(t) { const w = t('neon').split(' '); words[0].textContent = w.slice(0, 2).join(' '); words[1].textContent = w.slice(2).join(' '); west.textContent = t('west'); east.textContent = t('east'); },
   };
 }

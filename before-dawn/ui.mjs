@@ -1,6 +1,7 @@
 // Before Dawn: turns the state into what the player reads. It never changes the state.
 import * as E from './economy.mjs';
 import { drawCity } from './city.mjs';
+import { createLever } from './lever.mjs';
 import it from './text/it.mjs';
 import en from './text/en.mjs';
 
@@ -102,20 +103,25 @@ export function createUI(cfg, act) {
   }
 
   // ---------- the searchlight ----------
-  const ruleText = (p) => Object.entries(p.rule).map(([k, v]) => t(`rule.${k}`, { x: digits(Math.round(Math.abs(k === 'dial' || k === 'away' ? v : v - 1) * 100), {}) })).join('. ');
-  const targets = new Map();
+  const ruleText = (p) => Object.entries(p.rule).map(([k, v]) => t(`rule.${k}`, { x: digits(k === 'awayGlow' ? v : Math.round(Math.abs(k === 'dial' || k === 'away' ? v : v - 1) * 100), {}) })).join('. ');
+  const targets = new Map(); const lit = (s, id) => (s.kept ?? s.revealed).includes(id);
   function drawBeam(s, rate) {
-    text($('beam-name'), t('beam.name')); const open = E.targets(cfg, s); const key = `${lang}|${s.beamOn}|${open.map((p) => p.id)}|${s.target}|${s.revealed}`;
+    text($('beam-name'), t('beam.name')); const open = E.targets(cfg, s); const key = `${lang}|${s.beamOn}|${open.map((p) => p.id)}|${s.target}|${s.queue}|${s.kept}|${s.revealed}`;
     if (last.get('targets') !== key) {
-      last.set('targets', key); const list = $('targets'); const active = document.activeElement?.dataset?.aim; targets.clear(); list.textContent = '';
+      last.set('targets', key); const list = $('targets'); const active = document.activeElement?.dataset?.aim; const queued = document.activeElement?.dataset?.queue; targets.clear(); list.textContent = '';
       for (const p of open) {
-        const b = make('button', 'target', make('li', '', list)); b.type = 'button'; b.dataset.aim = p.id; if (p.id === s.target) b.setAttribute('aria-current', 'true');
+        const li = make('li', 'spot', list); const b = make('button', 'target', li); b.type = 'button'; b.dataset.aim = p.id; if (p.id === s.target) b.setAttribute('aria-current', 'true');
         const r = { b }; for (const k of ['name', 'kind', 'left', 'bar']) r[k] = make('span', `target__${k}`, b);
         r.name.textContent = t(`place.${p.id}`); r.kind.textContent = t(`family.${p.family}`); b.addEventListener('click', () => act.aim(p.id)); targets.set(p.id, r);
+        if (s.blackouts && s.target && p.id !== s.target) { // the place that follows, chosen in advance
+          const next = make('button', 'next', li); next.type = 'button'; next.dataset.queue = p.id; next.setAttribute('aria-pressed', String(s.queue === p.id));
+          next.textContent = t(s.queue === p.id ? 'beam.queued' : 'beam.queue'); make('span', 'hidden', next).textContent = `: ${t(`place.${p.id}`)}`; next.addEventListener('click', () => act.queue(p.id));
+        }
       }
+      if (queued) (list.querySelector(`[data-queue="${queued}"]`) ?? list.querySelector('button') ?? $('log')).focus({ preventScroll: true });
       if (active) (list.querySelector(`[data-aim="${active}"]`) ?? list.querySelector('button') ?? $('log')).focus({ preventScroll: true });
       const done = $('done'); done.textContent = ''; $('done-name').hidden = !s.revealed.length;
-      for (const id of s.revealed) { const p = cfg.places.find((x) => x.id === id); const li = make('li', '', done); make('strong', '', li).textContent = t(`place.${id}`); if (Object.keys(p.rule).length) li.append(` ${ruleText(p)}`); }
+      for (const id of s.revealed.slice().sort((a, b) => lit(s, b) - lit(s, a))) { const p = cfg.places.find((x) => x.id === id); const li = make('li', lit(s, id) ? '' : 'dark', done); make('strong', '', li).textContent = t(`place.${id}`); li.append(` ${p.id === 'logbook' ? t('rule.key') : lit(s, id) ? ruleText(p) : t('beam.dark')}`); }
     }
     text($('beam-note'), !open.length ? t('beam.none') : s.target ? '' : t('beam.choose'));
     for (const p of open) {
@@ -138,7 +144,7 @@ export function createUI(cfg, act) {
   function drawLog(s) {
     const key = `${lang}|${s.told.length}|${extra.length}`; if (listed === key) return; listed = key;
     const all = s.told.map((id) => story(id)); // extras keep the place they had when they arrived
-    if (s.told.includes('place:logbook')) all.splice(s.told.indexOf('place:logbook') + 1, 0, { title: t('log.end.title'), body: t('log.end'), kind: 'away' });
+    if (s.told.includes('blackout')) all.splice(s.told.indexOf('blackout') + 1, 0, { title: t('log.end.title'), body: t('log.end'), kind: 'away' });
     for (const x of extra.slice().reverse()) all.splice(x.after, 0, absence(x.report));
     $('log').replaceChildren(...all.reverse().map(page));
   }
@@ -158,7 +164,7 @@ export function createUI(cfg, act) {
   let turned = 0;
   function drawBoard(s, turns) {
     turned += turns; $('crank-arm').style.transform = `rotate(${(turned * 360).toFixed(1)}deg)`;
-    $('crank').classList.toggle('crank--first', !s.earned); text($('crank-value'), t('perTurn', { n: num(E.crankValue(cfg, s)) }));
+    $('crank').classList.toggle('crank--first', !s.earned && !s.blackouts); text($('crank-value'), t('perTurn', { n: num(E.crankValue(cfg, s)) }));
     const dial = $('dial'); if (dial.disabled === s.dialOn) dial.disabled = !s.dialOn; dial.classList.toggle('dial--off', !s.dialOn);
     const tune = E.inTune(cfg, s); const part = Math.min(2, s.needle / cfg.dial.hold[s.act - 1]);
     $('needle').style.transform = `rotate(${s.dialOn ? (-35 * part).toFixed(1) : -70}deg)`; dial.classList.toggle('dial--tune', s.dialOn && tune);
@@ -182,11 +188,14 @@ export function createUI(cfg, act) {
     const base = E.output(cfg, s); const out = base * (E.inTune(cfg, s) ? E.dialMult(cfg, s) : 1); const rate = E.beamRate(cfg, s, out);
     text($('light'), num(Math.floor(s.light))); text($('rate'), num(out));
     if (speed !== null) text($('crank-rate'), speed > 0 ? t('crankRate', { n: num(speed * E.crankValue(cfg, s)) }) : '');
-    drawBoard(s, turns); drawSources(s); drawUpgrades(s); drawBeam(s, rate); drawLog(s);
+    drawBoard(s, turns); drawSources(s); drawUpgrades(s); drawBeam(s, rate); drawLog(s); lever.draw(s, base);
     const [candles, lamps, gasLantern, arcLamp, neonSign, floodlight] = s.owned; const p = s.target && cfg.places.find((x) => x.id === s.target);
-    city.update({ candles, lamps, gasLantern, arcLamp, neonSign, floodlight, open: E.targets(cfg, s).map((x) => x.id), revealed: s.revealed, target: s.target, progress: p ? Math.round((1 - E.exposureLeft(cfg, s, p.id) / p.exposure) * 200) / 200 : 0, size });
+    city.update({ candles, lamps, gasLantern, arcLamp, neonSign, floodlight, open: E.targets(cfg, s).map((x) => x.id), found: s.revealed, lit: s.kept ?? s.revealed, target: s.target, progress: p ? Math.round((1 - E.exposureLeft(cfg, s, p.id) / p.exposure) * 200) / 200 : 0, size });
     document.querySelector('.tabs [data-view="beam"]').classList.toggle('mark', s.beamOn && !s.target && E.targets(cfg, s).length > 0);
   }
+  const lever = createLever(cfg, { t, num, time, text, make, ruleText }, act);
+  /** The lights go out, and for a moment the floor hums. */
+  function cut() { const c = $('city').parentElement; c.classList.remove('city--cut'); void c.offsetWidth; c.classList.add('city--cut'); }
   function language(next) {
     lang = next; document.documentElement.lang = lang; last.clear(); listed = '';
     for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
@@ -202,5 +211,5 @@ export function createUI(cfg, act) {
     const n = $('notice'); n.textContent = ''; n.hidden = false; if (title) make('strong', '', n).textContent = t(title); make('p', '', n).textContent = t(body);
     if (button) { const b = make('button', 'plain', n); b.type = 'button'; b.textContent = t(button.label); b.addEventListener('click', button.run); }
   }
-  return { draw, language, arrive, notice, absent: (report, s) => { extra.push({ report, after: s.told.length }); }, num, time };
+  return { draw, language, arrive, cut, notice, absent: (report, s) => { extra.push({ report, after: s.told.length }); }, num, time };
 }

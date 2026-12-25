@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG as cfg } from '../before-dawn/config.mjs';
 import * as E from '../before-dawn/economy.mjs';
 import { newCrank, press, speedometer, advance, away, encode, decode } from '../before-dawn/session.mjs';
+import { play } from '../sim/before-dawn/bots.mjs';
 import it from '../before-dawn/text/it.mjs';
 import en from '../before-dawn/text/en.mjs';
 
@@ -33,6 +34,14 @@ test('Absence: short gaps are played, long ones use the exact calculation, up to
   assert.equal(away(cfg, city(), 90000).counted, cfg.offline.capSeconds); const e = city(); assert.equal(away(cfg, e, -500), null); assert.equal(e.earned, 9000);
 });
 
+test('Blackout: the wait shown by the lever is the wait of the rules', () => {
+  const s = city(); assert.equal(E.blackoutWait(cfg, s, 100), Infinity); s.revealed = ['logbook']; assert.equal(E.blackoutWait(cfg, s, 100), 0);
+  s.credit = 3e8; assert.ok(E.blackout(cfg, s)); s.runTime = 3600; s.credit = 0; const out = 2e4; const wait = E.blackoutWait(cfg, s, out); assert.ok(wait > 3 * 3600);
+  s.runTime += wait; s.credit = wait * out; assert.ok(E.mayBlackout(cfg, s)); assert.ok(E.blackoutValue(cfg, s) >= cfg.blackout.minGain);
+  s.credit *= 0.95; s.runTime += 9e4; assert.ok(!E.mayBlackout(cfg, s)); // the bonus was the last thing missing
+  s.credit = 1e12; s.runTime = 100; assert.equal(E.blackoutWait(cfg, s, out), cfg.blackout.interval - 100);
+});
+
 test('Saving: a game comes back as it was, and what cannot be read is refused', () => {
   const s = city(); s.exposure = { bakery: 5 }; s.told = ['opening']; const back = decode(cfg, encode(s, 123)); assert.deepEqual(back, { state: s, at: 123 });
   const old = JSON.parse(encode(s, 1)); delete old.state.vows; assert.equal(decode(cfg, JSON.stringify(old)).state.vows, 0); // a field added later gets its starting value
@@ -47,5 +56,9 @@ test('Texts: same keys and same blanks in both languages, fragments of at most 6
   for (const k of Object.keys(it)) { assert.ok(it[k].trim() && en[k].trim(), k); assert.equal(blanks(it[k]), blanks(en[k]), k); }
   for (const t of [it, en]) for (const k of Object.keys(t)) if (k.startsWith('tell.') && !k.endsWith('.title')) { assert.ok(t[k].split(/\s+/).length <= 60, k); assert.ok(t[`${k}.title`], k); }
   for (const g of cfg.sources) assert.ok(it[`source.${g.id}`], g.id);
-  for (const p of cfg.places.filter((x) => x.act === 1)) assert.ok(it[`place.${p.id}`] && it[`family.${p.family}`], p.id);
+  for (const p of cfg.places.filter((x) => x.act <= 2)) { assert.ok(it[`place.${p.id}`] && it[`family.${p.family}`], p.id); for (const k of Object.keys(p.rule)) assert.ok(it[`rule.${k}`], k); }
+  for (const p of cfg.blackout.promises) assert.ok(it[`promise.${p.id}`] && it[`promise.${p.id}.effect`], p.id);
+  for (const name of ['active', 'optimizer', 'idle']) { // every page of act 1 is written, whatever the way of playing
+    const s = play(cfg, name, { stop: 'blackout', maxDays: 2 }).state; E.blackout(cfg, s); E.tell(cfg, s); for (const id of s.told) assert.ok(it[`tell.${id}`], id);
+  }
 });

@@ -299,6 +299,16 @@ export const mayBlackout = (cfg, s) => s.revealed.includes('logbook')
 /** Permanent multiplier after / before. */
 export const blackoutValue = (cfg, s) => permanent(cfg, s, glowAfter(cfg, s)) / permanent(cfg, s);
 
+/** Seconds until a Blackout is possible if output stays at `out`. 0 when it is possible now, Infinity before the Logbook. */
+export function blackoutWait(cfg, s, out) {
+  if (mayBlackout(cfg, s)) return 0;
+  if (!s.revealed.includes('logbook')) return Infinity;
+  const { glow, perGlow, minGain, interval } = cfg.blackout;
+  const need = Math.ceil((minGain * (1 + perGlow * s.glow) - 1) / perGlow - 1e-9);
+  const credit = glow.reference[s.courses] * (need / glow.base) ** (1 / glow.exponent) * (1 + 1e-9);
+  return Math.max(interval - s.runTime, credit > s.credit ? (credit - s.credit) / out : 0);
+}
+
 export const slots = (cfg, s) => cfg.blackout.keptLights + sum(cfg.course.slots.slice(0, s.courses))
   + sum(cfg.blackout.promises.filter((p) => s.promises[p.id]).map((p) => p.slots ?? 0));
 

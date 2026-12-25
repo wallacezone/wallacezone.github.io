@@ -15,6 +15,7 @@
 - Non toccare foto, nome, sottotitolo e titoli delle pagine esistenti. Il nome in alto nella home e nel modello è "Wallace Zone".
 - Solo font di sistema (le pile sono nei token `--font-*`): niente font web, niente CDN e nessuna dipendenza esterna nuova.
 - Il sito ha solo il tema chiaro: niente blocchi `prefers-color-scheme: dark`, e `<meta name="color-scheme" content="light">` nelle pagine.
+- `before-dawn/` è un gioco: fa eccezione al tema chiaro (è scuro fino al finale) e al limite sul JS. Il suo stile sta solo in `before-dawn/game.css`. Se tocchi regole o numeri, rilancia `node sim/before-dawn/run.mjs`.
 - Accessibilità WCAG 2.2 AA:
   - `lang="it"` e `alt` sulle immagini;
   - contrasto del testo ≥ 4.5:1;

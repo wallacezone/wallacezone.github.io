@@ -19,6 +19,21 @@ const act = {
   redraw: () => ui.draw(s),
   buySource(i, amount) { const k = amount === 'max' ? E.affordable(cfg, s, i) : amount; if (!stopped && E.buySource(cfg, s, i, k)) changed(); },
   buyUpgrade(id) { if (!stopped && E.buyUpgrade(cfg, s, id)) changed(); },
+  queue(id) { if (!stopped && E.setQueue(cfg, s, id)) changed(); },
+  state: () => s,
+  /** The Blackout with its choices: first the promise, which can add a place, then the Kept Lights. */
+  blackout(promise, lights) {
+    if (stopped || !E.blackout(cfg, s)) return false;
+    if (promise) E.makePromise(cfg, s, promise);
+    E.keep(cfg, s, lights); crank.pending = 0; ui.cut(); changed(); save(); return true;
+  },
+  /** Choices left open at the last Blackout. */
+  settle(promise, lights) {
+    if (stopped) return false;
+    if (promise) E.makePromise(cfg, s, promise);
+    if (lights.length) E.keep(cfg, s, s.runTime > 0 ? lights : [...s.kept, ...lights]);
+    changed(); save(); return true;
+  },
   aim(id) { if (!stopped && E.aim(cfg, s, id)) changed(); },
 };
 const ui = createUI(cfg, act);
