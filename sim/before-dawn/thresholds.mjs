@@ -1,6 +1,6 @@
 // Before Dawn: approved thresholds (GDD sections 3 and 4) applied to first-run logs.
 // `lo`/`hi` are pass/fail limits; `aim` is the design target. Do not change without the owner's consent.
-import * as E from './economy.mjs';
+import * as E from '../../before-dawn/economy.mjs';
 
 const M = 60; const H = 3600;
 const at = (log, id, clock = 't') => log.events.find((e) => e.id === id)?.[clock] ?? Infinity;

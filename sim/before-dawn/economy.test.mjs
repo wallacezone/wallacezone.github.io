@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CONFIG as cfg } from './config.mjs';
-import * as E from './economy.mjs';
+import { CONFIG as cfg } from '../../before-dawn/config.mjs';
+import * as E from '../../before-dawn/economy.mjs';
 import { firstRun } from './bots.mjs';
 
 const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) <= tol * Math.max(1, Math.abs(b)), `${a} vs ${b}`);
@@ -84,7 +84,7 @@ test('changing target keeps the exposure already given', () => {
 });
 
 test('the module is pure: no clock, chance, page or files', () => {
-  const code = readFileSync(new URL('./economy.mjs', import.meta.url), 'utf8');
+  const code = readFileSync(new URL('../../before-dawn/economy.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(code, /Date\b|Math\.random|performance|document\.|window\.|localStorage|^import/m);
 });
 

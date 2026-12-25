@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a1115">
+  <title>Before Dawn</title>
+  <meta name="description" content="Un gioco incrementale: sei il tecnico della centrale di una città al buio, e ogni finestra che riaccendi ha qualcuno dietro.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="game.css">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body data-view="sources">
+  <a class="skip" href="#gioco" data-t="page.skip">Vai al gioco</a>
+
+  <header class="top">
+    <div class="top__name">
+      <a class="top__back" href="../" data-t="page.back">← Wallace Zone</a>
+      <h1 class="top__title">Before Dawn</h1>
+    </div>
+    <p class="light">
+      <span class="light__value" id="light">0</span>
+      <span class="light__unit" data-t="light">Luce</span>
+      <span class="light__rate"><span id="rate">0</span> <span data-t="perSecond">al secondo</span></span>
+    </p>
+    <button class="plain" type="button" id="open-settings" data-t="settings">Impostazioni</button>
+  </header>
+
+  <main class="game" id="gioco" tabindex="-1">
+    <noscript><p class="notice">Il gioco ha bisogno di JavaScript.</p></noscript>
+    <div class="notice" id="notice" role="alert" hidden></div>
+
+    <section class="city" aria-labelledby="city-name">
+      <h2 class="hidden" id="city-name" data-t="city.name">La città</h2>
+      <svg class="city__map" id="city" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"></svg>
+      <button class="city__page" type="button" id="new-page" hidden>Diario</button>
+    </section>
+
+    <section class="board" aria-label="Quadro" id="board">
+      <button class="crank" type="button" id="crank">
+        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <circle class="crank__plate" cx="50" cy="50" r="44"/>
+          <g id="crank-arm"><rect class="crank__arm" x="45" y="14" width="10" height="42" rx="5"/><circle class="crank__knob" cx="50" cy="18" r="11"/></g>
+          <circle class="crank__hub" cx="50" cy="50" r="7"/>
+        </svg>
+        <span class="board__text"><span class="board__name" data-t="crank.name">Manovella</span><span class="board__note" data-t="crank.hint">Tieni premuto</span><span class="board__note" id="crank-value"></span></span>
+      </button>
+      <button class="dial" type="button" id="dial" disabled>
+        <svg viewBox="0 0 120 74" aria-hidden="true" focusable="false">
+          <path class="dial__scale" d="M12 62 A48 48 0 0 1 108 62"/>
+          <path class="dial__band" d="M32.5 22.7 A48 48 0 0 1 64.2 14.2"/>
+          <text class="dial__mark" x="6" y="73" data-t="west">O</text><text class="dial__mark" x="107" y="73" data-t="east">E</text>
+          <g id="needle"><path class="dial__needle" d="M58.6 62 L60 18 L61.4 62 Z"/></g>
+          <circle class="dial__hub" cx="60" cy="62" r="4"/>
+        </svg>
+        <span class="board__text"><span class="board__name" id="dial-name">Ago</span><span class="board__note" id="dial-state"></span></span>
+      </button>
+      <div class="meter" id="meter">
+        <p class="hidden" id="meter-name"></p>
+        <p class="meter__digits" id="meter-digits" aria-hidden="true"></p>
+        <p class="hidden" id="meter-value"></p>
+        <span class="meter__plate" aria-hidden="true"><i></i><i></i></span>
+      </div>
+    </section>
+
+    <div class="store">
+    <section class="panel shop" data-panel="sources" aria-labelledby="sources-name">
+      <div class="panel__head">
+        <h2 class="panel__name" id="sources-name" data-t="shop.sources">Fonti</h2>
+        <div class="amount" id="amount" role="group" hidden></div>
+      </div>
+      <ul class="rows" id="sources"></ul>
+    </section>
+
+    <section class="panel upgrades" data-panel="upgrades" aria-labelledby="upgrades-name">
+      <h2 class="panel__name" id="upgrades-name" data-t="shop.upgrades">Migliorie</h2>
+      <ul class="rows" id="upgrades"></ul>
+      <p class="panel__empty" id="upgrades-empty" data-t="shop.empty"></p>
+    </section>
+    </div>
+
+    <section class="panel beam" data-panel="beam" aria-labelledby="beam-name">
+      <h2 class="panel__name" id="beam-name">Faro</h2>
+      <p class="panel__empty" id="beam-note"></p>
+      <ul class="targets" id="targets"></ul>
+      <h3 class="panel__sub" id="done-name" data-t="beam.done" hidden>Luoghi di nuovo accesi</h3>
+      <ul class="done" id="done"></ul>
+    </section>
+
+    <section class="panel log" data-panel="log" aria-labelledby="log-name">
+      <h2 class="panel__name" id="log-name" data-t="log.name">Diario</h2>
+      <div class="log__pages" id="log" tabindex="0" role="group" aria-labelledby="log-name"></div>
+    </section>
+  </main>
+
+  <nav class="tabs" id="tabs" aria-label="Before Dawn">
+    <button type="button" data-view="sources" data-t="shop.sources">Fonti</button>
+    <button type="button" data-view="upgrades" data-t="shop.upgrades">Migliorie</button>
+    <button type="button" data-view="beam" data-t="beam.name">Faro</button>
+    <button type="button" data-view="log" data-t="log.name">Diario</button>
+  </nav>
+
+  <p class="hidden" id="say" aria-live="polite"></p>
+
+  <dialog class="settings" id="settings" aria-labelledby="settings-name">
+    <h2 class="panel__name" id="settings-name" data-t="settings">Impostazioni</h2>
+    <fieldset class="settings__group">
+      <legend data-t="settings.language">Lingua</legend>
+      <label><input type="radio" name="lang" value="it"> Italiano</label>
+      <label><input type="radio" name="lang" value="en"> English</label>
+    </fieldset>
+    <div class="settings__group">
+      <button class="plain" type="button" id="reset" data-t="settings.reset">Ricomincia da capo</button>
+      <div id="reset-ask" hidden>
+        <p data-t="settings.resetText"></p>
+        <button class="plain plain--strong" type="button" id="reset-yes" data-t="settings.resetYes">Cancella e ricomincia</button>
+        <button class="plain" type="button" id="reset-no" data-t="settings.cancel">Annulla</button>
+      </div>
+    </div>
+    <button class="plain" type="button" id="close-settings" data-t="settings.close">Chiudi</button>
+  </dialog>
+</body>
+</html>

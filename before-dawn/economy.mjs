@@ -1,5 +1,5 @@
 // Before Dawn: pure economy module. No I/O, no clock, no randomness, no DOM.
-// The game can import this file and config.mjs unchanged.
+// The game and the simulation in sim/before-dawn import this file and config.mjs.
 // State is a plain object that can be saved as JSON. Functions that change it say so in their name.
 
 // ---------- closed forms ----------

@@ -1,5 +1,5 @@
 // Before Dawn: the three player profiles from GDD section 2.
-import * as E from './economy.mjs';
+import * as E from '../../before-dawn/economy.mjs';
 
 const H = 3600; const M = 60; const DAY = 24 * H;
 const three = [[0, H], [5 * H, 6 * H], [12.5 * H, 13.5 * H]];
@@ -108,7 +108,7 @@ export function chooseKept(cfg, s, name, plan) {
 const makePromises = (cfg, s, plan) => { for (const id of [plan.promise, ...cfg.blackout.promises.map((p) => p.id)]) E.makePromise(cfg, s, id); };
 
 /** Plays from t = 0 until `stop` ('blackout' or 'dawn') or `maxDays`. */
-export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan = {} } = {}) {
+export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan = {}, trace = false } = {}) {
   const bot = BOTS[name]; const s = E.newGame(cfg);
   const log = { name, state: s, events: [], purchases: [], sessions: [], series: [], ratio: [], resets: [], waits: [], blackout: null, dawn: null, largest: 0 };
   let t = 0; let online = 0; const seen = new Set(); let revealed = 0; let state = '';
@@ -117,6 +117,8 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
   let course = { ...run };
   let marks = []; // peaks to return to after a reset
   let lastBuy = 0; let resetOnline = -1e9; let trend = null; let wait = 0;
+  if (trace) log.trace = []; // every action with its time, to play it again in the real page
+  const note = (kind, what) => { log.trace?.push({ t, kind, what }); };
   event('opening', { fragment: true }); E.tell(cfg, s);
 
   const watch = () => {
@@ -185,8 +187,8 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
     const ticks = Math.round((to - from) / tick);
     for (let k = 0; k < ticks; k += 1) {
       const turns = online < 10 * M || online - resetOnline < 2 * M ? bot.crank[0] : online < H ? bot.crank[1] : 0;
-      if (s.dialOn && online < (bot.tuneUntil ?? Infinity) && s.needle >= cfg.dial.hold[s.act - 1] / bot.tune) E.tapDial(s);
-      if (s.beamOn && !s.target) { const id = chooseTarget(cfg, s, name === 'idle' && online < 8 * M ? 'active' : name, E.beamRate(cfg, s, base)); if (id) E.aim(cfg, s, id); }
+      if (s.dialOn && online < (bot.tuneUntil ?? Infinity) && s.needle >= cfg.dial.hold[s.act - 1] / bot.tune) { E.tapDial(s); note('tap', 'dial'); }
+      if (s.beamOn && !s.target) { const id = chooseTarget(cfg, s, name === 'idle' && online < 8 * M ? 'active' : name, E.beamRate(cfg, s, base)); if (id) { E.aim(cfg, s, id); note('aim', id); } }
       if (s.blackouts && s.target && !s.queue && k % every === 0) { const id = chooseTarget(cfg, s, name, E.beamRate(cfg, s, base)); if (id) E.setQueue(cfg, s, id); }
       // A relaxed plan opens the shop only every plan.look[act] seconds, except in the first 2 minutes of a run, and then buys all it can.
       const relaxed = plan.look && s.act > 1 && online - resetOnline > 2 * M; const look = relaxed ? Math.round(plan.look[s.act - 2] / tick) : every;
@@ -199,7 +201,7 @@ export function play(cfg, name, { stop = 'dawn', maxDays = 40, series = 0, plan 
           : instinct(cfg, s, s.act > 1 ? habit : bot, base * (s.dialOn ? 2 : 1) + turns * E.crankValue(cfg, s), online < 10 * M);
         if (act && (act.type === 'source' ? E.buySource(cfg, s, act.i, act.k) : E.buyUpgrade(cfg, s, act.id))) {
           log.purchases.push({ t, online, session: log.sessions.length - 1, what: act.id ?? cfg.sources[act.i].id, k: act.k ?? 1 });
-          log.waits.push({ gap: wait, online }); wait = 0;
+          note(act.type, act.id ?? act.i); log.waits.push({ gap: wait, online }); wait = 0;
           session.buys += 1; const next = E.output(cfg, s); if (next > base * 1.02) lastBuy = online;
           base = next; units = E.sum(s.owned); peaks(base);
         } else break;

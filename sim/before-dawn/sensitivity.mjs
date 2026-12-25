@@ -3,7 +3,7 @@
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { CONFIG } from './config.mjs';
+import { CONFIG } from '../../before-dawn/config.mjs';
 import { firstRun, play } from './bots.mjs';
 import { check, checkGame } from './thresholds.mjs';
 

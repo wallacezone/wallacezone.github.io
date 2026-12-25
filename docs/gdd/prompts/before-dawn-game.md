@@ -13,12 +13,12 @@ Il progetto è sul ramo `claude/great-tesla-39m256` di `wallacezone/wallacezone.
    - 13 per stati, azioni e salvataggio;
    - 16 per i limiti.
 2. Leggi `CLAUDE.md`.
-3. Usa `sim/before-dawn/config.mjs` ed `economy.mjs` così come sono: contengono già tutte le regole. La pagina disegna lo stato, chiama le azioni e tiene il tempo.
+3. Usa `before-dawn/config.mjs` ed `economy.mjs` così come sono: contengono già tutte le regole. La pagina disegna lo stato, chiama le azioni e tiene il tempo.
 
 ## Regole
 
 - **Non cambiare i numeri.** Se una regola manca o sembra sbagliata, fermati e chiedi. Se un numero va cambiato, si cambia in `config.mjs` e si rilancia la simulazione completa (`node sim/before-dawn/run.mjs`): i controlli devono restare tutti superati.
-- **Un solo modulo.** `sim/` non viene pubblicata dal sito, quindi il gioco non può importare da lì. Sposta `config.mjs` ed `economy.mjs` nella cartella pubblica del gioco, `before-dawn/`, e fai puntare lì la simulazione e i test. Non tenerne due copie. Aggiorna anche i percorsi citati nel GDD.
+- **Un solo modulo.** `sim/` non viene pubblicata dal sito, quindi il gioco non può importare da lì. Per questo `config.mjs` ed `economy.mjs` stanno nella cartella pubblica del gioco, `before-dawn/`, e la simulazione e i test li prendono da lì. Non tenerne due copie.
 - **Tecnica:** HTML, CSS e moduli JavaScript senza framework, npm, build o dipendenze esterne. Solo font di sistema. Deve funzionare su GitHub Pages così com'è.
 - **Stile:** il gioco è scuro fino al finale, mentre il sito è solo chiaro. Tieni quindi il suo stile in un foglio separato dentro `before-dawn/` e proponimi la riga da aggiungere a `CLAUDE.md` per questa eccezione.
 - **Accessibilità WCAG 2.2 AA:** tastiera, focus visibile, contrasto di almeno 4,5:1, `prefers-reduced-motion`. Un lettore di schermo non deve leggere i contatori a ogni aggiornamento.

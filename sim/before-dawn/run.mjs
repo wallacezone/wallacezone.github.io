@@ -2,8 +2,8 @@
 // Usage: node sim/before-dawn/run.mjs          everything, sensitivity included (about 2 minutes on 4 cores)
 //        node sim/before-dawn/run.mjs --fast   without the sensitivity analysis: its tables and chart stay as they were
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { CONFIG as cfg } from './config.mjs';
-import * as E from './economy.mjs';
+import { CONFIG as cfg } from '../../before-dawn/config.mjs';
+import * as E from '../../before-dawn/economy.mjs';
 import { firstRun, play, strategies, habits } from './bots.mjs';
 import { check, checkGame, difference } from './thresholds.mjs';
 import { PARAMS, BOT_NAMES, sensitivity, safeRange } from './sensitivity.mjs';

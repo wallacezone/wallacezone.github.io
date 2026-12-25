@@ -11,7 +11,7 @@ Working title. Status: **complete, ready to be implemented**. The prompt for tha
 | 5 | Full simulation, strategies, sensitivity | Approved |
 | 6 | Final review, limits and playtest hypotheses | Approved |
 
-Sections 2 to 4 hold the approved **design targets**. Sections 9 and 10 hold the formulas and constants that produce them, section 11 the results of the simulation, section 12 every constant and section 13 the states and actions to implement. The tables are written by `node sim/before-dawn/run.mjs` from `sim/before-dawn/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
+Sections 2 to 4 hold the approved **design targets**. Sections 9 and 10 hold the formulas and constants that produce them, section 11 the results of the simulation, section 12 every constant and section 13 the states and actions to implement. The tables are written by `node sim/before-dawn/run.mjs` from `before-dawn/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
 
 ## 1. Concept
 
@@ -330,7 +330,7 @@ Formulas, currencies and the choice inside each layer are in section 10.
 
 ## 9. Economy
 
-All formulas are in `sim/before-dawn/economy.mjs`, a pure module: no clock, no random numbers, no files and no page access. The game can import it unchanged, together with `config.mjs`.
+All formulas are in `before-dawn/economy.mjs`, a pure module: no clock, no random numbers, no files and no page access. The game and the simulation import the same file, together with `config.mjs`.
 
 ### 9.1 Symbols
 
@@ -990,8 +990,8 @@ With the constants approved in phase 4, eight parameters were changed by ±20%, 
 
 | File in `sim/before-dawn/` | Content |
 |---|---|
-| `config.mjs` | Every constant |
-| `economy.mjs` | The rules, as a pure module that the game can import |
+| `../../before-dawn/config.mjs` | Every constant, shared with the game |
+| `../../before-dawn/economy.mjs` | The rules, as a pure module shared with the game |
 | `bots.mjs` | The three profiles and the alternative strategies |
 | `thresholds.mjs` | The checks of sections 3 and 4 |
 | `sensitivity.mjs`, `charts.mjs`, `run.mjs` | Sensitivity in parallel, charts, the single command |
@@ -1074,7 +1074,7 @@ The Active player again, with one habit changed at a time. The limits of section
 
 ## 12. All constants
 
-This is the only table of constants. It is written from `config.mjs`, which the game should import as it is. The tables in sections 9 and 10 show the same values next to the rules that use them. In a rule, `output`, `cost`, `beam`, `tuneCost` (prices while in tune) and `awayGlow` (weight of Light earned while away, for Afterglow) are multipliers, while `dial` and `away` are added.
+This is the only table of constants. It is written from `config.mjs`, which the game imports as it is. The tables in sections 9 and 10 show the same values next to the rules that use them. In a rule, `output`, `cost`, `beam`, `tuneCost` (prices while in tune) and `awayGlow` (weight of Light earned while away, for Afterglow) are multipliers, while `dial` and `away` are added.
 
 <!-- BEGIN constants -->
 | Constant | Value | Meaning |
@@ -1238,8 +1238,8 @@ Blackout, Change of Course and the last choice ask for a confirmation that shows
 
 ### 13.3 Time, story and saving
 
-1. **On loading:** read the save, call `offline` with the seconds since it was written, then `tell`. If the device clock has gone back, the absence counts as 0.
-2. **While open:** whole steps of `tick`, as in 9.6. Call `tell` after every action and at least once a second. It returns the fragments that have just arrived, in order.
+1. **On loading, or when the page is shown again:** find the seconds since it was last saved or visible. Up to 60 s they are played in steps, so a quick reload loses nothing. Beyond that call `offline`. If the device clock has gone back, the absence counts as 0. A hidden page does not play.
+2. **While open:** whole steps of `tick`, as in 9.6. Holding the crank gives 4 turns/s, and each press gives one turn at once, up to 8 turns/s in all. Call `tell` after every action and at least once a second. It returns the fragments that have just arrived, in order.
 3. **After an absence of 60 s or more:** a card in the Log, not a window, lists the Light earned, the places revealed and the units bought by residents.
 4. **Saving:** the state is a plain object. Write it as JSON to `localStorage` together with a format version and the time, every 30 s, after every reset and when the page is hidden. The settings have export and import as text, and a full reset with a confirmation.
 5. **After the ending:** the city stays as it is and output goes on. The Log offers the other ending and the letters not yet read.
