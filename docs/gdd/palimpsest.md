@@ -1,17 +1,17 @@
 # Palimpsest: Game Design Document
 
-Working title. Status: **Phase 2 of 6, pacing curve and core loop (awaiting approval)**.
+Working title. Status: **Phase 3 of 6, economy (awaiting approval)**.
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Concept | Approved |
-| 2 | Pacing curve, thresholds, story, core loop | Awaiting approval |
-| 3 | Economy: formulas, constants, tick, offline | Not started |
+| 2 | Pacing curve, thresholds, story, core loop | Approved |
+| 3 | Economy: formulas, constants, tick, offline | Awaiting approval |
 | 4 | Progression, prestige, gimmick numbers, all leaf texts, ending | Not started |
 | 5 | Full simulation, strategies, sensitivity | Not started |
 | 6 | Final review, limits and playtest hypotheses | Not started |
 
-Times and thresholds in this file are **design targets**, set before any formula exists. The constants that must produce them are defined in phases 3 and 4. Once this phase is approved, thresholds change only with the owner's consent.
+Times and thresholds in sections 3 and 4 are **design targets**, set before the formulas and approved in phase 2. They change only with the owner's consent. Section 11 holds the economy, checked by simulation up to the first Scrape. What phase 3 changed in the design of phase 2 is listed in 11.10.
 
 ## 1. Concept
 
@@ -97,7 +97,7 @@ From act 2 on, leaf after leaf ends up missing exactly 1. The 12 missing signs a
 | The count of a leaf never adds up | Minute 2 | In part at the first Scrape and in act 2, in full at the end |
 | Someone has already translated one word, "river", in the margin | First second | End of act 2: the seventh Hand left it for the next reader |
 | A lone sign in the corner of each leaf, like a page number that follows no order | First second | Leaf 12, under-text |
-| "Empty" is written as "full" with one more sign | Minute 5 | First Scrape: the valley was full |
+| "Empty" is written as "full" with one more sign | Minute 4 | First Scrape: the valley was full |
 | The handwriting changes from leaf to leaf | Leaf 2 | End of act 2: seven Hands wrote the top text |
 | "We kept the river" can also be read "we closed the river" | Minute 6 | Leaf 2, under-text |
 
@@ -143,9 +143,11 @@ Holding the button traces 4 signs per second, so fast clicking is never needed. 
 
 ### 2.1 Purchase rules
 
-- **Active.** Order of preference: a word it can afford, then an upgrade, then the most expensive reader it can afford. It saves only when the next new reader, upgrade or word is less than 45 s away at the current rate.
-- **Optimizer.** Always goes for the lowest payback (cost / increase in current output) among everything visible, and waits for it if needed. A word needed to finish an act, or one that does not raise output, is bought when it costs less than 10 minutes of current production.
-- **Idle.** Same preferences as Active but never saves, and buys the largest quantity it can once bulk buying is unlocked. It stops when the check ends or when nothing is affordable.
+- **Active.** Order of preference: a word it can afford, then an upgrade, then the most expensive reader it can afford. It saves only when the next new reader, upgrade or word is less than 45 s away at the current rate (10 s in the first 10 minutes). Once ×10 is unlocked, it buys ten at a time any reader it owns at least 10 of, and goes back to single units after 60 s without a purchase.
+- **Optimizer.** Always goes for the lowest payback (cost / increase in current output) among everything visible, and waits for it if needed. A word needed to finish an act, or one that does not raise output, is bought when it costs less than 10 minutes of current production or less than half of the Signs held. After minute 10 it saves for the next word when that is less than 120 s away.
+- **Idle.** Plays the first 10 minutes like Active. In a check it has the same preferences but never saves, and buys the largest quantity it can once bulk buying is unlocked. It stops when the check ends or when nothing is affordable.
+
+After minute 10, Active and Optimizer ignore readers that raise output by less than 1%: a player does not feel them.
 
 ### 2.2 Prestige rules
 
@@ -195,7 +197,7 @@ The 10-minute limit does not apply while a prestige is available. Idle follows t
 | 0:20 | First reader: the Notebook | ≤ 0:30 |
 | 1:00 | First word deciphered: "valley" lights up on leaf 1 | 0:40–1:30 |
 | 1:40 | Second reader: the Lens | 1:10–2:20 |
-| 2:15 | The pen has finished counting: "Read 7 of 45" | 1:45–3:00 |
+| 2:15 | The pen has finished counting: "Read 9 of 45" | 1:45–3:00 |
 | 4:00 | Reading aloud | 3:00–5:00 |
 | 4:45 | Leaf 2 appears, unread except for the words already known | 3:45–5:45 |
 | 5:30 | Third reader: the Copyist. The player is no longer alone | 4:30–6:45 |
@@ -318,7 +320,7 @@ The next reader is always visible as an outline. Readers are lost at every reset
 
 The Lexicon works like a crossword: what is already known around a word makes it easier to read.
 
-- **Candidates.** The player can work on any unread word of an available leaf. The interface puts 2 to 4 of them forward.
+- **Candidates.** On leaf 1 the words are put forward one at a time, as a tutorial: valley, come, empty, year, keep / close, give, bread. From leaf 2 on, the player can work on any unread word of an available leaf.
 - **Context.** The price in Signs falls as more words around it are known. It is highest on a leaf where nothing is legible and lowest when the word is the last gap in a line.
 - **Reach.** Before paying, the player sees how many places on how many leaves the word will light up, and which family its bonus belongs to. The meaning stays hidden.
 - **The choice.** A frequent word lights up many leaves and makes many others cheaper. A rare word finishes a leaf. A word of the right family strengthens the current Desk.
@@ -333,7 +335,7 @@ If every known word were always active, deciphering would be only a matter of or
 
 - The Desk holds 2 leaves in act 1. New Editions raise it to 3, 4 and 5, out of 12.
 - A word counts once for every open leaf where it appears. Leaves that share words build a deep, narrow bonus. Leaves with different words build a broad one.
-- A fully legible leaf strengthens its own words, by an amount defined in phase 4.
+- A fully legible leaf strengthens its own words (11.5).
 - Leaves can be moved at any time, for the price of 5 minutes of current unattended production. Filling an empty place is free, and so is the whole Desk at a reset.
 - **No word has an effect that depends on being online or offline.** So nobody has to rearrange the Desk before going to bed, and no Desk can break A1.
 
@@ -375,21 +377,22 @@ The right reading is not always the darker one, so the player cannot win by susp
 
 ### 5.6 Reading aloud (active play)
 
-The player taps a line on an open leaf and the scriptorium follows it. While the line lasts, output is **2.5 times** higher, and the words on that line count twice for their bonus.
+The player taps a fully legible line on an open leaf and the scriptorium follows it. While the line lasts, output is **2.25 times** higher, and the words on that line that raise output count twice.
 
-- A line lasts about 30 s in act 1, 60 s in act 2 and 120 s in act 3. A line just read rests until two others have been read.
+- A line lasts 30 s in act 1, 60 s in act 2 and 120 s in act 3.
+- A line just read rests until two others have been read. If fewer than three lines are legible, it rests until the others have been read.
 - When no line is being read, production runs at its normal rate and nothing is lost.
-- The two effects together never go over ×3.
+- The two effects together never go over ×2.75.
 
-| Time spent reading aloud | Attended / unattended |
+| Time spent reading aloud | Attended / unattended, from no doubled word to the cap |
 |---|---|
-| 100% | 2.5 |
-| 95% (Optimizer) | 2.43 |
-| 80% (Active) | 2.2 |
-| 50% (distracted) | 1.75 |
-| 34% | 1.5 |
+| 100% | 2.25–2.75 |
+| 95% (Optimizer) | 2.19–2.66 |
+| 80% (Active) | 2.0–2.4 |
+| 50% (distracted) | 1.63–1.88 |
+| 40% | 1.5–1.7 |
 
-**Why 2.2.** It sits in the middle of the 1.5–3 band, and the band holds even for a player who misses half of the lines. The table leaves out the doubled words, which can only raise the ratio, up to ×3. At 2.2, 3 hours online add 3.6 hours of production to a 24-hour day (+15%). The main advantage of active play is buying, choosing and scraping more often.
+**Why about 2.2 for Active.** It sits in the middle of the 1.5–3 band, and the band holds even for a player who misses half of the lines. In the simulated first run the average is 2.26. At 2.2, 3 hours online add 3.6 hours of production to a 24-hour day (+15%). The main advantage of active play is buying, choosing and scraping more often.
 
 Reading aloud is never automated. It also makes the player look at the text again just after it has changed.
 
@@ -397,9 +400,9 @@ Reading aloud is never automated. It also makes the player look at the text agai
 
 | Kind | What it does | Unlocked by |
 |---|---|---|
-| Reader upgrade | Multiplies one reader | Owning a number of that reader |
+| Reader upgrade | Doubles one reader | Owning a number of that reader |
 | Method | Links two readers, so that one strengthens the other | Finishing a leaf |
-| Tracing upgrade | More signs per second by hand, act 1 only | Number of signs traced |
+| Tracing upgrade | Doubles the signs traced by hand. There is only one | 100 signs traced |
 | Voice upgrade | Longer lines | Acts |
 
 ## 6. Text system
@@ -505,7 +508,7 @@ Formulas and currencies are defined in phase 4.
 | Act 3 | Choosing a Hand, building Desks of 4 or 5 leaves | Low, few decisions with large effects | The scriptorium buys every reader except the three highest |
 | Last sentence | One reading, one choice | One decision | Everything |
 
-**How the shift works.** Three things change together: tracing fades within 20 minutes, lines last longer and need fewer taps, and the scriptorium takes over the cheapest purchases. Offline production is meant to equal unattended online production, because being present already pays through reading aloud. The method and the cap are defined in phase 3, and the cap must be longer than the 9 h 45 min gap of the Active player.
+**How the shift works.** Three things change together: tracing fades within 20 minutes, lines last longer and need fewer taps, and the scriptorium takes over the cheapest purchases. Offline production is meant to equal unattended online production, because being present already pays through reading aloud. The method and the cap are in 11.7.
 
 **What an idle check looks like.** The player arrives with 8 hours of Signs, deciphers one or more words and sees them appear on the leaves, buys readers in bulk, taps one line and leaves.
 
@@ -542,18 +545,277 @@ A search for incremental games about deciphering a language found none. The deci
 
 **To avoid,** so as not to come close to these games: Ink as a currency, journal entries bought whole, the player as librarian, an interface that breaks the fourth wall.
 
-## 11. Sources
+## 11. Economy
+
+Everything here is in code, in one place: `sim/palimpsest/data.mjs` holds the constants and the texts, `sim/palimpsest/core.mjs` the formulas. The core has no screen, clock or randomness, so the game can import it as it is.
+
+| Command | Result |
+|---|---|
+| `node sim/palimpsest/run.mjs` | Simulates the first run of the 3 profiles, checks the thresholds, runs the sensitivity analysis, writes the report and the CSV files in `sim/palimpsest/out/` |
+| `node --test sim/palimpsest/core.test.mjs` | 9 tests on the formulas |
+
+**What is final and what is not.** Everything that acts before the first Scrape is verified by simulation. Readers 7–10 follow the same series but have never been simulated in play: phase 4 may change their numbers. Prices of words 17–60, Methods 6–12, Vellum and Notes are defined in phase 4.
+
+### 11.1 Constants
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `TICK` | 0.25 s | Fixed step of the game loop |
+| `OFFLINE_CAP` | 24 h | Longest absence that produces |
+| `OFFLINE_EFF` | 1 | Offline output / unattended online output |
+| `TRACE_HOLD`, `TRACE_MAX` | 4, 8 per second | Traces while holding, most traces accepted |
+| `TRACE_VALUE` | 1 Sign | Value of a trace before the upgrade |
+| `READER_R` | 1.16 | Price growth per unit, all readers |
+| `MILESTONES`, `MILESTONE_MULT` | 20, 40, 80, 120, 160, 200, then every 50 up to 400; ×2 | Free doubling of a reader |
+| `UPGRADE_AT`, `UPGRADE_MULT` | 10, 30, 60, 100, 140, 180, 225, 275, 325, 375; ×2 | Paid doubling of a reader |
+| `UPGRADE_COST` | 1 | Price of an upgrade, in units at that count |
+| `WORD_BASE`, `WORD_A`, `WORD_B` | 50, 1.84, 1.11 | Price of words (11.4) |
+| `WORD_CTX` | 3.1 | Price factor of a word with nothing known around it |
+| `READ_MULT`, `READ_CAP` | 2.25, 2.75 | Reading aloud, alone and with doubled words |
+| `LINE_SECONDS` | 30, 60, 120 s | Length of a line in acts 1, 2, 3 |
+| `DESK_SLOTS` | 2 | Places on the Desk in act 1 |
+| `LEGIBLE_EXP` | 1.25 | Weight of the words of a fully legible leaf |
+| `MOVE_SECONDS` | 300 s | Price of moving a leaf, in unattended output |
+| Bonus of a word, by family | ×1.10 output of all readers, ×1.35 one reader, ×0.94 price of readers, ×0.90 price of words, ×1.10 Vellum | In the order of 5.4 |
+
+The game starts with 0 Signs, no readers, the word "river" known and leaf 1 on the Desk.
+
+### 11.2 Output
+
+For reader `i`, with `n` units owned:
+
+```
+output_i = n × base_i × 2^(milestones reached) × 2^(upgrades bought) × method_i × W × P_i
+method_i = 1 + 0.02 × n(source reader)     (1 without the Method)
+W        = 1.10 ^ (sum of the weights of the Water words on the Desk)
+P_i      = 1.35 ^ (sum of the weights of the People words on the Desk tied to reader i)
+unattended = sum of output_i
+attended   = unattended × min(2.75, 2.25 × echo)
+```
+
+- The weight of a word is 1 for each open leaf where it appears, or 1.25 if that leaf is fully legible.
+- `echo` is the output with the words of the current line counted once more, divided by the output without. Only Water and People words echo. If Work words did too, the best way to play would be to buy only while reading one line.
+- Tracing adds `traces per second × TRACE_VALUE × 2 (with the upgrade)`. Reading aloud does not multiply it.
+
+### 11.3 Readers
+
+```
+price of the next unit = base × work × 1.16^owned
+price of n units       = base × work × 1.16^owned × (1.16^n − 1) / 0.16
+most units for c Signs = floor( log( c × 0.16 / (base × work × 1.16^owned) + 1 ) / log 1.16 )
+work                   = 0.94 ^ (sum of the weights of the Work words on the Desk)
+```
+
+| # | Reader | Italian | First price | Signs per second | Payback of the first unit | Needs |
+|---|---|---|---|---|---|---|
+| 1 | Notebook | Taccuino | 88 | 0.53 | 166 s | Start |
+| 2 | Lens | Lente | 170 | 0.77 | 221 s | Start |
+| 3 | Copyist | Copista | 1,300 | 2.7 | 481 s | Start |
+| 4 | Collator | Collazionatore | 50,000 | 81 | 617 s | 9 words deciphered |
+| 5 | Concordance | Concordanza | 1.1e6 | 1,500 | 733 s | 11 words deciphered |
+| 6 | Rubricator | Rubricatore | 2.4e7 | 31,000 | 774 s | 15 words deciphered |
+| 7 | Raking Lamp | Luce radente | 5.6e8 | 630,000 | 889 s | 1 Scrape |
+| 8 | Correspondents | Corrispondenti | 1.4e10 | 1.4e7 | 1,000 s | 1 Scrape |
+| 9 | School | Scuola | 3.6e11 | 3.2e8 | 1,125 s | 1 New Edition |
+| 10 | Press | Stamperia | 9.8e12 | 7.6e9 | 1,289 s | 2 New Editions |
+
+**Why r = 1.16.** The sources give the range: 1.07 for the first business of AdVenture Capitalist, 1.15 for most buildings of Kittens Game. At 1.16, twenty units multiply the price by 19 while a milestone and an upgrade multiply output by 4. So one reader alone always slows down, and a new one, a word or a Method has to restart it. A lower value asked for too many purchases per minute in the opening (limit P3).
+
+**Buying ×10** unlocks with the first Collator. Buying the most possible unlocks at the same time.
+
+**The next reader** is always visible as an outline. If it needs words, a Scrape or a New Edition, the outline says so.
+
+**Upgrades.** Each doubles one reader and costs as much as the next unit at that count. There are 10 per reader:
+
+| Units owned | 10 | 30 | 60 | 100 | 140 | 180 | 225 | 275 | 325 | 375 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Price, as a multiple of the first unit | 4.41 | 85.8 | 7,370 | 2.8e6 | 1.1e9 | 4e11 | 3.2e14 | 5.3e17 | 8.9e20 | 1.5e24 |
+
+**Tracing upgrade:** ×2, 110 Signs, visible after 100 signs traced.
+
+**Methods** keep old readers useful. In a first version the newest reader gave 84–88% of the output and the old ones were ignored, which Pecorella describes as the usual problem of this model. With Methods 4 and 5, a Notebook strengthens the Concordance and a Lens the Rubricator: Active goes from 81 Notebooks to 113 at the first Scrape. The newest reader still gives about 83% of the output at that moment.
+
+| Method | Unlocked by | Effect | Price |
+|---|---|---|---|
+| 1 | Leaf 1 fully legible | Lens: +2% for each Notebook | 1,700 |
+| 2 | Leaf 2 fully legible | Copyist: +2% for each Lens | 13,000 |
+| 3 | Leaf 3 fully legible | Collator: +2% for each Copyist | 500,000 |
+| 4 | Leaf 4 fully legible | Concordance: +2% for each Notebook | 1.1e7 |
+| 5 | Leaf 5 fully legible | Rubricator: +2% for each Lens | 2.4e8 |
+
+The price is 10 times the first unit of the reader that gains. A Method is visible once that reader is owned. Methods 6–12 come in phase 4 with the leaves that unlock them.
+
+### 11.4 Words
+
+```
+price(word) = base(k) × length × context × speech
+base(k)     = 50 × 1.84^k × 1.11^(k(k−1)/2)            k = words already deciphered, "river" excluded
+length      = (1 + signs of the word) / 3
+context     = 3.1 − 2.1 × (known pieces / other pieces)   on the available leaf where this share is highest
+speech      = 0.90 ^ (sum of the weights of the Speech words on the Desk)
+```
+
+**Why growth accelerates.** The player closes the first session after 45 minutes and finds 4 hours of Signs on return. With constant growth, that sum bought every word left and ended act 1 on the spot. With `1.11` the ratio between one word and the next goes from 1.8 to about 8 across act 1. The return buys one or two words, and the last one still has to be earned.
+
+| Word number | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Base price | 50 | 92 | 188 | 426 | 1,072 | 2,994 | 9,284 | 31,950 |
+
+| Word number | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|
+| Base price | 122,055 | 517,556 | 2.4e6 | 1.3e7 | 7.4e7 | 4.8e8 | 3.4e9 | 2.7e10 |
+
+The formula holds for act 1. Phase 4 sets the three constants for the other two acts, because they depend on prestige.
+
+### 11.5 The Desk and the words of act 1
+
+Bonuses multiply each other. The price of moving a leaf is `300 × unattended`. Filling an empty place is free.
+
+| Word | Signs | Family | Top texts |
+|---|---|---|---|
+| river (known) | 2 | Water and bread | 1, 2, 4 |
+| valley | 3 | Water and bread | 1, 3, 4, 5 |
+| come | 2 | People (Notebook) | 1, 3, 4 |
+| empty | 2 | Endings | 1 |
+| year | 1 | Water and bread | 1, 2, 3, 5 |
+| keep / close | 3 | Work and trade / Endings | 1, 5 |
+| give | 1 | Work and trade | 1, 2, 3, 4 |
+| bread | 2 | Water and bread | 1, 2, 3, 4 |
+| choose | 2 | Speech | 2 |
+| child | 2 | People (Copyist) | 2, 4, 5 |
+| name | 2 | Speech | 2, 3, 5 |
+| guest / enemy | 3 | People (Lens) / Work and trade | 3 |
+| dawn | 2 | Water and bread | 3, 4 |
+| leave | 2 | Endings | 3, 4 |
+| summer / drought | 2 | Water and bread / Endings | 4 |
+| gift / debt | 2 | Work and trade / Water and bread | 5 |
+| remember | 3 | Speech | 5 |
+
+"Valley" and "year" count as abundance, "leave" and "empty" as endings. For Twin words, the first family belongs to the first reading.
+
+### 11.6 Top texts of act 1
+
+The first run depends on real words, so leaves 1–5 are already written. Twin words are in bold. All pass L1: at most 4 lines, 10 pieces and 39 characters per line.
+
+| Leaf | English | Italian | Signs |
+|---|---|---|---|
+| 1 | When we came, the valley was empty.<br>The river gave us bread,<br>and every year **we kept / we closed** the river. | Quando arrivammo, la valle era vuota.<br>Il fiume ci diede il pane,<br>e ogni anno **custodimmo / chiudemmo** il fiume. | 18 |
+| 2 | The river chose us.<br>We gave our child its name,<br>and every year the river gave us bread. | Il fiume ci scelse.<br>Demmo al figlio il suo nome,<br>e ogni anno il fiume ci diede il pane. | 15 |
+| 3 | One year **a guest / an enemy** came.<br>We gave him bread.<br>At dawn he left the valley,<br>without a name. | Un anno venne **un ospite / un nemico.**<br>Gli demmo il pane.<br>All’alba lasciò la valle,<br>senza un nome. | 18 |
+| 4 | Then came **the summer / the drought.**<br>The river did not leave us,<br>and no child left the valley.<br>At dawn it gave us bread. | Poi venne **l’estate / la siccità.**<br>Il fiume non ci lasciò,<br>e nessun figlio lasciò la valle.<br>All’alba ci dava il pane. | 20 |
+| 5 | The valley **is our gift / is our debt.**<br>Every year **we kept it / we closed it,**<br>and our children remember its name. | La valle **è il nostro dono / è il nostro debito.**<br>Ogni anno **la custodimmo / la chiudemmo,**<br>e i nostri figli ricordano il suo nome. | 16 |
+
+### 11.7 Time: tick and offline
+
+**Tick.** The loop runs in fixed steps of 0.25 s and the screen interpolates. Between two purchases output is constant, except when a line ends, and `advance` splits the step at that moment. So the result does not depend on the length of the step. A test compares steps of 0.25, 1 and 7 s.
+
+**Offline.** One calculation, no loop:
+
+```
+paid  = min(time away, 24 h)
+gain  = attended × (what was left of the line) + unattended × (the rest of paid) × 1
+```
+
+- **Efficiency 100%.** Reading aloud already makes presence worth 2.2 times more. A second penalty would only push people to leave the tab open.
+- **Cap 24 h.** It is more than twice the longest gap of any profile (9 h 45 min), so a missed session costs nothing. A weekend away pays one day, which keeps the player from finding a whole act solved.
+- **Automatic purchases** arrive in act 2. The offline calculation will then jump from one purchase to the next: `time to next = (price − Signs) / unattended`, repeated until `paid` runs out. Prices are geometric, so the number of steps stays small. Phase 4 adds it with its test.
+- If the clock goes backwards, time away counts as 0.
+
+**Saving.** The state is `t, signs, earned, traced, readers, ups, words with their readings, order, leaves, desk, line, recent, act, scrapes, editions`. Everything else is derived. The game saves every 10 s and when the page is hidden.
+
+### 11.8 Unlocks
+
+Unlocks depend on what the player has done, never on the clock.
+
+| New element | Condition |
+|---|---|
+| Lens, Copyist | One unit of the reader before it |
+| Counted signs on the leaf | 2 words deciphered |
+| Reading aloud | First fully legible line (the 3rd word) |
+| Leaf 2 | 4 words deciphered |
+| First Twin word | 4 words deciphered, it is the 5th on leaf 1 |
+| Collator, and with it ×10 | 9 words deciphered and one Copyist |
+| Leaves 3, 4, 5 | The leaf before is fully legible |
+| Concordance | 11 words and one Collator |
+| Moving leaves on the Desk | 11th word, with leaf 3 available |
+| Rubricator | 15 words and one Concordance |
+| First Scrape | Top texts of leaves 1–5 fully legible |
+
+### 11.9 First run: results
+
+All 66 checks pass. Full report in `sim/palimpsest/out/first-run.md`.
+
+| Measure | Target | Active | Optimizer | Idle |
+|---|---|---|---|---|
+| Leaf 1 fully legible | 8:15 (7:00–9:30) | 9:10 | 7:26 | 9:06 |
+| Buy ×10 | 15 min (10–20) | 13:10 | 11:02 | 8 h |
+| Leaf 3 fully legible | 33 / 30 min | 37:45 | 31:59 | 16 h |
+| **First Scrape, online** | **65 / 60 min** | **69:35** | **48:05** | **24 h elapsed** |
+| First Scrape, elapsed | about 5 h 20 min | 5 h 25 min | 5 h 03 min | 24 h |
+| Longest gap, minutes 0–10 | ≤ 30 s | 25 s | 22 s | 27 s |
+| Longest gap after that | ≤ 10 min | 1:40 | 2:16 | – |
+| Purchases per minute, minutes 0–10 | ≤ 10 | 7.0 | 9.5 | 7.6 |
+| Median time to next purchase, 0–10 | 8–14 s | **5 s** | **4 s** | 6 s |
+| Median time to next purchase, 10–45 | 20–45 / 15–45 s | 20 s | 20 s | – |
+| Median time to next purchase, 45 to the Scrape | 30–90 s | **5 s** | **0 s** | – |
+| Attended / unattended | 2.0–2.4 for Active | 2.26 | 2.67 | – |
+| Longest time without a new text | ≤ 45 min | 24:35 | 10:23 | – |
+| Readers at the first Scrape | – | 375 | 307 | 293 |
+| Signs earned in the run | – | 1.1e11 | 5.9e10 | 4.5e10 |
+
+**Warnings (bold).** Purchases come in bursts. After a new reader or a return, several follow each other, then there is a pause. The median falls into the burst. The means are 9 s for Active in the first 10 minutes and 30 s after minute 45, in line with the target.
+
+**Points close to a limit.** Leaf 1 is legible at 9:10 for Active (limit 9:30) and 7:26 for Optimizer (limit 7:00). The two bots trace at 4 and 6 signs per second, so the window is almost as wide as the distance between them. The Optimizer is also close on purchases per minute (9.5 of 10) and on the first Scrape (48:05, limit 45:00).
+
+**Sensitivity.** Each parameter was moved alone by ±5, ±10 and ±20%. The full table is in the report.
+
+| Group | Failed checks, out of 66 |
+|---|---|
+| Collator, Concordance, Rubricator, Methods | None, even at ±20% |
+| Copyist, upgrades, weight of a legible leaf | At most 3 at ±20% |
+| Reading aloud, Water bonus | At most 2 at ±5%, at most 5 at ±20% |
+| **Word prices, r, tracing, Notebook, Lens** | **Critical.** 1 to 4 already at ±5%, up to 14 at ±20% |
+
+What breaks, in order of frequency:
+1. **Time windows of the first 10 minutes.** Some are only 50 seconds wide and are missed by a few seconds. The player would not notice.
+2. **Idle's first Scrape,** which slips from the third check to the fourth (32 h). A small shortage costs 8 hours, because the next check is 8 hours later.
+3. **P1 and P3 for the Optimizer:** a wait of 32–50 s in the opening instead of 30, or 10–15 purchases per minute instead of 10.
+
+The limit of 10 minutes without purchases (P2) breaks only when `WORD_B − 1` goes up by 20%. So the first run does not hide a wall, but its opening is tuned tightly. The critical group has no safe interval, not even ±5%: **after any change to these constants the simulation has to be run again.**
+
+**Twin words.** With every second reading Active reaches the first Scrape in 84:00 instead of 69:35, 17% later. Two of the four second readings are "Endings" words: they pay in Vellum, which the first run cannot show. Threshold W2 (5%) is judged on the whole game in phase 5, but phase 4 must make those bonuses worth the time.
+
+### 11.10 What changed from phase 2
+
+No threshold changed. These design details did:
+
+| Change | Why |
+|---|---|
+| Reading aloud gives ×2.25 instead of ×2.5, with a cap of ×2.75 instead of ×3 | With doubled words, Active averaged 2.51, above the 2.0–2.4 of A1 |
+| Only words that raise output count twice on a line | See 11.2 |
+| Only fully legible lines can be read aloud | It gives a reason to finish a line, and explains when reading aloud starts |
+| Active saves for 10 s instead of 45 s in the first 10 minutes | A 45 s wait contradicts the 30 s limit of P1 |
+| Idle plays the opening like Active | Without saving at all, it never reached the first words in time |
+| Bots ignore gains under 1% after minute 10 and use ×10 | Without this they bought a unit every 5 s, which no person does |
+| The Optimizer saves for a word less than 2 minutes away | It spent everything on readers and finished act 1 after Active |
+| One tracing upgrade instead of a series | The second was either useless or made the opening too fast |
+| Leaf 1 proposes its words one at a time | It fixes the order of the tutorial and the moment of the first Twin word |
+| Collator, Concordance and Rubricator need a number of words | They tie growth to reading, and keep a rich player from skipping it |
+
+## 12. Sources
 
 | Source | Status | Used for |
 |---|---|---|
-| Pecorella, [The Math of Idle Games, Part I](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i) | Read in this session | Geometric cost, closed form for bulk buying, multipliers at thresholds that change which generator leads (phase 3) |
+| Pecorella, [The Math of Idle Games, Part I](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i) | Read in this session | Geometric cost, closed form for bulk buying, multipliers at thresholds, the problem of the newest generator that dominates (11.3) |
 | Pecorella, [Part II](https://www.gamedeveloper.com/game-platforms/the-math-of-idle-games-part-ii) | Read in this session | Generators that produce generators. Considered, not adopted so far |
 | Pecorella, [Part III](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-iii) | Read in this session | Fractional-power prestige formulas, lifetime against per-run currency (phase 4) |
-| Kittens Game, [buildings.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/buildings.js) | Read in this session | Order of magnitude for `r`: 29 of the 44 `priceRatio` values are 1.15, and the others go from 1.10 to 2.5 (phase 3) |
+| Kittens Game, [buildings.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/buildings.js) | Read in this session | Order of magnitude for `r`: 29 of the 44 `priceRatio` values are 1.15, and the others go from 1.10 to 2.5 (11.3) |
 | Inkle on [the language of Heaven's Vault](https://www.gamedeveloper.com/design/how-inkle-developed-its-own-ancient-language-for-i-heaven-s-vault-i-) | Read in this session | Precedent for Twin words: a translation can be wrong, there is no fail state, and it feeds the story |
 
-## 12. Open points for the next phases
+## 13. Open points for the next phases
 
-- **Leaf texts move to phase 4.** The bonus of a word depends on which leaves contain it, so the simulation needs the real texts. All 24 leaves will be written in both languages in phase 4. Margin notes, Lexicon entries and endings can be written during development, within the limits in 1.7.
+- **The other 19 leaf texts are written in phase 4**, in both languages: the bonus of a word depends on which leaves contain it. Top texts 1–5 are done (11.6). Margin notes, Lexicon entries and endings can be written during development, within the limits in 1.7.
 - **The 12 Scrapes are a fixed floor.** They keep the pace of the story steady, but they could feel like a toll for the Idle player. Phase 5 must report the `M` of each one.
+- **"Endings" words must earn their place.** Their Vellum bonus has to make up for the output they give up (11.9).
+- **The opening is fragile.** Its windows hold with the current constants and little else (11.9).
 - **Act 3 is the thinnest part.** Active has about 16 hours online for 40 texts, one every 25 minutes. S1 is the threshold most at risk.
