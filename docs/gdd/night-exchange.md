@@ -1,6 +1,6 @@
 # Night Exchange: Game Design Document
 
-Working title. Status: **Phase 6 of 6, final review (awaiting approval)**.
+Working title. Status: **closed. All six phases are approved** and the game is ready to be implemented.
 
 | Phase | Content | Status |
 |---|---|---|
@@ -9,7 +9,7 @@ Working title. Status: **Phase 6 of 6, final review (awaiting approval)**.
 | 3 | Economy: formulas, constants, tick, offline | Approved |
 | 4 | Progression, prestige, gimmick numbers, ending | Approved |
 | 5 | Full simulation, strategies, sensitivity | Approved |
-| 6 | Final review, limits and playtest hypotheses | Awaiting approval |
+| 6 | Final review, limits and playtest hypotheses | Approved |
 
 Sections 2 to 4 hold the approved **design targets**. Section 10 holds the formulas and constants that produce them, section 11 the two layers of prestige and the ending, and section 12 the simulation that checks them. The tables of all three are written by `node sim/night-exchange/run.mjs` from `sim/night-exchange/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
 
@@ -1319,7 +1319,7 @@ No plan and no post wins everywhere, and each one is the only best choice in at 
 
 **Line rules are different.** "Compare the two values" wins 26 times out of 27, because it is the general rule: it holds or closes case by case. The two fixed habits are its simplified forms.
 
-**On time alone, this rule dominates.** Following the stories never wins: it makes Active 18% slower than the general rule, beyond the 15% of C1. It passes C1 only through the documented context, which is hearing more texts (93 against 70). The approved L1 judges only the two fixed habits. Whether the stories are reason enough is hypothesis 4 in 14.4.
+**On time alone, this rule dominates.** Following the stories never wins: it makes Active 18% slower than the general rule, beyond the 15% of C1. It passes C1 only through the documented context, which is hearing more texts (93 against 70). The approved L1 judges only the two fixed habits. The owner accepted this gap in the final review. Whether the stories are reason enough for players is hypothesis 4 in 14.4.
 
 ### 12.4 Sensitivity
 
@@ -1452,7 +1452,7 @@ All checks pass. These are the ones with the least room.
 | R1, slowest return, Active | 0.29 | 0.33 |
 | S1, longest time online without a new text | 40 min | 45 min |
 
-**One choice passes C1 only by its context.** Following the stories finishes 18% later than comparing the two values, for Active (12.3).
+**One choice passes C1 only by its context.** Following the stories finishes 18% later than comparing the two values, for Active (12.3). The owner accepted it.
 
 One group of targets is missed, and the approved rules count it as a warning: the median wait between purchases in acts 2 and 3 is 16 and 24 s for Active, against 30 and 60 s at least.
 
@@ -1477,7 +1477,7 @@ Only the first row is compared with sources that were read. For the others, "usu
 | 1 | Within 3 minutes players ask themselves why Waiting never falls | 5 people play the first 10 minutes and say aloud what they think | Show Waiting larger, or move the first line of text earlier |
 | 2 | Players understand "hold or close" at the first ready prize | Ask them to explain it after 90 minutes | Show only two numbers: what the Line gives in 8 hours, and what the Names buy |
 | 3 | Choosing whom to listen to feels like a choice, not a chore | Count who changes Lines for a story and who only for the bonus | Raise the bonus of callers with something new to say |
-| 4 | Following the stories is worth finishing 15% later | Compare days and texts heard with the interest declared at the end | Give Names for each new instalment |
+| 4 | Following the stories is worth finishing 18% later | Compare days and texts heard with the interest declared at the end | Give Names for each new instalment |
 | 5 | A reset feels like progress | Ask right after the first and the third Shift Change | Raise the share handed over, or show the time the last shift took to reach the same point |
 | 6 | The standing order feels like help, not like the game playing itself | Count how often "Hold orders" is pressed | Lower its share from 30% |
 | 7 | The turns surprise, but looking back they seem fair | Ask at each Transfer what players expect, and at the end whether they had the clues | Move the clues of 1.2 earlier or later |
