@@ -1,6 +1,6 @@
 # Palimpsest: Game Design Document
 
-Working title. Status: **Phase 6 of 6, final review (awaiting approval)**.
+Working title. Status: **Approved. All 6 phases are complete, ready for implementation**.
 
 | Phase | Content | Status |
 |---|---|---|
@@ -9,7 +9,7 @@ Working title. Status: **Phase 6 of 6, final review (awaiting approval)**.
 | 3 | Economy: formulas, constants, tick, offline | Approved |
 | 4 | Progression, prestige, gimmick numbers, all leaf texts, ending | Approved |
 | 5 | Full simulation, strategies, sensitivity | Approved |
-| 6 | Final review, limits and playtest hypotheses | Awaiting approval |
+| 6 | Final review, limits and playtest hypotheses | Approved |
 
 Times and thresholds in sections 3 and 4 are **design targets**, set before the formulas and approved in phase 2. They change only with the owner's consent. Section 11 holds the economy, section 12 the prestige layers and the results on the whole game, section 13 the text of the book, section 14 the states and actions to implement. What changed from one phase to the next is listed in 11.10 and 12.14–12.16. The review against the criteria is in section 16, what remains open in section 17.
 
