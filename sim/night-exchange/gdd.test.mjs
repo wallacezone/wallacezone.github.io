@@ -36,6 +36,7 @@ test('formulas and constants written in the prose', () => {
 test('strategies quoted in the prose', () => {
   has(`Active finishes in ${own('active').d.toFixed(2)} days, and in ${one('active', 'Compare the two values').d.toFixed(2)} with`, `would hear ${one('active', 'Compare the two values').texts} texts instead of ${own('active').texts}`,
     `with ${one('idle', 'Compare the two values').texts} texts instead of ${own('idle').texts}`, `costs the Optimizer ${pct(lost('optimizer', 'Always hold'))} and ${pct(lost('optimizer', 'Always close'))}`);
+  const slower = pct(own('active').d / one('active', 'Compare the two values').d - 1); has(`makes Active ${slower} slower`, `finishes ${slower} later than comparing`);
   assert.equal(pct(-lost('active', 'Compare the two values')), '15%'); assert.equal(pct(-lost('idle', 'Compare the two values')), '10%');
   const range = (name, bots = BOTS) => { const x = bots.map((b) => Math.abs(lost(b, name))); return `${pct(Math.min(...x))} to ${pct(Math.max(...x))}`; };
   has(`Signing at x2 finishes ${range('G of at least 2')} sooner`, `needed costs ${range('1.25 times the Seniority needed')}, and at 1.5 times ${range('1.5 times the Seniority needed')}`,

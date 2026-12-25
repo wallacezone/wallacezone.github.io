@@ -497,6 +497,15 @@ Orogeny and Palimpsest are compared on the owner's description, not on their cod
 | Night Desk | Banco di notte |
 | Register, Record, shift quota | Registro, Racconti, quota del turno |
 | Sign, Do not sign | Firma, Non firmare |
+| Shift Change, Transfer, Release | Cambio turno, Trasferimento, Rilascio |
+| Listening Room, Directory, Machine Hall | Sala d'ascolto, Archivio, Sala macchine |
+| Softer Cords, Second Hand Free | Cavi più morbidi, Seconda mano libera |
+| Wiring Plan I to V | Schema di cablaggio I-V |
+| Standing order, Hold orders | Ordine permanente, Sospendi gli ordini |
+| Ten seconds | Dieci secondi |
+| Listen now | Ascolta ora |
+| Take off the headset | Togli la cuffia |
+| Direct Dialling | Teleselezione |
 
 ### 9.1 States
 
@@ -919,7 +928,7 @@ Clearance of one Transfer    total Clearance - Clearance owned
 
 The Register always shows three numbers: the points it would pay now, the multiplier `G` they mean, and the time since the shift began. A stamp appears next to the signature when `G` reaches **x4**. It is advice: signing is possible from the quota on.
 
-The advice comes from R1. Suppose output grows like `(calls spent)^a`. After a reset that multiplies everything by `G`, returning to the old peak takes about `G^(-1/a)` of the time it took before. To come back in a third of the time, `G` must be about `3^a`, which is 3 at most, because `a` is below 1 in a slowing shift. Phase 4 used 3. In the sensitivity test that left no margin: small changes brought returns of 0.35 to 0.78 of the old time in 21 of the 36 variations of 20%, for Active alone. x4 costs little and holds much better.
+The advice comes from R1. Suppose output grows like `(calls spent)^a`. After a reset that multiplies everything by `G`, returning to the old peak takes about `G^(-1/a)` of the time it took before. To come back in a third of the time, `G` must be about `3^a`, which is 3 at most, because `a` is below 1 in a slowing shift. Phase 4 used 3. In the sensitivity test that left no margin: small changes brought returns of 0.34 to 0.78 of the old time in 21 of the 36 variations of 20%, for Active alone. x4 costs little and holds much better.
 
 **The advice is for comfort, not for speed.** Signing at x2 finishes 8% to 11% sooner (12.2), with returns that feel slow. A player in a hurry can ignore the stamp. For Idle the stamp is good advice as it is: with its own rule of 1.5 it takes 16.67 days, and with 4 it would take 15.67.
 
@@ -1310,9 +1319,12 @@ No plan and no post wins everywhere, and each one is the only best choice in at 
 
 **Line rules are different.** "Compare the two values" wins 26 times out of 27, because it is the general rule: it holds or closes case by case. The two fixed habits are its simplified forms.
 
+**On time alone, this rule dominates.** Following the stories never wins: it makes Active 18% slower than the general rule, beyond the 15% of C1. It passes C1 only through the documented context, which is hearing more texts (93 against 70). The approved L1 judges only the two fixed habits. Whether the stories are reason enough is hypothesis 4 in 14.4.
+
 ### 12.4 Sensitivity
 
 Each of the 18 tuning parameters is moved by 5, 10 and 20% up and down, one at a time, for the three bots.
+
 <!-- BEGIN sensitivitySize -->
 | Runs that pass, of 36 for each size | ±5% | ±10% | ±20% |
 | --- | --- | --- | --- |
@@ -1422,6 +1434,8 @@ The simulation checks the arithmetic. It does not check whether the game is fun,
 - **Originality was checked with three web searches** (8.1), and the author's other two projects with the owner's description. A close idle game may exist.
 - **The interface is only outlined.** No screen was drawn or tested, on desktop or on mobile.
 
+- **Some numbers in the text are history.** Results of earlier versions explain why a rule exists: 2.7 days (11.2), returns of 0.34 to 0.78 (11.3), 8 and 13 purchases a minute (11.6), the medians and the 9 days of phase 4 (11.9). They come from trial runs, and the current script does not reproduce them.
+
 ### 14.2 Values close to a limit
 
 All checks pass. These are the ones with the least room.
@@ -1437,6 +1451,8 @@ All checks pass. These are the ones with the least room.
 | L2, ready prizes left on hold | 30.2% | at least 25% |
 | R1, slowest return, Active | 0.29 | 0.33 |
 | S1, longest time online without a new text | 40 min | 45 min |
+
+**One choice passes C1 only by its context.** Following the stories finishes 18% later than comparing the two values, for Active (12.3).
 
 One group of targets is missed, and the approved rules count it as a warning: the median wait between purchases in acts 2 and 3 is 16 and 24 s for Active, against 30 and 60 s at least.
 
