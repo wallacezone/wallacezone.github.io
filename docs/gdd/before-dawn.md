@@ -1,17 +1,17 @@
 # Before Dawn: Game Design Document
 
-Working title. Status: **Phase 2 of 6, pacing curve and core loop (awaiting approval)**.
+Working title. Status: **Phase 3 of 6, economy (awaiting approval)**.
 
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Concept | Approved |
-| 2 | Pacing curve, thresholds, core loop | Awaiting approval |
-| 3 | Economy: formulas, constants, tick, offline | Not started |
+| 2 | Pacing curve, thresholds, core loop | Approved |
+| 3 | Economy: formulas, constants, tick, offline | Awaiting approval |
 | 4 | Progression, prestige, gimmick numbers, ending | Not started |
 | 5 | Full simulation, strategies, sensitivity | Not started |
 | 6 | Final review, limits and playtest hypotheses | Not started |
 
-Every number in this file is a **design target** set before any formula exists. The constants that must produce these targets are defined in phases 3 and 4. Once this phase is approved, thresholds change only with the owner's consent.
+Sections 2 to 4 hold the approved **design targets**. Section 9 holds the formulas and constants that produce them. Its tables are written by `node sim/before-dawn/run.mjs` from `sim/before-dawn/config.mjs`, so the document and the code cannot disagree. Thresholds change only with the owner's consent.
 
 ## 1. Concept
 
@@ -84,8 +84,8 @@ Holding the crank gives 4 turns/s, so no fast clicking is needed. The game accep
 ### 2.1 Purchase rules
 
 - **Active.** Buys an affordable upgrade first, then the most expensive source it can afford. It saves only when the next new source or upgrade is less than 30 s away at the current rate.
-- **Optimizer.** Always goes for the lowest payback (cost / increase in current output) among everything visible, and waits for it if it is not affordable yet. Items that do not raise output are bought when they cost at most 5% of the Light earned in the run.
-- **Idle.** Same choice as Active but never saves, and buys the largest quantity it can once buying in bulk is unlocked. It stops when the check ends or when nothing is affordable.
+- **Optimizer.** Once buying in bulk is unlocked, it also compares buying 10 units at once. Always goes for the lowest payback (cost / increase in current output) among everything visible, and waits for it if it is not affordable yet. Items that do not raise output are bought when they cost at most 5% of the Light earned in the run.
+- **Idle.** Plays its first 10 minutes exactly like Active, because at that point both are new players. In checks it makes the same choice as Active but never saves, and buys the largest quantity it can once buying in bulk is unlocked. It stops when the check ends or when nothing is affordable.
 
 ### 2.2 Prestige rules
 
@@ -97,9 +97,11 @@ Holding the crank gives 4 turns/s, so no fast clicking is needed. The game accep
 
 ### 2.3 Beam and Kept Lights rules
 
+Every bot aims at a key place as soon as it can, because that is where the story leads. Otherwise:
+
 - **Active.** Aims at the cheapest place. Keeps the most recently revealed places that raise output.
 - **Optimizer.** Aims at the place with the best payback (exposure needed / increase in output). Keeps the set with the highest projected output.
-- **Idle.** Aims at the most expensive place that will be done by the next check, or the cheapest if none will. Keeps places that help offline or the Beam first.
+- **Idle.** Like Active for its first 8 minutes, then aims at the most expensive place that will be done by the next check, or the cheapest if none will. Keeps places that help offline or the Beam first.
 
 ### 2.4 The bots must differ
 
@@ -231,17 +233,18 @@ There are 10 sources. Each one has a resident, the first person to live by that 
 | 9 | Signal Tower | After the first Change of Course |
 | 10 | Mirror Array | After the second Change of Course |
 
-The next source is always visible as an outline.
+The next source is always visible as an outline. It goes on sale when the player owns the previous one and the run has earned enough Light (9.2).
 
 ### 5.3 Upgrades
 
 | Kind | What it does | Unlocked by |
 |---|---|---|
-| Source upgrade | Multiplies one source | Owning a number of that source |
+| Source upgrade | Doubles one source | Owning a number of that source |
 | Resident's favour | Links two sources, so that one strengthens the other | Meeting both residents |
-| Crank upgrade | Stronger turns, act 1 only | Number of turns and sources |
-| Dial upgrade | Longer time in tune | Places and acts |
-| Lens upgrade | Faster Beam | Places and acts |
+| Crank upgrade | Stronger turns | Owning a number of the first sources |
+| Lens upgrade | Faster Beam | Places revealed |
+
+The Dial has no upgrade to buy. Its longer time in tune arrives for free when a new act begins.
 
 ### 5.4 The Dial (active play)
 
@@ -260,7 +263,7 @@ In the first 10 minutes the crank is most of the output, so the ratio has no use
 - Exposure grows with output but less than proportionally, so a reset slows the Beam without stopping it.
 - Changing target keeps the exposure already given to the old one.
 - The Beam works offline exactly as it does online out of tune.
-- When a place is done and no other is chosen, the extra exposure goes into a reserve for the next choice, up to the cost of one place. After the first Blackout the player can also set the next target in advance.
+- When a place is done and no other is chosen, the extra exposure goes into a reserve for the next choice, up to the cost of the dearest ordinary place on offer. Key places do not raise this cap, or one long night would end an act on its own. After the first Blackout the player can also set the next target in advance.
 - Every revealed place stays revealed for the rest of the game.
 
 ### 5.6 Kept Lights
@@ -313,7 +316,7 @@ Formulas, currencies and the choice inside each layer are defined in phase 4.
 | Act 3 | Choosing headings, setting the Engine lever | Low, few decisions with large effects | Residents buy every source except the three highest |
 | Dawn | The last choice | One decision | Everything |
 
-**How the shift works.** Three things change together: the crank fades within the first hour, the Dial needs a tap less and less often, and residents take over the cheapest purchases. Offline production is meant to equal unattended online production. Being present already pays through the Dial, so a second penalty for being away is not needed. The method and the cap are defined in phase 3, and the cap must be longer than the 10 h 30 min gap of the Active player.
+**How the shift works.** Three things change together: the crank fades within the first hour, the Dial needs a tap less and less often, and residents take over the cheapest purchases. Offline production is meant to equal unattended online production. Being present already pays through the Dial, so a second penalty for being away is not needed. The method and the 24-hour cap are in section 9.6.
 
 ## 8. Platform
 
@@ -321,3 +324,297 @@ Formulas, currencies and the choice inside each layer are defined in phase 4.
 - **Mobile:** the map on top, with sources, upgrades and Log in tabs below. Every action works with one thumb, and holding replaces fast tapping.
 - Dark interface until the ending. Text contrast is at least 4.5:1 and movement stops with `prefers-reduced-motion`.
 - The economy has no random elements.
+
+## 9. Economy
+
+All formulas are in `sim/before-dawn/economy.mjs`, a pure module: no clock, no random numbers, no files and no page access. The game can import it unchanged, together with `config.mjs`.
+
+### 9.1 Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `b_i`, `p_i` | Price of the first unit and output of each unit of source `i` |
+| `n_i` | Units of source `i` owned |
+| `r` | Price growth, the same for every source |
+| `W`, `T`, `D`, `N`, `V` | Sum of the active place rules for output, price, Dial, output while away, Beam. All are 0 at the start. A discount is negative |
+| `m` | Share taken by the Meter |
+
+### 9.2 Prices
+
+```text
+price of the next unit     b_i * (1 + T) * r^n_i
+price of k units           b_i * (1 + T) * r^n_i * (r^k - 1) / (r - 1)
+most units for Light L     floor( log_r( L * (r - 1) / (b_i * (1 + T) * r^n_i) + 1 ) )
+source i goes on sale      when n_(i-1) > 0 and Light earned in this run >= openAt * b_i
+```
+
+After the logarithm the code moves the result up or down by one unit if rounding made it wrong.
+
+**Why r = 1.2.** Every purchase is a press, and presses must not become mechanical. For the same thousandfold rise in price, `r = 1.15` asks for about 49 units and `r = 1.2` for about 38, which is 23% fewer. This is above the most common value in the genre: 1.07 for the first business of AdVenture Capitalist, 1.1 in Derivative Clicker, and 1.15 for 29 of the 44 ratios declared in the building file of Kittens Game, where the rest go from 1.10 to 2.5.
+
+**Why sources open late.** If a source is on sale long before it is affordable, a careful player waits for it and buys nothing else. Kittens Game shows a building at 30% of its price for a similar reason.
+
+### 9.3 Output
+
+```text
+source i            O_i = n_i * p_i * 2^M(n_i) * 2^U_i * (1 + f * n_(i-2))
+unattended output   O   = (1 - m) * (1 + W) * sum(O_i)
+in tune             O * (1 + dialBonus + D)
+while away          O * (1 + min(N, awayCap))
+one crank turn      (1 - m) * crankBase * 2^C
+```
+
+- `M(n)` is the number of milestones reached and `U_i` the number of upgrades bought for that source. `C` is the number of crank upgrades.
+- The last factor of `O_i` applies only after the favour between sources `i-2` and `i` is bought. It keeps old sources useful, because a cheap one strengthens a dear one.
+- The crank has no share of output, so it fades by itself as the city grows.
+- The Meter takes its share from the first second. Minute 3 only makes it visible.
+- Prices grow exponentially while output grows in a straight line between doublings. Each run therefore slows down on its own, which gives the Blackout its reason.
+
+### 9.4 Sources and upgrades
+
+Sources 7 to 10 and Lens II and III belong to later acts. They follow the same rules as the others, and the full simulation of phase 5 checks them.
+
+<!-- BEGIN sources -->
+| # | Source | Price of the first | Output each, Light/s | On sale when the run has earned |
+|---|---|---|---|---|
+| 1 | Candle | 60 | 1.1 | Start |
+| 2 | Oil Lamp | 140 | 2 | 308 |
+| 3 | Gas Lantern | 1,600 | 4.5 | 3,520 |
+| 4 | Arc Lamp | 39,000 | 23 | 85,800 |
+| 5 | Neon Sign | 240,000 | 120 | 528,000 |
+| 6 | Floodlight | 4.00e6 | 620 | 8.80e6 |
+| 7 | Tram Line | 1.50e8 | 2,200 | 3.30e8 |
+| 8 | Power House | 5.00e9 | 12,000 | 1.10e10 |
+| 9 | Signal Tower | 2.00e11 | 70,000 | 4.40e11 |
+| 10 | Mirror Array | 1.00e13 | 450,000 | 2.20e13 |
+<!-- END sources -->
+
+Prices of the source upgrades, by units owned. Each one doubles its source.
+
+<!-- BEGIN sourceUpgrades -->
+| Source | At 10 | At 25 | At 50 | At 100 | At 150 | At 200 |
+|---|---|---|---|---|---|---|
+| Candle | 929 | 14,309 | 1.37e6 | 1.24e10 | 1.13e14 | 1.03e18 |
+| Oil Lamp | 2,167 | 33,389 | 3.19e6 | 2.90e10 | 2.64e14 | 2.40e18 |
+| Gas Lantern | 24,767 | 381,585 | 3.64e7 | 3.31e11 | 3.01e15 | 2.74e19 |
+| Arc Lamp | 603,694 | 9.30e6 | 8.87e8 | 8.07e12 | 7.35e16 | 6.69e20 |
+| Neon Sign | 3.72e6 | 5.72e7 | 5.46e9 | 4.97e13 | 4.52e17 | 4.12e21 |
+| Floodlight | 6.19e7 | 9.54e8 | 9.10e10 | 8.28e14 | 7.54e18 | 6.86e22 |
+| Tram Line | 2.32e9 | 3.58e10 | 3.41e12 | 3.11e16 | 2.83e20 | 2.57e24 |
+| Power House | 7.74e10 | 1.19e12 | 1.14e14 | 1.04e18 | 9.42e21 | 8.57e25 |
+| Signal Tower | 3.10e12 | 4.77e13 | 4.55e15 | 4.14e19 | 3.77e23 | 3.43e27 |
+| Mirror Array | 1.55e14 | 2.38e15 | 2.28e17 | 2.07e21 | 1.88e25 | 1.71e29 |
+<!-- END sourceUpgrades -->
+
+```text
+source upgrade   priceUnits * b_i * r^need
+favour           favourUnits * b_i * r^5
+```
+
+An upgrade price depends only on the source, so place discounts do not change it.
+
+<!-- BEGIN otherUpgrades -->
+| Upgrade | Price | Effect | Appears when |
+|---|---|---|---|
+| Favour: Candle to Gas Lantern | 47,776 | Gas Lantern +2.5% for each Candle | 5 of both |
+| Favour: Oil Lamp to Arc Lamp | 1.16e6 | Arc Lamp +2.5% for each Oil Lamp | 5 of both |
+| Favour: Gas Lantern to Neon Sign | 7.17e6 | Neon Sign +2.5% for each Gas Lantern | 5 of both |
+| Favour: Arc Lamp to Floodlight | 1.19e8 | Floodlight +2.5% for each Arc Lamp | 5 of both |
+| Favour: Neon Sign to Tram Line | 4.48e9 | Tram Line +2.5% for each Neon Sign | 5 of both |
+| Favour: Floodlight to Power House | 1.49e11 | Power House +2.5% for each Floodlight | 5 of both |
+| Favour: Tram Line to Signal Tower | 5.97e12 | Signal Tower +2.5% for each Tram Line | 5 of both |
+| Favour: Power House to Mirror Array | 2.99e14 | Mirror Array +2.5% for each Power House | 5 of both |
+| Oiled Bearings | 86 | Crank x2 | 5 Candles |
+| Longer Handle | 2,000 | Crank x2 | 10 Oil Lamps |
+| Polished Lens | 51,000 | Beam x1.5 | 2 places revealed |
+| Second Lens | 1.00e9 | Beam x1.5 | 10 places revealed |
+| Great Lens | 1.00e13 | Beam x1.5 | 22 places revealed |
+<!-- END otherUpgrades -->
+
+### 9.5 The Beam in act 1
+
+```text
+exposure per second = scale * (current output, Dial included, crank excluded)^0.5 * (1 + V) * lens
+```
+
+With an exponent of 0.5, doubling the output makes the Beam 41% faster. A reset that cuts output to 1% slows it to 10%, so the story keeps moving. While the player is away the Beam uses unattended output, without the Night Shift bonus.
+
+<!-- BEGIN places -->
+| Place | Family | Exposure | Rule | Can be aimed at |
+|---|---|---|---|---|
+| Clock Tower | works | 2,000 | All sources +25% | When the Beam turns on |
+| Bakery | thrift | 26,000 | Sources cost -10% | When the Beam turns on |
+| Glassworks | lens | 700,000 | Beam +25% | After 1 place |
+| Radio Shop | hands | 300,000 | Dial bonus +0.2 | After 2 places |
+| Wind Stairs | nightShift | 110,000 | Output while away +20% | After 2 places |
+| Logbook | key | 1.60e6 | Ends act 1, unlocks the Blackout | After 4 places |
+<!-- END places -->
+
+Night Shift bonuses never add up to more than +30% (`awayCap`). Above that, attended output could fall below 1.5 times output while away and break A1.
+
+### 9.6 Time
+
+**While the game is open** the module moves in fixed steps of 0.1 s. In each step it adds Light from sources and crank, moves the needle, adds exposure and checks unlocks, in this order. The game collects real time and runs as many whole steps as fit, so results do not depend on the frame rate. If a gap is longer than 60 s, for example because the device was asleep, the game uses the offline calculation.
+
+**While the player is away** output is constant between events, so there is no loop over steps:
+
+```text
+repeat until the absence is over:
+  t = min(time left, time until the target place is revealed)
+  Light    += O * (1 + min(N, awayCap)) * efficiency * t
+  exposure += beam rate * t
+  if the place is revealed, apply its rule and compute O again
+```
+
+In act 1 a reveal is the only event. In later acts an automatic purchase is one too, at time `(price - Light) / output`.
+
+- **Efficiency: 100%.** Unattended output is already half of attended output. A further cut would punish players for closing the page.
+- **Cap: 24 hours.** It covers the longest gap of the three profiles (10 h 30 min) and a player who opens the game once a day. It also stops a week away from skipping an act. Kittens Game caps recovery at 10 game years, about 2 h 13 min, and 40 years later in the game, about 8 h 53 min.
+- Antimatter Dimensions simulates time away with a limited number of steps. Here the exact calculation is possible because output does not change between events.
+
+### 9.7 All constants
+
+<!-- BEGIN constants -->
+| Constant | Value | Meaning |
+|---|---|---|
+| `tick` | 0.1 s | Fixed step while the game is open |
+| `meterShare` (m) | 0.1 | Share of all Light taken by the Meter |
+| `growth` (r) | 1.2 | Price growth for each unit owned |
+| `openAt` | 2.2 | A source goes on sale at this multiple of its price, in Light earned |
+| `milestones` | x2 at 25, 50, 100, 150, 200, 250, 300, 350, 400 | Automatic multiplier of a source |
+| `sourceUpgrades.priceUnits` | 2.5 | Price of an upgrade, in units of that source at that point |
+| `sourceUpgrades.mult` | x2 | Effect of a source upgrade |
+| `favour.perUnit` (f) | 0.025 | Bonus for each unit of the linked source |
+| `favour.priceUnits` (favourUnits) | 12 | Price of a favour, in units of the source it strengthens |
+| `favour.residentAt` | 5 | Units of both sources needed |
+| `crank.perTurn` | 1 | Light for each turn, before the Meter |
+| `crank.holdRate`, `maxRate` | 4, 8 | Turns per second when held, and at most |
+| `dial.bonus` | 1.2 | Extra output in tune: x(1 + bonus) |
+| `dial.hold` | 20, 40, 60 s | Time in tune after a tap, in acts 1, 2, 3 |
+| `bulk.totalSources` | 64 | Sources owned that unlock x10 and Max |
+| `offline.efficiency` | 1 | Output while away / unattended output |
+| `offline.awayCap` | 0.3 | Most output that all Night Shift bonuses can add |
+| `offline.capSeconds` | 24 h | Longest absence that counts |
+| `beam.exponent` | 0.5 | Exposure per second = scale x output^exponent |
+| `beam.scale` | 1 | As above |
+| `beam.choices` | 3 | Most outlines shown at once |
+| `unlocks.meter`, `dial`, `beam` | 2,200; 3,200; 17,000 | Light earned that shows each one, first run only |
+| `resident.first`, `second` | 5, 27 | Units of a source for its resident's two fragments |
+<!-- END constants -->
+
+### 9.8 Check of the first run
+
+The three bots play from the start until the first Blackout. Command: `node sim/before-dawn/run.mjs`. Tests: `node --test sim/before-dawn/economy.test.mjs`.
+
+<!-- BEGIN firstRun -->
+|  | Active | Optimizer | Idle |
+|---|---|---|---|
+| Logbook revealed (elapsed) | 5 h 39 min | 5 h 22 min | 24 h 00 min |
+| Time online until the first Blackout | 1 h 39 min | 1 h 22 min | 14.0 min |
+| Purchases | 238 | 205 | 118 |
+| Light earned in the run | 3.19e8 | 4.88e8 | 3.43e8 |
+| Unattended output at the end, Light/s | 38,225 | 114,697 | 11,325 |
+| Places revealed | 5 | 5 | 6 |
+| Sources owned (1 to 6) | 65, 60, 47, 29, 19, 11 | 61, 56, 51, 29, 28, 6 | 39, 36, 23, 14, 12, 7 |
+<!-- END firstRun -->
+
+<!-- BEGIN thresholds -->
+| ID | Profile | Check | Value | Limits | Result |
+|---|---|---|---|---|---|
+| T4 | active | candle | 0.335 min online | 0 to 0.5 | pass |
+| T4 | active | oilLamp | 1.25 min online | 0.67 to 1.5 | pass |
+| T4 | active | resident:candle:1 | 1.67 min online | 1.5 to 2.75 | pass, near limit |
+| T4 | active | meter | 3.17 min online | 2.25 to 4 | pass |
+| T4 | active | dial | 3.82 min online | 3 to 5 | pass |
+| T4 | active | gasLantern | 4.5 min online | 4 to 6.5 | pass |
+| T4 | active | beam | 6.19 min online | 5 to 7.5 | pass |
+| T4 | active | places1 | 8.59 min online | 7 to 9.5 | pass |
+| T4 | active | bulk | 14.3 min online | 10 to 20 | pass |
+| T4 | active | arcLamp | 13.7 min online | 10 to 20 | pass |
+| T4 | active | places2 | 20.4 min online | 15 to 30 | pass |
+| T4 | active | neonSign | 27.8 min online | 25 to 50 | pass, near limit |
+| T4 | active | places3 | 38.7 min online | 30 to 60 | pass |
+| T4 | active | blackout | 98.8 min online | 75 to 150 | pass |
+| P1 | active | longest wait, minutes 0-10 | 25 s | 0 to 30 | pass, near limit |
+| P3 | active | purchases per minute, minutes 0-10 | 5.4 /min | 0 to 10 | pass |
+| P2 | active | longest wait after minute 10 | 85 s | 0 to 600 | pass |
+| target | active | median wait, minutes 0-10 | 10 s | 8 to 15 | on target |
+| target | active | median wait, minutes 10-60 | 25 s | 20 to 45 | on target |
+| target | active | median wait, minute 60 to Blackout | 30 s | 30 to 90 | on target |
+| A1 | active | attended / unattended, lowest minute | 1.9 x | 1.5 to 3 | pass |
+| A1 | active | attended / unattended, highest minute | 2.17 x | 1.5 to 3 | pass |
+| A1 | active | attended / unattended, average | 2.03 x | 1.8 to 2.2 | pass |
+| A1 | active | attended / away (Night Shift included) | 1.63 x | 1.5 to 3 | pass, near limit |
+| S1 | active | longest time online without a fragment | 22.8 min | 0 to 45 | pass |
+| 5.4 | active | crank at 4 turns/s / unattended output, minute 60 | 0.00163 x | 0 to 0.1 | pass |
+| S3 | active | fragments read by minute 10 | 6 | at least 4 | pass |
+| T4 | optimizer | candle | 0.202 min online | 0 to 0.5 | pass |
+| T4 | optimizer | oilLamp | 0.868 min online | 0.67 to 1.5 | pass |
+| T4 | optimizer | resident:candle:1 | 1.7 min online | 1.5 to 2.75 | pass, near limit |
+| T4 | optimizer | meter | 2.59 min online | 2.25 to 4 | pass, near limit |
+| T4 | optimizer | dial | 3.15 min online | 3 to 5 | pass, near limit |
+| T4 | optimizer | gasLantern | 4.47 min online | 4 to 6.5 | pass, near limit |
+| T4 | optimizer | beam | 5.28 min online | 5 to 7.5 | pass, near limit |
+| T4 | optimizer | places1 | 7.53 min online | 7 to 9.5 | pass |
+| T4 | optimizer | bulk | 13.7 min online | 10 to 20 | pass |
+| T4 | optimizer | arcLamp | 10.9 min online | 10 to 20 | pass, near limit |
+| T4 | optimizer | places2 | 20.1 min online | 12 to 30 | pass |
+| T4 | optimizer | neonSign | 24.2 min online | 20 to 45 | pass, near limit |
+| T4 | optimizer | places3 | 53 min online | 25 to 60 | pass, near limit |
+| T4 | optimizer | blackout | 82.3 min online | 65 to 150 | pass |
+| P1 | optimizer | longest wait, minutes 0-10 | 18 s | 0 to 30 | pass |
+| P3 | optimizer | purchases per minute, minutes 0-10 | 5.8 /min | 0 to 10 | pass |
+| P2 | optimizer | longest wait after minute 10 | 328 s | 0 to 600 | pass |
+| target | optimizer | median wait, minutes 0-10 | 10 s | 8 to 15 | on target |
+| target | optimizer | median wait, minutes 10-60 | 12 s | 15 to 45 | off target |
+| target | optimizer | median wait, minute 60 to Blackout | 8 s | 30 to 90 | off target |
+| A1 | optimizer | attended / unattended, lowest minute | 2.14 x | 1.5 to 3 | pass |
+| A1 | optimizer | attended / unattended, highest minute | 2.35 x | 1.5 to 3 | pass |
+| A1 | optimizer | attended / away (Night Shift included) | 1.78 x | 1.5 to 3 | pass, near limit |
+| S1 | optimizer | longest time online without a fragment | 22.9 min | 0 to 45 | pass |
+| 5.4 | optimizer | crank at 4 turns/s / unattended output, minute 60 | 0.000988 x | 0 to 0.1 | pass |
+| S3 | optimizer | fragments read by minute 10 | 6 | at least 4 | pass |
+| T4 | idle | candle | 0.302 min online | 0 to 0.5 | pass |
+| T4 | idle | oilLamp | 1.2 min online | 0.67 to 1.5 | pass |
+| T4 | idle | resident:candle:1 | 1.65 min online | 1.5 to 2.75 | pass, near limit |
+| T4 | idle | meter | 3.13 min online | 2.25 to 4 | pass |
+| T4 | idle | dial | 3.78 min online | 3 to 5 | pass |
+| T4 | idle | gasLantern | 4.45 min online | 4 to 6.5 | pass, near limit |
+| T4 | idle | beam | 6.19 min online | 5 to 7.5 | pass |
+| T4 | idle | places1 | 8.6 min online | 7 to 9.5 | pass |
+| T4 | idle | bulk | 8.01 h elapsed | 0 to 8.04 | pass, near limit |
+| T4 | idle | arcLamp | 8 h elapsed | 0 to 8.04 | pass, near limit |
+| T4 | idle | places2 | 8 h elapsed | 0 to 8.04 | pass, near limit |
+| T4 | idle | neonSign | 8 h elapsed | 0 to 16 | pass |
+| T4 | idle | places3 | 16 h elapsed | 0 to 16 | pass, near limit |
+| T4 | idle | blackout | 24 h elapsed | 0 to 24 | pass, near limit |
+| P1 | idle | longest wait, minutes 0-10 | 24 s | 0 to 30 | pass, near limit |
+| P3 | idle | purchases per minute, minutes 0-10 | 5.5 /min | 0 to 10 | pass |
+| P4 | idle | checks with a meaningful decision | 1 share | 1 to 1 | pass |
+| S2 | idle | checks with a new fragment | 1 share | at least 0.6 | pass |
+| P5 | idle | slowest first purchase or reset in a check | 0 s | 0 to 10 | pass |
+| S3 | idle | fragments read by minute 10 | 6 | at least 4 | pass |
+| B1 | active / optimizer | different purchases in the first 200 | 0.79 share | 0.2 to 1 | pass |
+<!-- END thresholds -->
+
+"Pass, near limit" means that the value is within 20% of a limit. T1, T2, T3, R1, R2, C1 and X1 need the whole game and are checked in phase 5.
+
+**What to read in these results**
+
+- **Idle values on the limit.** Idle only acts every 8 hours, so its times move in steps of 8 hours. A value equal to the limit means that the event happens in the right check. The 0.04 h added to its limits is the length of a check.
+- **Optimizer medians below target.** This bot waits a few minutes for the best purchase and then makes several in a row, so the median is short while the longest wait stays within P2. The approved rule treats this as a warning.
+- **Unlocks close to their window.** The Optimizer turns the crank 50% faster than Active, so its opening is always the earliest.
+
+## 10. Sources
+
+Read in this session means that the page or file was opened while writing this document.
+
+| Source | Status | Used for |
+|---|---|---|
+| Anthony Pecorella, [The Math of Idle Games, Part I](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i) | Read | Geometric prices, bulk price and most affordable units, multipliers at thresholds, cost / income as the measure of a good purchase, r = 1.07 in AdVenture Capitalist |
+| [Part II](https://www.gamedeveloper.com/game-platforms/the-math-of-idle-games-part-ii) | Read | Keeping old generators relevant, r = 1.1 in Derivative Clicker |
+| [Part III](https://www.gamedeveloper.com/design/the-math-of-idle-games-part-iii) | Read | Prestige formulas, to be used in phase 4 |
+| Kittens Game, [buildings.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/buildings.js), [time.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/time.js) and [calendar.js](https://raw.githubusercontent.com/nuclear-unicorn/kittensgame/master/js/calendar.js) | Relevant parts read | Range of price growth, showing buildings before they are affordable, cap on time away |
+| Antimatter Dimensions, [antimatter-dimension.js](https://raw.githubusercontent.com/IvarK/AntimatterDimensionsSourceCode/master/src/core/dimensions/antimatter-dimension.js) and [game.js](https://raw.githubusercontent.com/IvarK/AntimatterDimensionsSourceCode/master/src/game.js) | Relevant parts read | A x2 multiplier every 10 purchases, time away simulated in a limited number of steps |
+
+Nothing in this document is quoted from memory.
