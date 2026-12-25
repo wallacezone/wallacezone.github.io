@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as cfg } from '../before-dawn/config.mjs';
 import * as E from '../before-dawn/economy.mjs';
-import { newCrank, press, advance, away, encode, decode } from '../before-dawn/session.mjs';
+import { newCrank, press, speedometer, advance, away, encode, decode } from '../before-dawn/session.mjs';
 import it from '../before-dawn/text/it.mjs';
 import en from '../before-dawn/text/en.mjs';
 
@@ -14,6 +14,11 @@ test('Crank: 4 turns a second when held, one turn for each press, never more tha
   const run = (seconds, crank, every) => { const s = E.newGame(cfg); let turns = 0; for (let i = 0; i < seconds * 10; i += 1) { if (every && i % every === 0) press(crank); turns += advance(cfg, s, 100, crank).turns; } return turns; };
   near(run(10, { held: true, pending: 0 }), 40); near(run(10, newCrank(), 2), 50); assert.ok(run(10, newCrank(), 1) <= 80 + 1e-9);
   const one = newCrank(); press(one); const s = E.newGame(cfg); near(advance(cfg, s, 1000, one).turns, 1); near(s.earned, 0.9);
+});
+
+test('Crank speed: full at once when held, counted over a second when pressed, nothing after', () => {
+  const speed = speedometer(cfg); assert.equal(speed(0, 0, false), 0); assert.equal(speed(100, 0.4, true), 4); assert.equal(speed(200, 0, false), 0);
+  assert.equal(speed(300, 1, false), 1); assert.equal(speed(800, 1, false), 2); assert.equal(speed(1300, 0, false), 1); assert.equal(speed(1900, 0, false), 0);
 });
 
 test('Time: the result does not depend on how often the page wakes up', () => {

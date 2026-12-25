@@ -172,9 +172,10 @@ export function createUI(cfg, act) {
   // ---------- everything ----------
   let size = [736, 520]; const measure = () => { const b = $('city').getBoundingClientRect(); if (b.width && b.height) size = [Math.round(b.width), Math.round(b.height)]; };
   new ResizeObserver(measure).observe($('city')); measure();
-  function draw(s, turns = 0) {
+  function draw(s, turns = 0, speed = null) {
     const base = E.output(cfg, s); const out = base * (E.inTune(cfg, s) ? E.dialMult(cfg, s) : 1); const rate = E.beamRate(cfg, s, out);
     text($('light'), num(Math.floor(s.light))); text($('rate'), num(out));
+    if (speed !== null) text($('crank-rate'), speed > 0 ? t('crankRate', { n: num(speed * E.crankValue(cfg, s)) }) : '');
     drawBoard(s, turns); drawSources(s); drawUpgrades(s); drawBeam(s, rate); drawLog(s);
     const [candles, lamps, gasLantern, arcLamp, neonSign, floodlight] = s.owned; const p = s.target && cfg.places.find((x) => x.id === s.target);
     city.update({ candles, lamps, gasLantern, arcLamp, neonSign, floodlight, open: E.targets(cfg, s).map((x) => x.id), revealed: s.revealed, target: s.target, progress: p ? Math.round((1 - E.exposureLeft(cfg, s, p.id) / p.exposure) * 200) / 200 : 0, size });

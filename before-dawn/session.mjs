@@ -18,6 +18,17 @@ export function turning(cfg, crank) {
   return held + extra;
 }
 
+/** Turns per second right now: the full rate while held, otherwise the turns made in the last second. */
+export function speedometer(cfg) {
+  let made = []; let was = false;
+  return (now, turns, held) => {
+    if (was && !held) made = []; was = held;
+    if (turns && !held) made.push({ now, turns });
+    made = made.filter((m) => now - m.now < 1000 && m.now <= now);
+    return Math.min(cfg.crank.maxRate, Math.max(held ? cfg.crank.holdRate : 0, made.reduce((a, m) => a + m.turns, 0)));
+  };
+}
+
 // ---------- time ----------
 /** Whole steps that fit in `ms`. Returns the turns made and the milliseconds left for next time. */
 export function advance(cfg, s, ms, crank = newCrank()) {

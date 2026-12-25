@@ -7,6 +7,7 @@ export default {
 
   'light': 'Light',
   'perSecond': 'per second',
+  'crankRate': '+{n} from the crank',
   'perTurn': '+{n} a turn',
 
   'crank.name': 'Crank',

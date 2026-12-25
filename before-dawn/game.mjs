@@ -2,7 +2,7 @@
 import { CONFIG as cfg } from './config.mjs';
 import * as E from './economy.mjs';
 import { createUI, LANGS } from './ui.mjs';
-import { newCrank, press, advance, away, encode, decode, SAVE_EVERY } from './session.mjs';
+import { newCrank, press, speedometer, advance, away, encode, decode, SAVE_EVERY } from './session.mjs';
 
 const KEY = 'before-dawn'; const LANG = 'before-dawn-lang'; const $ = (id) => document.getElementById(id);
 const store = {
@@ -11,7 +11,7 @@ const store = {
   drop(k) { try { localStorage.removeItem(k); } catch { /* nothing was saved */ } },
 };
 
-let timer = 0; let s = E.newGame(cfg); const crank = newCrank(); let left = 0; let clock = Date.now(); let saved = clock; let stopped = false; let warned = false;
+let timer = 0; let s = E.newGame(cfg); const crank = newCrank(); const speed = speedometer(cfg); let left = 0; let clock = Date.now(); let saved = clock; let stopped = false; let warned = false;
 
 // ---------- the story and the screen ----------
 const tell = () => ui.arrive(E.tell(cfg, s));
@@ -40,7 +40,7 @@ function beat() {
   if (stopped || document.hidden) return;
   const ms = gap();
   if (ms >= 60000) { comeBack(ms); return; } // the device was asleep
-  const r = advance(cfg, s, ms + left, crank); left = r.left; tell(); ui.draw(s, r.turns);
+  const r = advance(cfg, s, ms + left, crank); left = r.left; tell(); ui.draw(s, r.turns, speed(clock, r.turns, crank.held));
   if (Date.now() - saved >= SAVE_EVERY * 1000) save();
 }
 

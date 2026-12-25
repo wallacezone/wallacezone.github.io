@@ -7,6 +7,7 @@ export default {
 
   'light': 'Luce',
   'perSecond': 'al secondo',
+  'crankRate': '+{n} dalla manovella',
   'perTurn': '+{n} a giro',
 
   'crank.name': 'Manovella',

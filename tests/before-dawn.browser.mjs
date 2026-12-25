@@ -99,7 +99,7 @@ async function hands() {
     const cdp = await page.context().newCDPSession(page); const finger = (type) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [at] });
     const down = async () => { if (touch) await finger('touchStart'); else { await page.mouse.move(at.x, at.y); await page.mouse.down(); } }; const up = () => (touch ? finger('touchEnd') : page.mouse.up());
     const made = async () => (await saved(page)).state.earned / E.crankValue(cfg, E.newGame(cfg)); const who = touch ? 'finger' : 'mouse';
-    await down(); await page.clock.runFor(3000); await up(); await page.clock.runFor(1000); const held = await made(); assert.ok(Math.abs(held - 12) <= 1, `${who}: ${held} turns in 3 seconds`);
+    await down(); await page.clock.runFor(3000); assert.equal(await page.locator('#crank-rate').innerText(), '+3,6 dalla manovella'); if (touch) await shot(page, 'crank-rate'); await up(); await page.clock.runFor(1000); assert.equal(await page.locator('#crank-rate').textContent(), '', `${who}: the crank has stopped`); const held = await made(); assert.ok(Math.abs(held - 12) <= 1, `${who}: ${held} turns in 3 seconds`);
     await down(); await up(); await page.clock.runFor(1000); assert.ok(Math.abs((await made()) - held - 1) < 1e-6, `${who}: a short press is one turn`); await page.context().close();
   }
 }
