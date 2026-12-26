@@ -16,6 +16,7 @@ Soggetto: [SOGGETTO]
 
 | Pagina | Proporzione | Soggetto |
 |---|---|---|
+| `orogeny` (gioco, in un altro repository) | 4:3 | Una scogliera a picco sul mare, con gli strati di roccia ben visibili, chiari e scuri, piegati ad arco dalla pressione; in basso l'acqua calma e un velo di nebbia, dietro solo cielo vuoto. |
 | `big_short.html` | 3:4 | Una villetta americana di periferia con il cartello di vendita piantato nel prato, vista al crepuscolo; sullo sfondo, sfocati, i grattacieli di un distretto finanziario. |
 | `poltrona_per_due.html` | 4:3 | Un bicchiere di succo d'arancia ghiacciato su un vecchio banco di legno, circondato da foglietti di carta stropicciati e sparsi, e un'arancia tagliata a metà; sullo sfondo, sfocata, una grande sala vuota di borsa degli anni Ottanta. |
 | `guida_diritti_medico_genitore.html` | 16:9 | Le mani di un medico in camice, con lo stetoscopio al collo, che tengono delicatamente la manina di un neonato; corridoio d'ospedale sfocato sullo sfondo. |
