@@ -99,9 +99,8 @@ Contrasti in `articolo.css`: sono scritti nei commenti accanto a ogni colore (tu
 ## Nota sull'AI
 
 Le pagine realizzate con l'AI lo dichiarano al loro interno, mai in home:
-- **in apertura**, sotto il titolo, per guide e articoli su soldi, diritti e simili;
+- **in apertura**, sotto il titolo, per guide e articoli su salute, soldi, diritti e simili;
 - **in fondo** per giochi, curiosità e strumenti leggeri (`fan_fact`, `stagionalita`, `japan-tracker`); in Orogeny (altro repository) sta nelle impostazioni;
-- `vantaggi-fkt.html` non ha la nota, per scelta dell'autore: non aggiungerla.
 
 Come scriverla:
 - Il testo dice quale strumento è stato usato, cosa può essere sbagliato e, se serve, cosa la pagina non sostituisce (visita, consulenza, ufficio del personale). Una o due frasi, nella lingua della pagina.
