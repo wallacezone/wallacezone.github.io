@@ -131,11 +131,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .post__cat:hover { text-decoration: underline; }
 .post__meta time::before { content: "·"; margin: 0 .45em; }
-.badge {
-  display: inline-block; margin-left: .45em; padding: 0 .45em;
-  border: 1px solid var(--ink-soft); border-radius: 3px;
-  font-size: .6875rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-}
 .post__more { font-family: var(--font-sans); font-size: .8125rem; font-weight: 700; color: var(--accent); }
 .post__more::after { content: " →"; }
 
@@ -184,7 +179,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .eyebrow { margin: 1.25rem 0 0; font-family: var(--font-sans); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .page-header__title { margin: .4rem 0 .75rem; font-family: var(--font-display); font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem); line-height: 1.08; text-wrap: balance; }
 .page-header__lede { margin: 0 0 .75rem; font-size: 1.1875rem; }
-.page-header .badge { margin-left: 0; font-family: var(--font-sans); color: var(--ink-soft); }
 .prose h2 { margin: 2.5rem 0 .75rem; padding-top: .75rem; border-top: 2px solid var(--ink); font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); line-height: 1.2; }
 .prose h3 { margin: 1.75rem 0 .5rem; font-family: var(--font-display); font-size: 1.2rem; }
 .prose ul, .prose ol { padding-left: 1.3em; list-style: revert; }

@@ -11,7 +11,7 @@
 
 - Usa solo HTML e CSS statici: niente framework, npm o build, e JS solo se indispensabile. Il sito deve funzionare su GitHub Pages così com'è.
 - GitHub Pages passa il sito a Jekyll. Le pagine **non** hanno front matter (`---`) e devono restare così, altrimenti Jekyll le elabora con Liquid. `_config.yml` serve solo a escludere i file di lavoro dalla pubblicazione. I file che iniziano con `_` (es. `_template.html`) non vengono pubblicati.
-- Tutto lo stile sta in due fogli: [`assets/style.css`](assets/style.css) per la home e le pagine nate da `_template.html`, [`assets/articolo.css`](assets/articolo.css) per le guide lunghe (vedi "Guide lunghe"). Non aggiungere `<style>`, attributi `style=""` o classi nuove alle pagine. Se un componente manca, aggiungilo al CSS giusto e documentalo qui.
+- Tutto lo stile sta in tre fogli: [`assets/style.css`](assets/style.css) per la home e le pagine nate da `_template.html`, [`assets/articolo.css`](assets/articolo.css) per le guide lunghe (vedi "Guide lunghe"), [`assets/nota-ai.css`](assets/nota-ai.css) solo per la nota sull'AI (vedi "Nota sull'AI"). Non aggiungere `<style>`, attributi `style=""` o classi nuove alle pagine. Se un componente manca, aggiungilo al CSS giusto e documentalo qui.
 - Non toccare foto, nome, sottotitolo e titoli delle pagine esistenti. Il nome in alto nella home e nel modello è "Wallace Zone".
 - Solo font di sistema (le pile sono nei token `--font-*`): niente font web, niente CDN e nessuna dipendenza esterna nuova.
 - Il sito ha solo il tema chiaro: niente blocchi `prefers-color-scheme: dark`, e `<meta name="color-scheme" content="light">` nelle pagine.
@@ -31,7 +31,7 @@
 | `--paper` | Carta salmone, fondo di tutte le pagine |
 | `--paper-deep`, `--card` | Fondo dei riquadri e del menu aperto |
 | `--ink` | Testo, filetti neri, bottoni |
-| `--ink-soft` | Testo secondario: data, badge, note, link "indietro" |
+| `--ink-soft` | Testo secondario: data, note, link "indietro" |
 | `--accent` | Bordeaux: categorie, voce attiva del menu, "Leggi →", focus |
 | `--rule` | Filetti chiari tra le colonne e nei menu (decorativi) |
 | `--font-text`, `--font-display`, `--font-sans` | Testo (Charter), titoli (Georgia), etichette e meta (sans di sistema) |
@@ -55,10 +55,10 @@ Contrasti del testo (calcolati):
 | `.sheet` | `main` della home | Contenitore della prima pagina |
 | `.filter` (`__label`, `__title`, `__desc`) | `div` con l'`id` della categoria, prima di `.stream` | Titolo della categoria: compare solo quando l'indirizzo finisce con `#id`, e allora restano solo gli articoli di quel tono |
 | `.stream` | `ol#indice` | Colonne di giornale con filetto: 1, 2 (40rem), 3 (64rem). Il primo articolo è l'apertura, su tutta la larghezza (foto a sinistra sopra 52rem) |
-| `.post` (`__media`, `__title`, `__link`, `__meta`, `__cat`, `__desc`, `__foot`, `__more`) + `.tone-N` | `li` | Articolo: copertina in bianco e nero (a colori al passaggio del mouse), riga categoria · data · strumento AI sopra il titolo, estratto, "Leggi →". Tutto l'articolo è cliccabile; la categoria resta un link a sé. `.tone-N` serve solo al filtro |
-| `.badge` | dentro `.post__meta` o `.page-header` | Strumento AI: "Claude AI", "Gemini AI", "Perplexity AI" |
+| `.post` (`__media`, `__title`, `__link`, `__meta`, `__cat`, `__desc`, `__foot`, `__more`) + `.tone-N` | `li` | Articolo: copertina in bianco e nero (a colori al passaggio del mouse), riga categoria · data sopra il titolo, estratto, "Leggi →". Tutto l'articolo è cliccabile; la categoria resta un link a sé. `.tone-N` serve solo al filtro |
+| `.ai-note` (in `assets/nota-ai.css`) | `aside` sotto il titolo delle pagine dal modello e di quelle storiche | Nota sull'uso dell'AI |
 | `.button` | `a` | Bottone pieno arrotondato (`--light` resta per compatibilità, uguale) |
-| `.about` (`__photo`, `__title`, `__role`, `__text`, `__note`) + `.site-info` | `footer#chi-sono` della home | "Chi sono" sotto il doppio filetto: foto, titolo, sottotitolo, presentazione, "Torna su", nota sui badge e riga finale |
+| `.about` (`__photo`, `__title`, `__role`, `__text`, `__note`) + `.site-info` | `footer#chi-sono` della home | "Chi sono" sotto il doppio filetto: foto, titolo, sottotitolo, presentazione, "Torna su", nota sull'uso dell'AI e riga finale |
 | `.page-header` (`__back`, `__title`, `__lede`) + `.eyebrow` | pagine dal modello | Intestazione come le guide lunghe |
 | `.prose` | `main` delle pagine dal modello | Testo lungo a larghezza di lettura, h2 con il filetto |
 | `.footer` (`__row`, `__note`, `__links`) | `footer` delle pagine dal modello | Riquadro finale con nota e link |
@@ -96,6 +96,13 @@ La guida sui diritti genera regole, tabelle, FAQ e risultati con lo script `#int
 
 Contrasti in `articolo.css`: sono scritti nei commenti accanto a ogni colore (tutti ≥ 4.5:1 per il testo).
 
+## Nota sull'AI
+
+Ogni pagina realizzata con l'AI lo dichiara in apertura, sotto il titolo. In home non ci sono etichette: c'è solo la frase generale in `.about__note`.
+- Il testo dice quale strumento è stato usato, cosa può essere sbagliato e, se serve, cosa la pagina non sostituisce (visita, consulenza, ufficio del personale). Una o due frasi, nella lingua della pagina.
+- Nelle guide lunghe la nota sta dentro `.disclaimer`; nelle altre pagine è `aside.ai-note`, con il link a `assets/nota-ai.css`.
+- Non scrivere che i contenuti sono stati rivisti o verificati da una persona, se l'autore non l'ha confermato.
+
 ## Aggiungere una pagina
 
 1. Copia `_template.html` con un nome nuovo, minuscolo, con trattini o underscore (es. `mia-pagina.html`), alla radice del repository.
@@ -103,7 +110,7 @@ Contrasti in `articolo.css`: sono scritti nei commenti accanto a ogni colore (tu
    - il titolo, uguale in `<title>` e `<h1>`;
    - la descrizione, la categoria e il sommario;
    - il contenuto in `.prose`.
-3. Se la pagina è stata generata con uno strumento AI, lascia il badge con il nome dello strumento; altrimenti togli tutto il paragrafo del badge.
+3. Se la pagina è stata realizzata con uno strumento AI, compila la nota `.ai-note`; altrimenti togli tutto l'`aside` e il link a `nota-ai.css`.
 4. Crea la copertina e aggiungi la voce in `index.html` (vedi sotto).
 
 ## Copertine
@@ -118,9 +125,9 @@ Ogni articolo della home ha una copertina in `assets/covers/`, con lo stesso nom
 
 **Voce:**
 1. Copia un `<li class="post tone-N">` esistente dentro `ol.stream` e mettilo **in cima** (gli articoli vanno dal più recente). Il `tone-N` è quello della categoria.
-2. Cambia copertina (`src`, `width`, `height`), `href`, titolo, categoria (`href="#id"` e nome), data (`datetime="AAAA-MM-GG"` e la data scritta in italiano), strumento AI e descrizione.
+2. Cambia copertina (`src`, `width`, `height`), `href`, titolo, categoria (`href="#id"` e nome), data (`datetime="AAAA-MM-GG"` e la data scritta in italiano) e descrizione.
    - La descrizione è una sola frase, presa dal contenuto reale della pagina (titolo, h1, primi paragrafi), senza aggettivi promozionali.
-   - Il nome dello strumento AI va nel badge e **mai** nel titolo. Senza strumento, togli lo `span.badge`.
+   - Lo strumento AI **non** va in home, né nel titolo: si dichiara nella pagina (vedi "Nota sull'AI").
 3. Aggiorna i conteggi:
    - "N pagine" nel `.filter__desc` della categoria;
    - il totale nella `.site-info` in fondo ("N pagine in M categorie").
