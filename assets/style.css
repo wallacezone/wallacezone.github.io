@@ -165,7 +165,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--paper); background: var(--ink); border-radius: 999px;
 }
 .button:hover { background: var(--accent); }
-.about__note { margin: .75rem 0 0; max-width: 34em; font-family: var(--font-sans); font-size: .8125rem; color: var(--ink-soft); }
 .site-info {
   justify-self: stretch; margin: 1.5rem 0 0; padding-top: .9rem; border-top: 1px solid var(--rule);
   font-family: var(--font-sans); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft);
