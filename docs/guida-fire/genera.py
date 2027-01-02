@@ -11,6 +11,12 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(QUI, '..', '..', 'guida-fire')
 AGGIORNATA = '2 gennaio 2027'
 
+# Le stesse avvertenze nell'indice e in fondo a ogni capitolo
+AVVERTENZE = f'''        <p><strong>Non è un consiglio finanziario.</strong> Questa guida è informazione generale, a scopo educativo. Non è una consulenza finanziaria, fiscale, previdenziale o legale, né un invito a comprare o vendere qualcosa: non conosce la tua situazione. Prima di decidere parlane con un professionista, per esempio un consulente finanziario autonomo, cioè indipendente, iscritto all'albo OCF, oppure un commercialista o un patronato.</p>
+        <p><strong>I dati hanno una data.</strong> Norme, tasse, importi e statistiche sono quelli trovati nelle fonti consultate fino al {AGGIORNATA}. Cambiano spesso, e questa pagina potrebbe non essere aggiornata dopo quella data.</p>
+        <p><strong>Possono esserci errori.</strong> Testi, calcoli e grafici sono stati realizzati con Claude, l'intelligenza artificiale di Anthropic. Alcune fonti sono state lette solo in parte, e in fondo ai capitoli è scritto quali. Controlla sempre la fonte originale.</p>
+        <p><strong>Investire comporta rischi.</strong> Puoi perdere una parte dei soldi, anche grande. Le simulazioni usano i rendimenti del passato, che non garantiscono quelli futuri. Ognuno è responsabile delle proprie scelte.</p>'''
+
 DESCR = {
  1: "Quante ore della tua vita costa quello che compri, e perché il FIRE parte dal tempo e non dai soldi.",
  2: "FIRE non vuol dire smettere di lavorare: i gradini intermedi, da un mese di spese coperte alla piena libertà.",
@@ -117,7 +123,7 @@ for i, c in enumerate(CAP):
     <main id="contenuto" class="article">
 {chr(10).join(sez)}
 <aside class="disclaimer disclaimer--end" aria-label="Avvertenza">
-<p><strong>Non è un consiglio finanziario.</strong> Questo capitolo è informazione generale e non tiene conto della tua situazione. I dati sono quelli delle fonti consultate fino al {AGGIORNATA}: possono essere cambiati o contenere errori. Prima di decidere, controlla le fonti e parlane con un consulente finanziario autonomo o un altro professionista. <a href="./#nota">Tutte le avvertenze</a>.</p>
+{AVVERTENZE}
 </aside>
 <nav class="pager" aria-label="Altri capitoli">{pr}{su}</nav>
     </main>
@@ -135,10 +141,7 @@ p = testa('Guida al FIRE', "Che cos'è l'indipendenza finanziaria, quanto serve 
       <h1>Guida al FIRE</h1>
       <p class="byline">18 capitoli · Aggiornata al {AGGIORNATA}</p>
       <aside class="disclaimer" id="nota" aria-label="Avvertenza">
-        <p><strong>Non è un consiglio finanziario.</strong> Questa guida è informazione generale, a scopo educativo. Non è una consulenza finanziaria, fiscale, previdenziale o legale, né un invito a comprare o vendere qualcosa: non conosce la tua situazione. Prima di decidere parlane con un professionista, per esempio un consulente finanziario autonomo, cioè indipendente, iscritto all'albo OCF, oppure un commercialista o un patronato.</p>
-        <p><strong>I dati hanno una data.</strong> Norme, tasse, importi e statistiche sono quelli trovati nelle fonti consultate fino al {AGGIORNATA}. Cambiano spesso, e questa pagina potrebbe non essere aggiornata dopo quella data.</p>
-        <p><strong>Possono esserci errori.</strong> Testi, calcoli e grafici sono stati realizzati con Claude, l'intelligenza artificiale di Anthropic. Alcune fonti sono state lette solo in parte, e in fondo ai capitoli è scritto quali. Controlla sempre la fonte originale.</p>
-        <p><strong>Investire comporta rischi.</strong> Puoi perdere una parte dei soldi, anche grande. Le simulazioni usano i rendimenti del passato, che non garantiscono quelli futuri. Ognuno è responsabile delle proprie scelte.</p>
+{AVVERTENZE}
       </aside>
     </header>
     <nav class="toc" id="indice" aria-labelledby="indice-titolo"><div class="toc__inner">

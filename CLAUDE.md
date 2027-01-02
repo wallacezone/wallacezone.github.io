@@ -107,7 +107,7 @@ Contrasti in `articolo.css`: sono scritti nei commenti accanto a ogni colore (tu
 - Non aggiungere nomi di prodotti finanziari, banche o intermediari nel testo.
 - Niente pubblicità né link a pagamento: i dati storici hanno licenza CC BY-NC-SA, che vieta l'uso commerciale.
 - I dati sono fermi alla data `AGGIORNATA` e l'avvertenza lo dice. Non aggiornarli di tua iniziativa: lo decide l'utente. Se li cambia, cambia anche la data.
-- Le avvertenze (non è un consiglio finanziario, dati datati, possibili errori) stanno nell'indice, sotto il titolo e in fondo a ogni capitolo: non toglierle.
+- Le avvertenze (non è un consiglio finanziario, dati datati, possibili errori) stanno per intero nell'indice e in fondo a ogni capitolo (testo unico: `AVVERTENZE` in `genera.py`), e in una riga sotto il titolo dei capitoli: non toglierle.
 
 ## Nota sull'AI
 
