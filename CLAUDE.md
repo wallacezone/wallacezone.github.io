@@ -56,7 +56,7 @@ Contrasti del testo (calcolati):
 | `.filter` (`__label`, `__title`, `__desc`) | `div` con l'`id` della categoria, prima di `.stream` | Titolo della categoria: compare solo quando l'indirizzo finisce con `#id`, e allora restano solo gli articoli di quel tono |
 | `.stream` | `ol#indice` | Colonne di giornale con filetto: 1, 2 (40rem), 3 (64rem). Il primo articolo è l'apertura, su tutta la larghezza (foto a sinistra sopra 52rem) |
 | `.post` (`__media`, `__title`, `__link`, `__meta`, `__cat`, `__desc`, `__foot`, `__more`) + `.tone-N` | `li` | Articolo: copertina in bianco e nero (a colori al passaggio del mouse), riga categoria · data sopra il titolo, estratto, "Leggi →". Tutto l'articolo è cliccabile; la categoria resta un link a sé. `.tone-N` serve solo al filtro |
-| `.ai-note` (in `assets/nota-ai.css`) | `aside` sotto il titolo o in fondo alle pagine dal modello e a quelle storiche | Nota sull'uso dell'AI |
+| `.ai-note` (in `assets/nota-ai.css`) | `aside` sotto il titolo delle pagine dal modello e di quelle storiche | Nota sull'uso dell'AI |
 | `.button` | `a` | Bottone pieno arrotondato (`--light` resta per compatibilità, uguale) |
 | `.about` (`__photo`, `__title`, `__role`, `__text`) + `.site-info` | `footer#chi-sono` della home | "Chi sono" sotto il doppio filetto: foto, titolo, sottotitolo, presentazione, "Torna su" e riga finale |
 | `.page-header` (`__back`, `__title`, `__lede`) + `.eyebrow` | pagine dal modello | Intestazione come le guide lunghe |
@@ -111,9 +111,10 @@ Contrasti in `articolo.css`: sono scritti nei commenti accanto a ogni colore (tu
 
 ## Nota sull'AI
 
-Le pagine realizzate con l'AI lo dichiarano al loro interno, mai in home:
+Le pagine realizzate con l'AI lo dichiarano al loro interno, mai in home, salvo le eccezioni qui sotto:
 - **in apertura**, sotto il titolo, per guide e articoli su salute, soldi, diritti e simili;
-- **in fondo** per giochi, curiosità e strumenti leggeri (`fan_fact`, `stagionalita`, `japan-tracker`); in Orogeny (altro repository) sta nelle impostazioni;
+- in Orogeny (altro repository) sta nelle impostazioni;
+- **niente nota** in `fan_fact`, `stagionalita` e `japan-tracker`, per scelta dell'autore: non aggiungerla.
 
 Come scriverla:
 - Il testo dice quale strumento è stato usato, cosa può essere sbagliato e, se serve, cosa la pagina non sostituisce (visita, consulenza, ufficio del personale). Una o due frasi, nella lingua della pagina.
