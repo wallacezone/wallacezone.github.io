@@ -120,7 +120,7 @@ Tieni il foglio. Ti servirà nell'ultimo capitolo.
 |---|---|---|
 | Sonday, *Administrative Science Quarterly* | 2026 | Articolo completo e sintesi dell'università |
 | Taylor e Davies, *Journal of Cultural Economy* | 2021 | Versione degli autori |
-| Killingsworth, Kahneman e Mellers, *PNAS* | 2023 | Articolo completo |
+| Killingsworth, Kahneman e Mellers, *PNAS* | 2023 | Articolo completo; gli studi del 2010 e del 2021 sono riportati come li descrive questo articolo |
 | Ruberton, Gladstone e Lyubomirsky, *Emotion* | 2016 | Articolo |
 | Sharif, Mogilner e Hershfield, *J. of Personality and Social Psychology* | 2021 | Articolo, versione degli autori |
 | van der Heide e altri, *BMC Public Health* | 2013 | Articolo |
