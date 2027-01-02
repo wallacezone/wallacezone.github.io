@@ -96,6 +96,19 @@ La guida sui diritti genera regole, tabelle, FAQ e risultati con lo script `#int
 
 Contrasti in `articolo.css`: sono scritti nei commenti accanto a ogni colore (tutti ≥ 4.5:1 per il testo).
 
+## Guida al FIRE (guida a capitoli)
+
+`guida-fire/` contiene un indice e 18 capitoli, con `assets/articolo.css`. **Le pagine sono generate: non modificarle a mano.** Si cambia il testo in `docs/guida-fire/capitoli/*.md` e poi, dalla radice: `pip install markdown`, `python3 docs/guida-fire/genera.py`. Lo script sta in `docs/`, quindi il sito resta statico e senza build.
+
+- Indice, descrizioni delle pagine e data di aggiornamento (`AGGIORNATA`) stanno in `genera.py`.
+- La nota sull'AI è nel riquadro dell'indice; ogni capitolo la riassume in una riga sotto il titolo e ci rimanda.
+- I grafici sono WebP in `guida-fire/img/`, con i colori della carta; il testo alternativo è nel Markdown. La riga in corsivo sotto ogni grafico è la didascalia e deve restare.
+- Classi proprie: `.chart__scroll` (grafici che scorrono su mobile), `blockquote` (regole da ricordare), `.num` (numeri a destra), `.chapter-sources` (fonti richiudibili), `.pager` (capitolo precedente e successivo).
+- Non aggiungere nomi di prodotti finanziari, banche o intermediari nel testo.
+- Niente pubblicità né link a pagamento: i dati storici hanno licenza CC BY-NC-SA, che vieta l'uso commerciale.
+- I dati sono fermi alla data `AGGIORNATA` e l'avvertenza lo dice. Non aggiornarli di tua iniziativa: lo decide l'utente. Se li cambia, cambia anche la data.
+- Le avvertenze (non è un consiglio finanziario, dati datati, possibili errori) stanno nell'indice, sotto il titolo e in fondo a ogni capitolo: non toglierle.
+
 ## Nota sull'AI
 
 Le pagine realizzate con l'AI lo dichiarano al loro interno, mai in home:

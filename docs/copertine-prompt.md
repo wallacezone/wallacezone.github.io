@@ -16,6 +16,7 @@ Soggetto: [SOGGETTO]
 
 | Pagina | Proporzione | Soggetto |
 |---|---|---|
+| `guida-fire/` | 4:3 | Una sedia di legno vuota accanto a una finestra aperta, al mattino presto; sullo schienale una giacca da lavoro lasciata appesa, sul davanzale una tazza di caffè e un mazzo di chiavi; fuori, sfocata, una strada di campagna che si perde tra le colline. |
 | `orogeny` (gioco, in un altro repository) | 4:3 | Una scogliera a picco sul mare, con gli strati di roccia ben visibili, chiari e scuri, piegati ad arco dalla pressione; in basso l'acqua calma e un velo di nebbia, dietro solo cielo vuoto. |
 | `big_short.html` | 3:4 | Una villetta americana di periferia con il cartello di vendita piantato nel prato, vista al crepuscolo; sullo sfondo, sfocati, i grattacieli di un distretto finanziario. |
 | `poltrona_per_due.html` | 4:3 | Un bicchiere di succo d'arancia ghiacciato su un vecchio banco di legno, circondato da foglietti di carta stropicciati e sparsi, e un'arancia tagliata a metà; sullo sfondo, sfocata, una grande sala vuota di borsa degli anni Ottanta. |
